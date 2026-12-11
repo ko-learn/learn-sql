@@ -1,0 +1,141 @@
+---
+title: Index dan Performa
+description: Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Dengan 12 pesanan, query apa pun selesai seketika. Lain ceritanya kalau `pesanan` sudah berisi dua juta baris dan halaman riwayat pesanan dibuka ribuan kali sehari. Tanpa index, tiap kali halaman itu dibuka, SQLite harus membaca semua baris untuk menemukan pesanan milik satu pelanggan.
+
+## SCAN dan SEARCH
+
+`EXPLAIN QUERY PLAN` di depan sebuah query menampilkan rencana SQLite untuk menjalankannya, tanpa menjalankan query itu sendiri:
+
+```sql
+.read toko.sql
+EXPLAIN QUERY PLAN
+SELECT id, tanggal FROM pesanan WHERE pelanggan_id = 1;
+EXPLAIN QUERY PLAN
+SELECT id, tanggal FROM pesanan WHERE id = 7;
+```
+
+```text
+QUERY PLAN
+`--SCAN pesanan
+
+QUERY PLAN
+`--SEARCH pesanan USING INTEGER PRIMARY KEY (rowid=?)
+```
+
+`SCAN pesanan` berarti seluruh tabel dibaca dari awal sampai akhir, dan tiap baris dicek satu per satu. Pencarian lewat `id` justru jadi `SEARCH`. SQLite menyimpan baris tabel dalam B-tree yang terurut menurut `rowid`, dan kolom `id INTEGER PRIMARY KEY` jadi nama lain untuk `rowid` itu. Karena terurut, SQLite bisa langsung melompat ke baris nomor 7, kayak membuka kamus di halaman yang tepat tanpa membaca dari halaman pertama.
+
+## Membuat index
+
+Index menyimpan nilai satu kolom atau lebih dalam B-tree terpisah yang juga terurut, dan tiap entrinya menunjuk ke `rowid` barisnya. Buat index untuk `pelanggan_id`, lalu periksa rencananya lagi:
+
+```sql
+CREATE INDEX idx_pesanan_pelanggan ON pesanan (pelanggan_id);
+EXPLAIN QUERY PLAN
+SELECT id, tanggal FROM pesanan WHERE pelanggan_id = 1;
+```
+
+```text
+QUERY PLAN
+`--SEARCH pesanan USING INDEX idx_pesanan_pelanggan (pelanggan_id=?)
+```
+
+Sekarang SQLite mencari angka 1 di index, mendapat `rowid` ketiga pesanan Andi, lalu mengambil barisnya langsung. Versi SQLite yang lama menulis `SCAN TABLE pesanan` dan `SEARCH TABLE pesanan`, tapi artinya sama.
+
+## Index komposit
+
+Index juga bisa memuat beberapa kolom, dan urutannya menentukan query mana yang terbantu. Bayangkan daftar siswa yang diurutkan menurut kelas, lalu nama. Mencari Budi di kelas 7B itu cepat, tapi mencari semua siswa bernama Budi tetap harus membaca seluruh daftar.
+
+```sql
+CREATE INDEX idx_pesanan_status_tanggal ON pesanan (status, tanggal);
+EXPLAIN QUERY PLAN
+SELECT * FROM pesanan WHERE status = 'dikirim' AND tanggal >= '2026-02-01';
+EXPLAIN QUERY PLAN
+SELECT * FROM pesanan WHERE status = 'dikirim';
+EXPLAIN QUERY PLAN
+SELECT * FROM pesanan WHERE tanggal >= '2026-02-01';
+```
+
+```text
+QUERY PLAN
+`--SEARCH pesanan USING INDEX idx_pesanan_status_tanggal (status=? AND tanggal>?)
+
+QUERY PLAN
+`--SEARCH pesanan USING INDEX idx_pesanan_status_tanggal (status=?)
+
+QUERY PLAN
+`--SCAN pesanan
+```
+
+Index ini terurut menurut `status` dulu, baru `tanggal` di dalam tiap status. Query yang menyaring `status` bisa memakainya, dengan atau tanpa `tanggal`. Query yang cuma menyaring `tanggal` kembali ke `SCAN`, karena tanggal yang dicari tersebar di semua bagian index. Jadi taruh kolom yang biasa dibandingkan dengan `=` di depan.
+
+## Saat index nggak terpakai
+
+Kolom `email` punya constraint `UNIQUE`, dan SQLite otomatis membuat index untuknya. Index itu cuma terpakai selama kolomnya dibandingkan apa adanya:
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT nama FROM pelanggan WHERE email = 'andi@example.com';
+EXPLAIN QUERY PLAN
+SELECT nama FROM pelanggan WHERE lower(email) = 'andi@example.com';
+```
+
+```text
+QUERY PLAN
+`--SEARCH pelanggan USING INDEX sqlite_autoindex_pelanggan_1 (email=?)
+
+QUERY PLAN
+`--SCAN pelanggan
+```
+
+Index menyimpan nilai `email`, bukan hasil `lower(email)`, jadi begitu kolomnya dibungkus fungsi, SQLite harus menghitungnya untuk tiap baris. Pola `LIKE` yang diawali `%` bernasib sama. Index terurut dari huruf pertama, sementara `'%Bubuk%'` nggak punya huruf pertama yang pasti:
+
+```sql
+CREATE INDEX idx_produk_nama ON produk (nama);
+EXPLAIN QUERY PLAN
+SELECT id, harga FROM produk WHERE nama LIKE '%Bubuk%';
+```
+
+```text
+QUERY PLAN
+`--SCAN produk
+```
+
+## Ongkos sebuah index
+
+Tiap `INSERT`, `UPDATE`, dan `DELETE` harus ikut memperbarui semua index di tabelnya, dan tiap index memakan tempat sendiri di file database. Daftar index yang ada bisa dibaca dari `sqlite_schema`:
+
+```sql
+SELECT name, tbl_name FROM sqlite_schema WHERE type = 'index' ORDER BY tbl_name, name;
+```
+
+```text
++---------------------------------+--------------+
+|              name               |   tbl_name   |
++---------------------------------+--------------+
+| sqlite_autoindex_item_pesanan_1 | item_pesanan |
+| sqlite_autoindex_pelanggan_1    | pelanggan    |
+| idx_pesanan_pelanggan           | pesanan      |
+| idx_pesanan_status_tanggal      | pesanan      |
+| idx_produk_nama                 | produk       |
++---------------------------------+--------------+
+```
+
+Dua index berawalan `sqlite_autoindex_` dibuat SQLite untuk primary key gabungan di `item_pesanan` dan kolom `UNIQUE` di `pelanggan`. Sisanya dibuat di bab ini. Buat index untuk kolom yang sering muncul di `WHERE`, `JOIN ... ON`, atau `ORDER BY`, dan hapus index yang nggak pernah dipakai dengan `DROP INDEX`.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent bilang query-nya jadi lebih cepat, minta output `EXPLAIN QUERY PLAN` sebelum dan sesudah perubahan. Di baris untuk tabel yang besar, `SCAN` harus berganti jadi `SEARCH ... USING INDEX`, dan nama index-nya harus index yang baru dibuat agent. Kalau agent menambah beberapa index sekaligus, tanyakan query mana yang memakai masing-masing. Index yang nggak muncul di rencana query mana pun cuma memperlambat penulisan.
+</Aside>
+
+## Ringkasan
+
+- Index menyimpan nilai kolom dalam B-tree yang terurut, jadi SQLite bisa `SEARCH` langsung ke baris yang cocok tanpa `SCAN` seluruh tabel.
+- `EXPLAIN QUERY PLAN` menunjukkan apakah sebuah query memakai index. Bandingkan rencananya sebelum dan sesudah index dibuat.
+- Index komposit terpakai mulai dari kolom paling kiri. Fungsi pada kolom dan `LIKE` yang diawali `%` nggak bisa memakai index biasa.
+- Tiap index memperlambat penulisan dan makan tempat, jadi buat seperlunya.

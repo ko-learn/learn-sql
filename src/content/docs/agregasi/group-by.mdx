@@ -1,0 +1,196 @@
+---
+title: GROUP BY
+description: Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Pemilik toko jarang butuh daftar 22 baris item pesanan. Yang dia tanyakan biasanya angka: berapa omzet bulan lalu, berapa produk di tiap kategori, siapa pelanggan yang paling sering belanja.
+
+## Fungsi agregat
+
+Query berikut merangkum seluruh tabel `produk` jadi satu baris:
+
+```sql
+.read toko.sql
+SELECT count(*) AS jumlah_produk, sum(stok) AS total_stok,
+       min(harga) AS termurah, max(harga) AS termahal, avg(harga) AS rata_rata
+FROM produk;
+```
+
+```text
++---------------+------------+----------+----------+-----------+
+| jumlah_produk | total_stok | termurah | termahal | rata_rata |
++---------------+------------+----------+----------+-----------+
+| 10            | 220        | 28000    | 275000   | 84200.0   |
++---------------+------------+----------+----------+-----------+
+```
+
+Sepuluh baris produk dilebur jadi satu. `avg` selalu menghasilkan bilangan desimal, makanya rata-ratanya tampil 84200.0 walaupun semua harga bilangan bulat. Seperti yang kamu lihat di bab [NULL](../../query/null/), fungsi agregat melewati NULL, kecuali `count(*)` yang menghitung semua baris.
+
+## Mengelompokkan dengan GROUP BY
+
+Buat rangkuman per kategori, tambahkan `GROUP BY`. Baris dengan nilai `kategori` yang sama dikumpulkan jadi satu kelompok, lalu fungsi agregat dihitung per kelompok:
+
+```sql
+SELECT kategori, count(*) AS jumlah, min(harga) AS termurah, max(harga) AS termahal
+FROM produk
+GROUP BY kategori
+ORDER BY kategori;
+```
+
+```text
++-----------+--------+----------+----------+
+| kategori  | jumlah | termurah | termahal |
++-----------+--------+----------+----------+
+| alat      | 3      | 45000    | 275000   |
+| kopi      | 3      | 55000    | 92000    |
+| pelengkap | 2      | 38000    | 42000    |
+| teh       | 2      | 28000    | 32000    |
++-----------+--------+----------+----------+
+```
+
+Kolom di `SELECT` yang nggak dibungkus fungsi agregat, kayak `kategori` di sini, juga ditulis di `GROUP BY`. Kalau kolom pengelompoknya berisi NULL, semua NULL dikumpulkan jadi satu kelompok sendiri. Gilang, yang kotanya kosong, tetap terhitung:
+
+```sql
+SELECT kota, count(*) AS jumlah
+FROM pelanggan
+GROUP BY kota
+ORDER BY jumlah DESC, kota;
+```
+
+```text
++------------+--------+
+|    kota    | jumlah |
++------------+--------+
+| Bandung    | 2      |
+| Jakarta    | 2      |
+| NULL       | 1      |
+| Medan      | 1      |
+| Surabaya   | 1      |
+| Yogyakarta | 1      |
++------------+--------+
+```
+
+## Menghitung omzet
+
+Fungsi agregat juga menerima ekspresi. Nilai sebuah pesanan didapat dengan menjumlahkan `jumlah * harga_satuan` dari semua itemnya:
+
+```sql
+SELECT pesanan_id, sum(jumlah * harga_satuan) AS total
+FROM item_pesanan
+WHERE pesanan_id <= 4
+GROUP BY pesanan_id
+ORDER BY pesanan_id;
+```
+
+```text
++------------+--------+
+| pesanan_id | total  |
++------------+--------+
+| 1          | 205000 |
+| 2          | 122000 |
+| 3          | 260000 |
+| 4          | 275000 |
++------------+--------+
+```
+
+Pesanan nomor 4 dibatalkan, jadi 275000 itu nggak boleh masuk omzet. Statusnya ada di tabel `pesanan`, jadi item perlu di-join dulu, dan pesanan batal dibuang sebelum baris dikelompokkan per bulan:
+
+```sql
+SELECT substr(ps.tanggal, 1, 7) AS bulan,
+       count(DISTINCT ps.id) AS pesanan,
+       sum(ip.jumlah * ip.harga_satuan) AS omzet
+FROM pesanan AS ps
+JOIN item_pesanan AS ip ON ip.pesanan_id = ps.id
+WHERE ps.status <> 'batal'
+GROUP BY bulan
+ORDER BY bulan;
+```
+
+```text
++---------+---------+---------+
+|  bulan  | pesanan |  omzet  |
++---------+---------+---------+
+| 2026-01 | 3       | 587000  |
+| 2026-02 | 5       | 1285000 |
+| 2026-03 | 3       | 198000  |
++---------+---------+---------+
+```
+
+`substr(ps.tanggal, 1, 7)` mengambil tahun dan bulan dari tanggal berformat ISO. Januari tinggal punya tiga pesanan karena pesanan 4 sudah tersaring. Jumlah pesanan dihitung dengan `count(DISTINCT ps.id)` karena hasil join berisi satu baris per item, seperti yang dibahas di bab [JOIN](../../relasi/join/).
+
+## WHERE dan HAVING
+
+Pelanggan mana yang sudah memesan minimal dua kali? Godaan pertama biasanya menaruh `count(*)` di `WHERE`:
+
+```sql title="error"
+SELECT pelanggan_id, count(*) AS jumlah_pesanan
+FROM pesanan
+WHERE count(*) >= 2
+GROUP BY pelanggan_id;
+```
+
+```text
+Error: misuse of aggregate: count()
+```
+
+`WHERE` memeriksa baris satu per satu sebelum pengelompokan, jadi di tahap itu belum ada hitungan apa pun. Syarat untuk hasil agregat ditulis di `HAVING`, yang dijalankan setelah kelompok terbentuk:
+
+```sql
+SELECT pelanggan_id, count(*) AS jumlah_pesanan
+FROM pesanan
+WHERE status <> 'batal'
+GROUP BY pelanggan_id
+HAVING count(*) >= 2
+ORDER BY pelanggan_id;
+```
+
+```text
++--------------+----------------+
+| pelanggan_id | jumlah_pesanan |
++--------------+----------------+
+| 1            | 3              |
+| 2            | 2              |
+| 6            | 2              |
++--------------+----------------+
+```
+
+Query ini memakai keduanya. `WHERE` membuang pesanan batal lebih dulu, lalu `HAVING` menyaring kelompok yang tersisa. Coba hapus baris `WHERE`, dan Budi (pelanggan 3) ikut muncul karena pesanan batalnya ikut terhitung.
+
+<Aside type="caution" title="Kolom di luar GROUP BY">
+SQLite menerima kolom yang nggak ada di `GROUP BY` dan nggak dibungkus agregat:
+
+```sql
+SELECT kategori, nama, max(harga) AS harga
+FROM produk
+GROUP BY kategori
+ORDER BY kategori;
+```
+
+```text
++-----------+-------------------------+--------+
+| kategori  |          nama           | harga  |
++-----------+-------------------------+--------+
+| alat      | Grinder Manual          | 275000 |
+| kopi      | Kopi Toraja 250g        | 92000  |
+| pelengkap | Cokelat Bubuk 200g      | 42000  |
+| teh       | Teh Hitam Kayu Aro 100g | 32000  |
++-----------+-------------------------+--------+
+```
+
+Kalau agregatnya satu `max()` atau `min()`, nilai `nama` diambil dari baris yang harganya paling tinggi atau paling rendah. Dengan agregat lain, nilainya diambil dari baris mana aja di kelompok itu. PostgreSQL menolak query ini, begitu juga MySQL 5.7 ke atas selama mode `ONLY_FULL_GROUP_BY` bawaannya nggak dimatikan.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent membuat laporan omzet, cari `status <> 'batal'` (atau syarat serupa) di `WHERE`-nya, dan pastikan jumlah pesanan setelah join dihitung dengan `count(DISTINCT ...)`. Lalu jumlahkan semua angka di hasilnya dan bandingkan dengan satu query tanpa `GROUP BY`, misalnya `sum(ip.jumlah * ip.harga_satuan)` dengan join dan `WHERE` yang sama. Kedua total harus persis sama.
+</Aside>
+
+## Ringkasan
+
+- `count`, `sum`, `avg`, `min`, dan `max` meringkas banyak baris jadi satu nilai, dan semuanya melewati NULL kecuali `count(*)`.
+- `GROUP BY` membagi baris ke beberapa kelompok dan menghitung agregat per kelompok. NULL membentuk kelompok sendiri.
+- `WHERE` menyaring baris sebelum dikelompokkan, `HAVING` menyaring kelompok sesudahnya.
+- Omzet dihitung dari `sum(jumlah * harga_satuan)` dengan pesanan batal dibuang di `WHERE`.

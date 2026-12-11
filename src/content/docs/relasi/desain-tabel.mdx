@@ -1,0 +1,189 @@
+---
+title: Merancang Tabel
+description: Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Banyak toko kecil mulai mencatat pesanan di satu spreadsheet: tiap baris berisi tanggal, nama pelanggan, email, produk, harga, dan jumlah. Cara ini praktis di minggu pertama, lalu mulai merepotkan setelah datanya menumpuk.
+
+## Satu tabel untuk semua
+
+Bagian ini belum memakai dataset. Berikut dua pesanan Andi dalam bentuk satu tabel besar:
+
+```sql
+CREATE TABLE catatan_pesanan (
+  no_pesanan INTEGER,
+  tanggal TEXT,
+  pelanggan TEXT,
+  email TEXT,
+  produk TEXT,
+  harga INTEGER,
+  jumlah INTEGER
+);
+INSERT INTO catatan_pesanan VALUES
+  (1, '2026-01-05', 'Andi Pratama', 'andi@example.com', 'Kopi Arabika Gayo 250g', 80000, 2),
+  (1, '2026-01-05', 'Andi Pratama', 'andi@example.com', 'Filter Kertas V60', 45000, 1),
+  (3, '2026-01-21', 'Andi Pratama', 'andi@example.com', 'Kopi Robusta Lampung 250g', 55000, 2),
+  (3, '2026-01-21', 'Andi Pratama', 'andi@example.com', 'French Press 350ml', 150000, 1);
+SELECT no_pesanan, pelanggan, email, produk FROM catatan_pesanan;
+```
+
+```text
++------------+--------------+------------------+---------------------------+
+| no_pesanan |  pelanggan   |      email       |          produk           |
++------------+--------------+------------------+---------------------------+
+| 1          | Andi Pratama | andi@example.com | Kopi Arabika Gayo 250g    |
+| 1          | Andi Pratama | andi@example.com | Filter Kertas V60         |
+| 3          | Andi Pratama | andi@example.com | Kopi Robusta Lampung 250g |
+| 3          | Andi Pratama | andi@example.com | French Press 350ml        |
++------------+--------------+------------------+---------------------------+
+```
+
+Nama dan email Andi tertulis empat kali, sekali per produk. Begitu Andi ganti email dan yang diperbarui cuma baris pesanan nomor 3, datanya mulai bertentangan:
+
+```sql
+UPDATE catatan_pesanan SET email = 'andi.p@example.com' WHERE no_pesanan = 3;
+SELECT DISTINCT pelanggan, email FROM catatan_pesanan;
+```
+
+```text
++--------------+--------------------+
+|  pelanggan   |       email        |
++--------------+--------------------+
+| Andi Pratama | andi@example.com   |
+| Andi Pratama | andi.p@example.com |
++--------------+--------------------+
+```
+
+Sekarang ada dua jawaban untuk pertanyaan "apa email Andi?", dan nggak ada cara untuk tahu mana yang benar. Pelanggan yang belum pernah memesan juga nggak punya tempat di tabel ini.
+
+## Satu pelanggan, banyak pesanan
+
+Dataset `toko.sql` memecah data itu ke beberapa tabel. Andi cukup ditulis sekali di `pelanggan`, dan tiap baris `pesanan` cuma menyimpan nomornya:
+
+```sql
+.read toko.sql
+SELECT id, tanggal, status FROM pesanan WHERE pelanggan_id = 1;
+```
+
+```text
++----+------------+---------+
+| id |  tanggal   | status  |
++----+------------+---------+
+| 1  | 2026-01-05 | selesai |
+| 3  | 2026-01-21 | selesai |
+| 9  | 2026-02-27 | dikirim |
++----+------------+---------+
+```
+
+Kolom `id` di `pelanggan` berperan sebagai **primary key**. Nilainya unik, jadi angka 1 selalu berarti Andi. Kolom `pelanggan_id` di `pesanan` disebut **foreign key** karena isinya merujuk ke primary key tabel lain.
+
+Hubungan ini disebut one-to-many. Satu pelanggan bisa punya banyak pesanan (Andi punya tiga), tiap pesanan cuma punya satu pelanggan, dan foreign key-nya diletakkan di sisi "banyak". Kalau Andi ganti email, yang diubah cukup satu baris di `pelanggan`.
+
+## Pesanan dan produk
+
+Satu pesanan bisa berisi beberapa produk, dan satu produk bisa muncul di banyak pesanan. Hubungan many-to-many ini nggak muat di satu kolom foreign key, jadi dibuatlah tabel penghubung `item_pesanan`. Tiap barisnya berbunyi "pesanan X berisi produk Y sebanyak sekian":
+
+```sql
+SELECT * FROM item_pesanan WHERE pesanan_id = 8;
+SELECT pesanan_id, jumlah FROM item_pesanan WHERE produk_id = 7;
+```
+
+```text
++------------+-----------+--------+--------------+
+| pesanan_id | produk_id | jumlah | harga_satuan |
++------------+-----------+--------+--------------+
+| 8          | 4         | 2      | 28000        |
+| 8          | 6         | 2      | 38000        |
+| 8          | 7         | 1      | 150000       |
++------------+-----------+--------+--------------+
+
++------------+--------+
+| pesanan_id | jumlah |
++------------+--------+
+| 3          | 1      |
+| 8          | 1      |
++------------+--------+
+```
+
+Pesanan nomor 8 berisi tiga produk, dan dari arah sebaliknya, French Press (produk 7) muncul di pesanan 3 dan 8. Primary key tabel ini gabungan dua kolom, `(pesanan_id, produk_id)`, jadi satu produk cuma boleh muncul sekali per pesanan. Kalau Fitri menambah satu Teh Hijau lagi, yang dinaikkan kolom `jumlah`. Baris kedua untuk pasangan yang sama ditolak:
+
+```sql title="error"
+INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan)
+VALUES (8, 4, 1, 28000);
+```
+
+```text
+Error: UNIQUE constraint failed: item_pesanan.pesanan_id, item_pesanan.produk_id
+```
+
+## Salinan yang disengaja
+
+Prinsip menaruh tiap fakta di satu tempat, di tabel yang memang mengurusnya, disebut **normalisasi**. Anehnya, `item_pesanan` menyimpan `harga_satuan`, padahal harga sudah ada di `produk`. Bandingkan untuk Arabika Gayo:
+
+```sql
+SELECT pesanan_id, harga_satuan FROM item_pesanan WHERE produk_id = 1;
+SELECT nama, harga FROM produk WHERE id = 1;
+```
+
+```text
++------------+--------------+
+| pesanan_id | harga_satuan |
++------------+--------------+
+| 1          | 80000        |
+| 5          | 85000        |
+| 9          | 85000        |
++------------+--------------+
+
++------------------------+-------+
+|          nama          | harga |
++------------------------+-------+
+| Kopi Arabika Gayo 250g | 85000 |
++------------------------+-------+
+```
+
+Harga hari ini 85000, tapi Andi membelinya seharga 80000 di pesanan nomor 1. Kalau item pesanan cuma merujuk ke `produk.harga`, total pesanan Januari ikut berubah tiap kali harga naik, dan nota Andi nggak lagi cocok dengan database. Jadi `harga_satuan` mencatat fakta yang lain, yaitu harga saat pesanan dibuat. Salinan kayak gini wajar untuk data yang harus membeku pada satu waktu.
+
+## Membaca skema
+
+Di database yang belum kamu kenal, baca dulu perintah `CREATE TABLE`-nya. SQLite menyimpan teks perintah itu di kolom `sql` milik tabel `sqlite_schema`:
+
+```sql
+SELECT sql FROM sqlite_schema WHERE name = 'item_pesanan';
+```
+
+Teksnya tersimpan persis seperti di `toko.sql`, termasuk pindah barisnya. sqlite3 versi baru dengan `.mode table` menampilkannya kurang lebih begini:
+
+```text
++--------------------------------------------------------+
+|                          sql                           |
++--------------------------------------------------------+
+| CREATE TABLE item_pesanan (                            |
+|   pesanan_id INTEGER NOT NULL REFERENCES pesanan (id), |
+|   produk_id INTEGER NOT NULL REFERENCES produk (id),   |
+|   jumlah INTEGER NOT NULL CHECK (jumlah > 0),          |
+|   harga_satuan INTEGER NOT NULL,                       |
+|   PRIMARY KEY (pesanan_id, produk_id)                  |
+| )                                                      |
++--------------------------------------------------------+
+```
+
+Kata `REFERENCES` menandai foreign key, dan baris terakhir menetapkan primary key gabungan tadi. Dot-command `.schema item_pesanan` menampilkan teks yang sama tanpa bingkai.
+
+<Aside type="caution">
+SQLite baru mengecek `REFERENCES` kalau `PRAGMA foreign_keys = ON;` dijalankan di koneksi itu. Tanpa pragma itu, pesanan untuk pelanggan nomor 99 yang nggak ada pun tetap diterima. Detailnya ada di bab [Constraint](../../data/constraint/).
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Jalankan `.schema` pada tabel buatan agent. Tiap kolom berakhiran `_id` harus punya `REFERENCES` ke tabel yang benar, dan tabel penghubung butuh primary key gabungan. Kolom yang muncul di dua tabel, misalnya `email` di `pelanggan` dan `pesanan`, harus punya alasan sekuat `harga_satuan`. Tanpa alasan itu, simpan di satu tabel aja.
+</Aside>
+
+## Ringkasan
+
+- Satu tabel besar mengulang data, dan data yang berulang cepat saling bertentangan.
+- Primary key memberi tiap baris identitas unik, dan foreign key di sisi "banyak" merujuk ke identitas itu. Hubungan many-to-many butuh tabel penghubung.
+- Normalisasi menaruh tiap fakta di satu tempat, kecuali salinan yang disengaja seperti `harga_satuan`.
+- `.schema` atau kolom `sql` di `sqlite_schema` menampilkan `CREATE TABLE` lengkap dengan key-nya.

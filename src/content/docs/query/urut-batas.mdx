@@ -1,0 +1,173 @@
+---
+title: Mengurutkan dan Membatasi
+description: Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Halaman depan toko kopi menampilkan produk termahal, dan katalognya dibagi per halaman berisi empat produk. Dua-duanya butuh hasil query yang urutannya jelas dan jumlah barisnya dibatasi.
+
+## ORDER BY
+
+`ORDER BY` ditulis setelah `WHERE` dan menentukan urutan baris di hasil. Urutan bawaannya naik (`ASC`), dari kecil ke besar atau dari A ke Z, dan `DESC` membaliknya:
+
+```sql
+.read toko.sql
+SELECT nama, harga FROM produk
+WHERE kategori = 'kopi'
+ORDER BY harga DESC;
+```
+
+```text
++---------------------------+-------+
+|           nama            | harga |
++---------------------------+-------+
+| Kopi Toraja 250g          | 92000 |
+| Kopi Arabika Gayo 250g    | 85000 |
+| Kopi Robusta Lampung 250g | 55000 |
++---------------------------+-------+
+```
+
+Kolom yang dipakai buat mengurutkan nggak harus ikut ditampilkan. `ORDER BY stok` tetap jalan walaupun `stok` nggak ada di daftar `SELECT`.
+
+## Beberapa kolom sekaligus
+
+Kalau beberapa baris punya nilai yang sama di kolom pertama, kolom kedua yang menentukan urutannya. Tiap kolom boleh punya arah sendiri:
+
+```sql
+SELECT nama, kategori, harga FROM produk
+WHERE kategori IN ('teh', 'pelengkap')
+ORDER BY kategori, harga DESC;
+```
+
+```text
++-------------------------+-----------+-------+
+|          nama           | kategori  | harga |
++-------------------------+-----------+-------+
+| Cokelat Bubuk 200g      | pelengkap | 42000 |
+| Gula Aren Cair 500ml    | pelengkap | 38000 |
+| Teh Hitam Kayu Aro 100g | teh       | 32000 |
+| Teh Hijau Melati 100g   | teh       | 28000 |
++-------------------------+-----------+-------+
+```
+
+Kategori diurutkan naik, jadi `pelengkap` muncul sebelum `teh`. Di dalam kategori yang sama, harga diurutkan turun, jadi Cokelat Bubuk (42000) ada di atas Gula Aren (38000).
+
+## NULL ikut diurutkan
+
+Gilang nggak mengisi kota saat mendaftar, jadi kolom `kota`-nya NULL. Lihat posisinya di antara pelanggan yang mendaftar sejak 2026:
+
+```sql
+SELECT nama, kota FROM pelanggan
+WHERE tanggal_daftar >= '2026-01-01'
+ORDER BY kota;
+
+SELECT nama, kota FROM pelanggan
+WHERE tanggal_daftar >= '2026-01-01'
+ORDER BY kota NULLS LAST;
+```
+
+```text
++-----------------+------------+
+|      nama       |    kota    |
++-----------------+------------+
+| Gilang Pradipta | NULL       |
+| Fitri Handayani | Jakarta    |
+| Eko Saputra     | Medan      |
+| Hana Putri      | Yogyakarta |
++-----------------+------------+
+
++-----------------+------------+
+|      nama       |    kota    |
++-----------------+------------+
+| Fitri Handayani | Jakarta    |
+| Eko Saputra     | Medan      |
+| Hana Putri      | Yogyakarta |
+| Gilang Pradipta | NULL       |
++-----------------+------------+
+```
+
+SQLite menganggap NULL lebih kecil dari nilai apa pun, jadi NULL muncul paling atas di urutan naik dan paling bawah di urutan turun. PostgreSQL justru menaruh NULL di akhir urutan naik, jadi query yang sama bisa menghasilkan urutan berbeda di sana. Kalau posisinya penting, tulis `NULLS FIRST` atau `NULLS LAST` secara eksplisit. SQLite mendukung keduanya sejak versi 3.30.
+
+## LIMIT dan OFFSET
+
+`LIMIT` membatasi jumlah baris, dan `OFFSET` melompati sejumlah baris di awal. Katalog dengan empat produk per halaman jadi begini:
+
+```sql
+SELECT nama, harga FROM produk ORDER BY harga, id LIMIT 4;
+SELECT nama, harga FROM produk ORDER BY harga, id LIMIT 4 OFFSET 4;
+```
+
+```text
++-------------------------+-------+
+|          nama           | harga |
++-------------------------+-------+
+| Teh Hijau Melati 100g   | 28000 |
+| Teh Hitam Kayu Aro 100g | 32000 |
+| Gula Aren Cair 500ml    | 38000 |
+| Cokelat Bubuk 200g      | 42000 |
++-------------------------+-------+
+
++---------------------------+-------+
+|           nama            | harga |
++---------------------------+-------+
+| Filter Kertas V60         | 45000 |
+| Kopi Robusta Lampung 250g | 55000 |
+| Kopi Arabika Gayo 250g    | 85000 |
+| Kopi Toraja 250g          | 92000 |
++---------------------------+-------+
+```
+
+Rumusnya `OFFSET = (halaman - 1) * 4`. Coba ganti jadi `LIMIT 4 OFFSET 8`, dan halaman ketiga cuma berisi French Press dan Grinder Manual. Kolom `id` di akhir `ORDER BY` menjaga urutan tetap pasti kalau suatu hari ada dua produk berharga sama. Tanpa itu, produk yang harganya kembar bisa pindah-pindah halaman, atau muncul di dua halaman sekaligus. SQL Server memakai `TOP` dan `OFFSET ... FETCH` untuk hal yang sama.
+
+## DISTINCT dan urutan tanpa ORDER BY
+
+`DISTINCT` membuang baris kembar dari hasil. Kalau kolomnya lebih dari satu, yang dibandingkan kombinasi semua kolom itu.
+
+```sql
+SELECT DISTINCT kategori FROM produk;
+```
+
+```text
++-----------+
+| kategori  |
++-----------+
+| kopi      |
+| teh       |
+| pelengkap |
+| alat      |
++-----------+
+```
+
+Urutannya kebetulan mengikuti kemunculan pertama di tabel. Sekarang buat sebuah index di kolom `kategori` (dibahas di bab [Index dan Performa](../../lanjutan/index-performa/)), lalu jalankan query yang persis sama:
+
+```sql
+CREATE INDEX idx_produk_kategori ON produk (kategori);
+SELECT DISTINCT kategori FROM produk;
+```
+
+```text
++-----------+
+| kategori  |
++-----------+
+| alat      |
+| kopi      |
+| pelengkap |
+| teh       |
++-----------+
+```
+
+Isinya sama, urutannya berubah. Tanpa `ORDER BY`, SQLite mengembalikan baris dalam urutan apa pun yang paling gampang dihasilkan rencana query-nya, dan rencana itu bisa berubah karena index baru, data yang bertambah, atau versi SQLite yang berbeda.
+
+<Aside type="caution">
+Kalau tampilan atau kode aplikasimu bergantung pada urutan baris, tulis `ORDER BY`, walaupun hasilnya di laptopmu kelihatan udah urut. `LIMIT` tanpa `ORDER BY` juga berarti "ambil sembarang beberapa baris", dan baris yang terambil bisa berbeda di lain waktu.
+</Aside>
+
+## Ringkasan
+
+- `ORDER BY` mengurutkan naik secara bawaan. Tambahkan `DESC` untuk urutan turun, dan kolom berikutnya untuk memecah nilai yang sama.
+- SQLite menaruh NULL di awal urutan naik. Pakai `NULLS LAST` atau `NULLS FIRST` kalau posisinya penting.
+- `LIMIT` dan `OFFSET` membagi hasil per halaman. Akhiri `ORDER BY` dengan kolom unik kayak `id` biar halamannya stabil.
+- `DISTINCT` membuang baris kembar, dan tanpa `ORDER BY` urutan hasil bisa berubah kapan aja.

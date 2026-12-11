@@ -1,0 +1,191 @@
+---
+title: Subquery dan CTE
+description: Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Pertanyaan "produk mana yang harganya di atas rata-rata?" sebenarnya dua langkah: hitung rata-ratanya, lalu cari produk yang melewatinya. Kamu bisa menjalankan dua query dan menyalin angkanya, atau menaruh query pertama di dalam query kedua.
+
+## Subquery satu nilai
+
+```sql
+.read toko.sql
+SELECT nama, harga
+FROM produk
+WHERE harga > (SELECT avg(harga) FROM produk)
+ORDER BY harga DESC;
+```
+
+```text
++------------------------+--------+
+|          nama          | harga  |
++------------------------+--------+
+| Grinder Manual         | 275000 |
+| French Press 350ml     | 150000 |
+| Kopi Toraja 250g       | 92000  |
+| Kopi Arabika Gayo 250g | 85000  |
++------------------------+--------+
+```
+
+Query di dalam kurung disebut subquery. SQLite menghitungnya lebih dulu, mendapat 84200.0, lalu memakai angka itu di `WHERE`. Kalau besok ada produk baru, rata-ratanya ikut menyesuaikan tanpa ada angka yang perlu kamu ketik ulang.
+
+<Aside type="caution">
+SQLite nggak protes kalau subquery yang dipakai sebagai satu nilai ternyata menghasilkan banyak baris. Yang dipakai cuma baris pertama:
+
+```sql
+SELECT (SELECT harga FROM produk WHERE kategori = 'kopi') AS harga_kopi;
+```
+
+```text
++------------+
+| harga_kopi |
++------------+
+| 85000      |
++------------+
+```
+
+Ada tiga produk kopi, tapi hasilnya diam-diam satu angka. PostgreSQL menolak query kayak gini, jadi di SQLite kamu sendiri yang harus menjaga agar subquery itu cuma menghasilkan satu nilai, misalnya lewat fungsi agregat.
+</Aside>
+
+## IN dan NOT EXISTS
+
+Subquery yang menghasilkan satu kolom berisi banyak baris cocok dipakai dengan `IN`. Siapa aja yang pesanannya sedang dikirim?
+
+```sql
+SELECT nama, kota
+FROM pelanggan
+WHERE id IN (SELECT pelanggan_id FROM pesanan WHERE status = 'dikirim')
+ORDER BY nama;
+```
+
+```text
++-----------------+---------+
+|      nama       |  kota   |
++-----------------+---------+
+| Andi Pratama    | Bandung |
+| Eko Saputra     | Medan   |
+| Fitri Handayani | Jakarta |
++-----------------+---------+
+```
+
+Pertanyaan kebalikannya, "produk mana yang belum pernah dipesan?", lebih aman dijawab dengan `NOT EXISTS`. `EXISTS` bernilai benar kalau subquery-nya menghasilkan minimal satu baris, jadi isi `SELECT`-nya nggak penting dan biasanya cukup ditulis `SELECT 1`:
+
+```sql
+SELECT pr.nama
+FROM produk AS pr
+WHERE NOT EXISTS (
+  SELECT 1 FROM item_pesanan AS ip WHERE ip.produk_id = pr.id
+);
+```
+
+```text
++--------------------+
+|        nama        |
++--------------------+
+| Cokelat Bubuk 200g |
++--------------------+
+```
+
+`NOT IN` juga bisa menjawabnya, tapi hasilnya langsung kosong begitu subquery-nya mengandung satu NULL saja (lihat bab [NULL](../../query/null/)). `NOT EXISTS` nggak punya jebakan itu.
+
+## Subquery berkorelasi
+
+Subquery `NOT EXISTS` tadi menyebut `pr.id`, kolom milik query luar. Subquery kayak gini disebut berkorelasi, dan hasilnya bisa berbeda untuk tiap baris luar, karena nilainya bergantung pada baris itu. Pola ini bisa membandingkan tiap produk dengan rata-rata kategorinya sendiri:
+
+```sql
+SELECT nama, kategori, harga
+FROM produk AS p
+WHERE harga > (SELECT avg(harga) FROM produk WHERE kategori = p.kategori);
+```
+
+```text
++-------------------------+-----------+--------+
+|          nama           | kategori  | harga  |
++-------------------------+-----------+--------+
+| Kopi Arabika Gayo 250g  | kopi      | 85000  |
+| Kopi Toraja 250g        | kopi      | 92000  |
+| Teh Hitam Kayu Aro 100g | teh       | 32000  |
+| Grinder Manual          | alat      | 275000 |
+| Cokelat Bubuk 200g      | pelengkap | 42000  |
++-------------------------+-----------+--------+
+```
+
+Untuk Kopi Toraja, subquery menghitung rata-rata kategori kopi, sekitar 77333. Untuk Teh Hitam, yang dihitung rata-rata teh, yaitu 30000. Cokelat Bubuk ikut lolos karena 42000 di atas rata-rata pelengkap, walaupun jauh di bawah rata-rata seluruh toko.
+
+## WITH untuk menamai langkah
+
+Subquery yang bersarang cepat susah dibaca. `WITH` memberi nama pada tiap langkah, dan nama itu bisa dipakai seperti tabel biasa di langkah berikutnya. Contoh ini mencari pesanan yang nilainya di atas rata-rata nilai pesanan:
+
+```sql
+WITH pesanan_aktif AS (
+  SELECT id FROM pesanan WHERE status <> 'batal'
+),
+total_pesanan AS (
+  SELECT pesanan_id, sum(jumlah * harga_satuan) AS total
+  FROM item_pesanan
+  WHERE pesanan_id IN (SELECT id FROM pesanan_aktif)
+  GROUP BY pesanan_id
+)
+SELECT pesanan_id, total
+FROM total_pesanan
+WHERE total > (SELECT avg(total) FROM total_pesanan)
+ORDER BY total DESC;
+```
+
+```text
++------------+--------+
+| pesanan_id | total  |
++------------+--------+
+| 9          | 360000 |
+| 8          | 282000 |
+| 7          | 274000 |
+| 3          | 260000 |
+| 6          | 220000 |
+| 1          | 205000 |
++------------+--------+
+```
+
+Tiap langkah bernama ini disebut CTE (common table expression). `total_pesanan` memakai `pesanan_aktif`, lalu query utama memakai `total_pesanan` dua kali: sebagai sumber baris dan buat menghitung rata-ratanya, sekitar 188 ribu. CTE cuma hidup selama query berjalan, jadi nggak ada tabel yang tertinggal setelahnya.
+
+## CTE rekursif
+
+Laporan harian yang dibuat langsung dari `pesanan` bakal melompati hari tanpa pesanan. CTE rekursif bisa membuat deretan tanggalnya sendiri, lalu deretan itu di-join ke `pesanan`:
+
+```sql
+WITH RECURSIVE minggu(hari) AS (
+  SELECT '2026-02-09'
+  UNION ALL
+  SELECT date(hari, '+1 day') FROM minggu WHERE hari < '2026-02-15'
+)
+SELECT m.hari, count(ps.id) AS jumlah_pesanan
+FROM minggu AS m
+LEFT JOIN pesanan AS ps ON ps.tanggal = m.hari
+GROUP BY m.hari
+ORDER BY m.hari;
+```
+
+```text
++------------+----------------+
+|    hari    | jumlah_pesanan |
++------------+----------------+
+| 2026-02-09 | 0              |
+| 2026-02-10 | 0              |
+| 2026-02-11 | 1              |
+| 2026-02-12 | 0              |
+| 2026-02-13 | 0              |
+| 2026-02-14 | 1              |
+| 2026-02-15 | 0              |
++------------+----------------+
+```
+
+`SELECT '2026-02-09'` jadi titik awal. Bagian setelah `UNION ALL` mengambil baris yang baru dihasilkan, menambah satu hari, dan berhenti begitu syarat `hari < '2026-02-15'` nggak terpenuhi lagi. Tanpa syarat itu, query-nya jalan terus sampai kamu menghentikannya. Hasilnya tujuh hari dari Senin sampai Minggu, lima di antaranya tanpa pesanan.
+
+## Ringkasan
+
+- Subquery bisa menghasilkan satu nilai untuk dibandingkan atau satu kolom untuk `IN`. Kalau subquery satu nilai ternyata menghasilkan banyak baris, SQLite diam-diam memakai baris pertama.
+- `NOT EXISTS` mencari baris yang nggak punya pasangan tanpa terjebak NULL seperti `NOT IN`.
+- Subquery berkorelasi menyebut kolom query luar dan dihitung ulang untuk tiap baris.
+- `WITH` memberi nama pada langkah-langkah query, dan `WITH RECURSIVE` bisa membuat deretan nilai kayak daftar tanggal.

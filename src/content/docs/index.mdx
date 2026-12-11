@@ -1,0 +1,45 @@
+---
+title: Learn SQL
+description: Materi SQL dalam bahasa Indonesia dengan SQLite, dari SELECT pertama sampai JOIN, agregasi, index, dan transaksi, memakai dataset toko yang bisa kamu unduh.
+template: splash
+hero:
+  tagline: Belajar SQL dari nol dalam bahasa Indonesia. Semua contoh memakai satu dataset toko kecil, dan tiap query disertai hasil yang bisa kamu cocokkan.
+  actions:
+    - text: Mulai belajar
+      link: mulai/pengenalan/
+      icon: right-arrow
+    - text: Langsung ke JOIN
+      link: relasi/join/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Isi materi
+
+<CardGrid>
+	<Card title="Mulai" icon="rocket">
+		Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.
+	</Card>
+	<Card title="Query" icon="magnifier">
+		Mengambil data dengan `SELECT`: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani `NULL`.
+	</Card>
+	<Card title="Mengubah Data" icon="pencil">
+		`INSERT`, `UPDATE`, dan `DELETE` yang aman, plus constraint yang menjaga data tetap masuk akal.
+	</Card>
+	<Card title="Relasi" icon="puzzle">
+		Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan `JOIN`.
+	</Card>
+	<Card title="Agregasi dan Lanjutan" icon="list-format">
+		`GROUP BY`, subquery, CTE, window function, index, dan transaksi.
+	</Card>
+	<Card title="Praktis" icon="laptop">
+		Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.
+	</Card>
+</CardGrid>
+
+## Cara pakai situs ini
+
+Hampir semua bab memakai dataset `toko.sql` yang berisi tabel pelanggan, produk, pesanan, dan item pesanan. Bab [Persiapan](mulai/persiapan/) menjelaskan cara mengunduh dan memuatnya. Kalau datanya berantakan setelah kamu bereksperimen, muat ulang aja file itu. Hasil query di tiap bab ditulis apa adanya, jadi kamu bisa mencocokkan hasil di terminalmu baris demi baris.
+
+<LinkCard title="Bab 1: Pengenalan SQL" href="mulai/pengenalan/" description="Data dalam tabel, SQL sebagai bahasa deklaratif, dialek SQL, dan kenapa materi ini memakai SQLite." />
