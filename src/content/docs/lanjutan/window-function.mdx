@@ -1,0 +1,180 @@
+---
+title: Window Function
+description: Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`GROUP BY` bisa menjawab berapa pesanan milik tiap pelanggan, tapi baris pesanannya ikut dilebur. Laporan sering butuh dua-duanya: tiap pesanan tetap tampil, dan di sebelahnya ada angka yang dihitung dari pesanan lain, kayak peringkat atau total sejauh ini.
+
+## Baris tetap utuh
+
+Fungsi agregat yang diberi `OVER` berubah jadi window function. Nilainya dihitung dari sekelompok baris, lalu ditempelkan ke tiap baris tanpa meleburnya:
+
+```sql
+.read toko.sql
+SELECT nama, kategori, harga,
+       max(harga) OVER (PARTITION BY kategori) AS termahal_di_kategori
+FROM produk
+WHERE kategori IN ('kopi', 'teh')
+ORDER BY kategori, harga DESC;
+```
+
+```text
++---------------------------+----------+-------+----------------------+
+|           nama            | kategori | harga | termahal_di_kategori |
++---------------------------+----------+-------+----------------------+
+| Kopi Toraja 250g          | kopi     | 92000 | 92000                |
+| Kopi Arabika Gayo 250g    | kopi     | 85000 | 92000                |
+| Kopi Robusta Lampung 250g | kopi     | 55000 | 92000                |
+| Teh Hitam Kayu Aro 100g   | teh      | 32000 | 32000                |
+| Teh Hijau Melati 100g     | teh      | 28000 | 32000                |
++---------------------------+----------+-------+----------------------+
+```
+
+`PARTITION BY kategori` membagi baris ke beberapa kelompok seperti `GROUP BY`, tapi kelima produk tetap muncul, masing-masing ditemani harga termahal di kategorinya. Dengan `GROUP BY kategori`, hasilnya cuma dua baris. Window function tersedia di SQLite sejak versi 3.25.
+
+## ROW_NUMBER dan RANK
+
+Peringkat dibuat dengan `ROW_NUMBER()` atau `RANK()`, dan keduanya butuh `ORDER BY` di dalam `OVER`. Query ini memeringkat pelanggan berdasarkan jumlah pesanannya:
+
+```sql
+SELECT pelanggan_id, count(*) AS jumlah_pesanan,
+       ROW_NUMBER() OVER (ORDER BY count(*) DESC, pelanggan_id) AS nomor,
+       RANK() OVER (ORDER BY count(*) DESC) AS peringkat
+FROM pesanan
+GROUP BY pelanggan_id
+ORDER BY nomor;
+```
+
+```text
++--------------+----------------+-------+-----------+
+| pelanggan_id | jumlah_pesanan | nomor | peringkat |
++--------------+----------------+-------+-----------+
+| 1            | 3              | 1     | 1         |
+| 2            | 2              | 2     | 2         |
+| 3            | 2              | 3     | 2         |
+| 6            | 2              | 4     | 2         |
+| 4            | 1              | 5     | 5         |
+| 5            | 1              | 6     | 5         |
+| 7            | 1              | 7     | 5         |
++--------------+----------------+-------+-----------+
+```
+
+Window function dihitung setelah `GROUP BY`, jadi `count(*)` boleh dipakai di dalam `OVER`. Bedanya kelihatan di nilai yang kembar. Pelanggan 2, 3, dan 6 sama-sama punya dua pesanan. `ROW_NUMBER` tetap memberi mereka nomor 2, 3, dan 4 (urutannya ditentukan `pelanggan_id`), sementara `RANK` memberi ketiganya peringkat 2, lalu melompat ke 5. Kalau mau peringkat tanpa lompatan, pakai `DENSE_RANK()`.
+
+## Total berjalan
+
+Dengan `ORDER BY` di dalam `OVER`, `sum()` menjumlahkan dari baris pertama sampai baris yang sedang dihitung. Hasilnya total berjalan, misalnya omzet Februari dari pesanan ke pesanan:
+
+```sql
+WITH nilai_pesanan AS (
+  SELECT pesanan_id, sum(jumlah * harga_satuan) AS nilai
+  FROM item_pesanan
+  GROUP BY pesanan_id
+)
+SELECT ps.id, ps.tanggal, np.nilai,
+       SUM(np.nilai) OVER (ORDER BY ps.tanggal) AS kumulatif
+FROM pesanan AS ps
+JOIN nilai_pesanan AS np ON np.pesanan_id = ps.id
+WHERE ps.tanggal LIKE '2026-02-%'
+ORDER BY ps.tanggal;
+```
+
+```text
++----+------------+--------+-----------+
+| id |  tanggal   | nilai  | kumulatif |
++----+------------+--------+-----------+
+| 5  | 2026-02-03 | 149000 | 149000    |
+| 6  | 2026-02-11 | 220000 | 369000    |
+| 7  | 2026-02-14 | 274000 | 643000    |
+| 8  | 2026-02-19 | 282000 | 925000    |
+| 9  | 2026-02-27 | 360000 | 1285000   |
++----+------------+--------+-----------+
+```
+
+Angka terakhir, 1285000, sama dengan omzet Februari di bab [GROUP BY](../../agregasi/group-by/). Nggak ada pesanan batal di bulan itu, jadi semua pesanan boleh ikut dijumlahkan.
+
+<Aside type="caution">
+Baris yang nilai `ORDER BY`-nya sama dianggap setara. Kalau ada dua pesanan bertanggal sama, keduanya langsung mendapat angka kumulatif yang sama. Tulis `OVER (ORDER BY ps.tanggal, ps.id)` kalau kamu mau totalnya naik baris demi baris.
+</Aside>
+
+## PARTITION BY dan LAG
+
+Berapa hari jarak antara dua pesanan berturut-turut dari pelanggan yang sama? `LAG` mengambil nilai dari baris sebelumnya, dan `PARTITION BY pelanggan_id` menjaga agar baris sebelumnya itu milik pelanggan yang sama:
+
+```sql
+SELECT pelanggan_id, id, tanggal,
+       LAG(tanggal) OVER w AS sebelumnya,
+       CAST(julianday(tanggal) - julianday(LAG(tanggal) OVER w) AS INTEGER) AS jeda_hari
+FROM pesanan
+WHERE pelanggan_id IN (1, 2, 6)
+WINDOW w AS (PARTITION BY pelanggan_id ORDER BY tanggal)
+ORDER BY pelanggan_id, tanggal;
+```
+
+```text
++--------------+----+------------+------------+-----------+
+| pelanggan_id | id |  tanggal   | sebelumnya | jeda_hari |
++--------------+----+------------+------------+-----------+
+| 1            | 1  | 2026-01-05 | NULL       | NULL      |
+| 1            | 3  | 2026-01-21 | 2026-01-05 | 16        |
+| 1            | 9  | 2026-02-27 | 2026-01-21 | 37        |
+| 2            | 2  | 2026-01-09 | NULL       | NULL      |
+| 2            | 6  | 2026-02-11 | 2026-01-09 | 33        |
+| 6            | 8  | 2026-02-19 | NULL       | NULL      |
+| 6            | 12 | 2026-03-09 | 2026-02-19 | 18        |
++--------------+----+------------+------------+-----------+
+```
+
+Pesanan pertama tiap pelanggan nggak punya pendahulu, jadi kolom `sebelumnya` dan `jeda_hari` di baris itu bernilai NULL. Andi menunggu 16 hari sebelum memesan lagi, lalu 37 hari. Angka itu berasal dari selisih dua `julianday`, yang mengubah tanggal jadi hitungan hari. `WINDOW w AS (...)` memberi nama pada definisi window, jadi isinya nggak perlu ditulis dua kali.
+
+## Menyaring hasil window function
+
+Window function dihitung setelah `WHERE`, jadi hasilnya belum ada saat `WHERE` dijalankan:
+
+```sql title="error"
+SELECT kategori, nama, harga,
+       ROW_NUMBER() OVER (PARTITION BY kategori ORDER BY harga DESC) AS urutan
+FROM produk
+WHERE urutan = 1;
+```
+
+```text
+Error: misuse of aliased window function urutan
+```
+
+Bungkus dulu dengan CTE, lalu saring di query luarnya. Hasilnya produk termahal di tiap kategori, dan cara ini juga jalan di PostgreSQL maupun MySQL 8:
+
+```sql
+WITH urut AS (
+  SELECT kategori, nama, harga,
+         ROW_NUMBER() OVER (PARTITION BY kategori ORDER BY harga DESC) AS urutan
+  FROM produk
+)
+SELECT kategori, nama, harga
+FROM urut
+WHERE urutan = 1
+ORDER BY kategori;
+```
+
+```text
++-----------+-------------------------+--------+
+| kategori  |          nama           | harga  |
++-----------+-------------------------+--------+
+| alat      | Grinder Manual          | 275000 |
+| kopi      | Kopi Toraja 250g        | 92000  |
+| pelengkap | Cokelat Bubuk 200g      | 42000  |
+| teh       | Teh Hitam Kayu Aro 100g | 32000  |
++-----------+-------------------------+--------+
+```
+
+## Ringkasan
+
+- Window function (`... OVER (...)`) menghitung dari sekelompok baris tanpa melebur baris-baris itu.
+- `ROW_NUMBER` selalu memberi nomor berbeda, sementara `RANK` memberi nilai kembar peringkat yang sama lalu melompat.
+- `SUM(...) OVER (ORDER BY ...)` menghasilkan total berjalan, dan `PARTITION BY` mengulang hitungan untuk tiap kelompok.
+- `LAG` membaca baris sebelumnya, misalnya buat menghitung jeda antarpesanan.
+- Hasil window function disaring lewat CTE atau subquery, karena `WHERE` dijalankan lebih dulu.

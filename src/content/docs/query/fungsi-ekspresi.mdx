@@ -1,0 +1,170 @@
+---
+title: Fungsi dan Ekspresi
+description: Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Laporan buat pemilik toko jarang cuma berisi kolom mentah: harga perlu dipotong diskon, nama produk perlu dipendekkan, dan umur pesanan perlu dihitung dalam hari. Semua itu bisa dikerjakan langsung di `SELECT` lewat operator dan fungsi bawaan SQLite.
+
+## Aritmetika dan pembagian bulat
+
+SQLite mengenal `+`, `-`, `*`, `/`, dan `%` (sisa bagi). Hati-hati dengan `/`: kalau kedua angkanya bilangan bulat, hasilnya juga bilangan bulat, dan bagian desimalnya dibuang.
+
+```sql
+.read toko.sql
+SELECT 7 / 2 AS bagi_bulat, 7 / 2.0 AS bagi_desimal,
+       CAST(7 AS REAL) / 2 AS pakai_cast, 7 % 2 AS sisa;
+```
+
+```text
++------------+--------------+------------+------+
+| bagi_bulat | bagi_desimal | pakai_cast | sisa |
++------------+--------------+------------+------+
+| 3          | 3.5          | 3.5        | 1    |
++------------+--------------+------------+------+
+```
+
+Cukup satu angka desimal, entah ditulis `2.0` atau diubah dengan `CAST`, dan pembagiannya jadi desimal. Jebakan ini sering lolos karena hasilnya tetap kelihatan masuk akal. Misalnya diskon 15% yang ditulis sebagai `15 / 100`:
+
+```sql
+SELECT nama, harga,
+       harga * (1 - 15 / 100) AS diskon_salah,
+       harga * (1 - 15 / 100.0) AS diskon_benar
+FROM produk
+WHERE kategori = 'teh';
+```
+
+```text
++-------------------------+-------+--------------+--------------+
+|          nama           | harga | diskon_salah | diskon_benar |
++-------------------------+-------+--------------+--------------+
+| Teh Hijau Melati 100g   | 28000 | 28000        | 23800.0      |
+| Teh Hitam Kayu Aro 100g | 32000 | 32000        | 27200.0      |
++-------------------------+-------+--------------+--------------+
+```
+
+`15 / 100` menghasilkan 0, jadi harga di kolom `diskon_salah` nggak berubah sama sekali. PostgreSQL berperilaku sama, sementara MySQL memberi 3.5000 untuk `7 / 2`.
+
+## Membulatkan dengan ROUND
+
+Hasil desimal biasanya perlu dirapikan. `ROUND(x, n)` membulatkan ke `n` angka di belakang koma, dan tanpa `n` hasilnya dibulatkan ke bilangan bulat terdekat, tapi tetap bertipe desimal. Bungkus dengan `CAST(... AS INTEGER)` kalau kamu butuh bilangan bulat:
+
+```sql
+SELECT nama,
+       ROUND(harga / 3.0, 2) AS cicilan_3x,
+       CAST(ROUND(harga * 0.85) AS INTEGER) AS harga_diskon
+FROM produk
+WHERE kategori = 'teh';
+```
+
+```text
++-------------------------+------------+--------------+
+|          nama           | cicilan_3x | harga_diskon |
++-------------------------+------------+--------------+
+| Teh Hijau Melati 100g   | 9333.33    | 23800        |
+| Teh Hitam Kayu Aro 100g | 10666.67   | 27200        |
++-------------------------+------------+--------------+
+```
+
+`CAST` ke `INTEGER` memotong desimal tanpa membulatkan, jadi panggil `ROUND` lebih dulu.
+
+## Fungsi teks
+
+Fungsi teks yang paling sering dipakai: `upper` dan `lower` mengubah huruf besar-kecil, `length` menghitung jumlah karakter, `substr(teks, mulai, panjang)` mengambil potongan teks dengan posisi mulai dari 1, `replace` mengganti potongan teks, dan `trim` membuang spasi di kedua ujung. Operator `||` menyambung teks.
+
+```sql
+SELECT upper(substr(kategori, 1, 3)) || '-' || id AS kode,
+       replace(nama, ' 250g', '') AS nama_pendek,
+       length(nama) AS panjang
+FROM produk
+WHERE kategori = 'kopi';
+
+SELECT lower(trim('  Hana@Example.COM ')) AS email_bersih;
+```
+
+```text
++-------+----------------------+---------+
+| kode  |     nama_pendek      | panjang |
++-------+----------------------+---------+
+| KOP-1 | Kopi Arabika Gayo    | 22      |
+| KOP-2 | Kopi Robusta Lampung | 25      |
+| KOP-3 | Kopi Toraja          | 16      |
++-------+----------------------+---------+
+
++------------------+
+|   email_bersih   |
++------------------+
+| hana@example.com |
++------------------+
+```
+
+Query kedua meniru isian formulir yang diketik asal-asalan, dengan spasi di kedua ujung dan huruf besar di sana-sini. Di MySQL, `||` secara bawaan berarti OR, jadi di sana teks disambung pakai `CONCAT()`. SQLite sendiri punya `concat()` sejak versi 3.44.
+
+## Tanggal
+
+SQLite nggak punya tipe tanggal khusus. Tanggal biasanya disimpan sebagai teks `YYYY-MM-DD`, kayak di dataset ini, dan fungsi tanggal membaca teks itu. `date` bisa menggeser tanggal, `strftime` mengambil bagian tertentu, dan `julianday` mengubah tanggal jadi jumlah hari sehingga dua tanggal bisa dikurangkan:
+
+```sql
+SELECT id, tanggal,
+       date(tanggal, '+7 days') AS batas_kirim,
+       strftime('%m', tanggal) AS bulan,
+       julianday('2026-03-10') - julianday(tanggal) AS umur_hari
+FROM pesanan
+WHERE status = 'baru';
+```
+
+```text
++----+------------+-------------+-------+-----------+
+| id |  tanggal   | batas_kirim | bulan | umur_hari |
++----+------------+-------------+-------+-----------+
+| 10 | 2026-03-02 | 2026-03-09  | 03    | 8.0       |
+| 11 | 2026-03-06 | 2026-03-13  | 03    | 4.0       |
++----+------------+-------------+-------+-----------+
+```
+
+Tanggal hari ini sengaja ditulis tetap (`'2026-03-10'`) biar hasilnya bisa kamu cocokkan. Di aplikasi sungguhan, pakai `date('now')`. Selisih `julianday` berupa bilangan desimal, karena jam juga dihitung sebagai pecahan hari.
+
+<Aside type="caution">
+`date('now')` memakai waktu UTC. Di WIB (UTC+7), sebelum jam tujuh pagi hasilnya masih tanggal kemarin. Tambahkan modifier `'localtime'`, misalnya `date('now', 'localtime')`, kalau yang kamu butuhkan tanggal setempat.
+</Aside>
+
+## CASE WHEN
+
+`CASE` memilih nilai berdasarkan kondisi, mirip `if` di bahasa pemrograman. Cabangnya diperiksa dari atas, dan cabang pertama yang terpenuhi yang dipakai:
+
+```sql
+SELECT nama, stok,
+       CASE
+         WHEN stok = 0 THEN 'habis'
+         WHEN stok < 10 THEN 'menipis'
+         ELSE 'aman'
+       END AS status_stok
+FROM produk
+WHERE kategori IN ('kopi', 'alat');
+```
+
+```text
++---------------------------+------+-------------+
+|           nama            | stok | status_stok |
++---------------------------+------+-------------+
+| Kopi Arabika Gayo 250g    | 24   | aman        |
+| Kopi Robusta Lampung 250g | 40   | aman        |
+| Kopi Toraja 250g          | 0    | habis       |
+| French Press 350ml        | 7    | menipis     |
+| Grinder Manual            | 4    | menipis     |
+| Filter Kertas V60         | 50   | aman        |
++---------------------------+------+-------------+
+```
+
+Stok Kopi Toraja 0 juga memenuhi `stok < 10`, tapi cabang `stok = 0` udah lebih dulu cocok, jadi labelnya `habis`. Kalau `ELSE` dihilangkan dan nggak ada cabang yang cocok, hasilnya NULL.
+
+## Ringkasan
+
+- Pembagian dua bilangan bulat membuang desimalnya. Tulis salah satunya sebagai desimal (`100.0`) atau pakai `CAST`.
+- `ROUND` menghasilkan nilai desimal. Bungkus dengan `CAST(... AS INTEGER)` kalau butuh bilangan bulat.
+- `upper`, `lower`, `length`, `substr`, `replace`, `trim`, dan `||` mengolah teks langsung di query.
+- Tanggal disimpan sebagai teks ISO dan diolah dengan `date`, `strftime`, dan `julianday`. `date('now')` memakai UTC.
+- `CASE WHEN` memberi label berdasarkan kondisi, dan cabang pertama yang cocok yang menang.

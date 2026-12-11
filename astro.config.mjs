@@ -1,0 +1,30 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+const section = (label, directory) => ({ label, items: [{ autogenerate: { directory } }] });
+
+export default defineConfig({
+	// GitHub Actions sets the owner; locally it falls back to a placeholder.
+	site: `https://${(process.env.GITHUB_REPOSITORY_OWNER ?? 'username').toLowerCase()}.github.io`,
+	// Must match the repository name (project page: <owner>.github.io/learn-sql).
+	base: '/learn-sql',
+	integrations: [
+		starlight({
+			title: 'Learn SQL',
+			description: 'Belajar SQL dari nol dengan SQLite: query, relasi, agregasi, index, dan transaksi.',
+			defaultLocale: 'root',
+			locales: { root: { label: 'Bahasa Indonesia', lang: 'id' } },
+			lastUpdated: false,
+			sidebar: [
+				section('Mulai', 'mulai'),
+				section('Query', 'query'),
+				section('Mengubah Data', 'data'),
+				section('Relasi', 'relasi'),
+				section('Agregasi', 'agregasi'),
+				section('Lanjutan', 'lanjutan'),
+				section('Praktis', 'praktis'),
+			],
+		}),
+	],
+});

@@ -1,0 +1,114 @@
+---
+title: Pengenalan SQL
+description: Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Toko kopi online yang baru buka biasanya mencatat pelanggan dan pesanan di spreadsheet, dan cara itu lancar sampai pesanannya ribuan dan tiga orang mengedit file yang sama. Saat itulah datanya pindah ke database, dan kamu butuh SQL buat bertanya ke database itu.
+
+## Data dalam tabel
+
+Database menyimpan data dalam tabel. Tiap baris mewakili satu hal, misalnya satu pelanggan, dan tiap kolom menyimpan satu jenis keterangan tentang hal itu. Ini tiga baris pertama tabel `pelanggan` dari dataset latihan yang dipakai di seluruh situs ini:
+
+```sql
+.read toko.sql
+SELECT * FROM pelanggan LIMIT 3;
+```
+
+```text
++----+----------------+----------+------------------+----------------+
+| id |      nama      |   kota   |      email       | tanggal_daftar |
++----+----------------+----------+------------------+----------------+
+| 1  | Andi Pratama   | Bandung  | andi@example.com | 2025-11-03     |
+| 2  | Sari Wulandari | Jakarta  | sari@example.com | 2025-11-20     |
+| 3  | Budi Santoso   | Surabaya | budi@example.com | 2025-12-05     |
++----+----------------+----------+------------------+----------------+
+```
+
+Baris `.read toko.sql` memuat dataset itu (caranya ada di bab [Persiapan](../../mulai/persiapan/)), dan `LIMIT 3` membatasi hasilnya jadi tiga baris. Beda dengan spreadsheet, semua baris punya kolom yang sama, jadi nggak ada catatan yang terselip di sel sembarang.
+
+## Database relasional dan DBMS
+
+Tabel `pesanan` nggak menyimpan nama atau email pembeli, cuma nomornya di kolom `pelanggan_id`:
+
+```sql
+SELECT * FROM pesanan LIMIT 3;
+```
+
+```text
++----+--------------+------------+---------+
+| id | pelanggan_id |  tanggal   | status  |
++----+--------------+------------+---------+
+| 1  | 1            | 2026-01-05 | selesai |
+| 2  | 2            | 2026-01-09 | selesai |
+| 3  | 1            | 2026-01-21 | selesai |
++----+--------------+------------+---------+
+```
+
+Pesanan nomor 1 dan 3 sama-sama milik pelanggan nomor 1, Andi Pratama. Kalau Andi ganti email, cukup satu baris di `pelanggan` yang diubah, dan semua pesanannya tetap mengarah ke orang yang benar. Database yang menyusun data dalam tabel-tabel seperti ini disebut **database relasional**.
+
+Program yang mengelola database disebut DBMS (*database management system*). Program inilah yang menyimpan data ke disk, menjalankan query, dan menjaga data tetap utuh walaupun dipakai banyak orang. PostgreSQL dan MySQL berjalan sebagai server yang dihubungi aplikasi lewat jaringan. SQLite berupa library yang tertanam di aplikasi, dan seluruh database-nya cuma satu file.
+
+## SQL bersifat deklaratif
+
+Kalau daftar pelanggan disimpan sebagai array di JavaScript, mencari pelanggan Bandung berarti menulis langkahnya satu per satu:
+
+```js title="JavaScript"
+const hasil = [];
+for (const p of pelanggan) {
+  if (p.kota === 'Bandung') hasil.push(p.nama);
+}
+```
+
+Di SQL kamu cukup menulis hasil yang kamu mau:
+
+```sql
+SELECT nama FROM pelanggan WHERE kota = 'Bandung';
+```
+
+```text
++----------------+
+|      nama      |
++----------------+
+| Andi Pratama   |
+| Dewi Anggraini |
++----------------+
+```
+
+Gaya seperti ini disebut deklaratif. Langkah pencariannya diputuskan DBMS: kalau kolom `kota` belum punya index, SQLite membaca seluruh tabel, dan kalau ada index, ia bisa langsung melompat ke baris-baris Bandung. Query-mu tetap sama.
+
+Query juga nggak harus membaca tabel:
+
+```sql
+SELECT 'Halo, SQL!' AS sapaan, 1 + 2 AS hasil;
+```
+
+```text
++------------+-------+
+|   sapaan   | hasil |
++------------+-------+
+| Halo, SQL! | 3     |
++------------+-------+
+```
+
+Teks ditulis di antara petik tunggal, `AS` memberi nama kolom hasil, dan titik koma menutup satu perintah. Kata kunci kayak `SELECT` boleh ditulis huruf kecil, tapi situs ini menulisnya kapital biar gampang dibedakan dari nama tabel dan kolom.
+
+## Dialek dan pilihan SQLite
+
+SQL punya standar resmi, tapi tiap DBMS menambah fitur dan aturan sendiri, dan variasi ini disebut dialek. Mengambil tiga baris pertama, misalnya, ditulis `LIMIT 3` di SQLite, PostgreSQL, dan MySQL, sementara SQL Server memakai `TOP 3`. Bedanya umumnya kecil. Kalau ada perbedaan yang bakal kamu temui, bab terkait memberi catatan singkat.
+
+Materi ini memakai SQLite karena paling gampang dimulai: nggak ada server yang perlu dipasang, nggak ada user dan password, dan satu database cuma satu file yang bisa kamu salin atau hapus. Walaupun kecil, SQLite ada di setiap ponsel Android dan iPhone, dan browser kayak Chrome dan Firefox menyimpan riwayat penjelajahan di file SQLite.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent bisa menulis query dalam hitungan detik, tapi cuma kamu yang tahu pertanyaan sebenarnya. Minta query-nya ditampilkan, jangan cuma angka hasilnya. Baca tabel di `FROM` dan syarat di `WHERE`: kalau yang kamu tanyakan pesanan yang benar-benar terjual, pesanan berstatus `batal` mestinya nggak ikut. Lalu jalankan query itu sendiri dan cocokkan dua atau tiga baris hasilnya dengan isi tabel.
+</Aside>
+
+## Ringkasan
+
+- Database relasional menyusun data dalam tabel berisi baris dan kolom, dan tabel-tabelnya dihubungkan lewat kolom kayak `pelanggan_id`.
+- PostgreSQL dan MySQL berjalan sebagai server, sementara SQLite cukup satu file tanpa server.
+- Di SQL kamu menulis hasil yang diinginkan, dan DBMS yang memilih cara mencarinya.
+- Dialek tiap DBMS sedikit berbeda, jadi yang kamu pelajari dengan SQLite tetap berguna di tempat lain.

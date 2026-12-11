@@ -1,0 +1,201 @@
+---
+title: SELECT dan WHERE
+description: Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Admin toko kopi sering dapat pertanyaan kayak "kopi apa yang harganya di bawah 60 ribu?" atau "pelanggan mana aja yang tinggal di Jakarta?". Dua-duanya dijawab dengan pola yang sama: `SELECT` memilih kolom, dan `WHERE` memilih baris.
+
+## Memilih kolom dan alias
+
+Setelah `SELECT`, tulis kolom yang kamu butuhkan, dipisah koma, lalu nama tabelnya setelah `FROM`. Ini daftar semua produk yang dipakai di sepanjang bab:
+
+```sql
+.read toko.sql
+SELECT nama, kategori, harga FROM produk;
+```
+
+```text
++---------------------------+-----------+--------+
+|           nama            | kategori  | harga  |
++---------------------------+-----------+--------+
+| Kopi Arabika Gayo 250g    | kopi      | 85000  |
+| Kopi Robusta Lampung 250g | kopi      | 55000  |
+| Kopi Toraja 250g          | kopi      | 92000  |
+| Teh Hijau Melati 100g     | teh       | 28000  |
+| Teh Hitam Kayu Aro 100g   | teh       | 32000  |
+| Gula Aren Cair 500ml      | pelengkap | 38000  |
+| French Press 350ml        | alat      | 150000 |
+| Grinder Manual            | alat      | 275000 |
+| Filter Kertas V60         | alat      | 45000  |
+| Cokelat Bubuk 200g        | pelengkap | 42000  |
++---------------------------+-----------+--------+
+```
+
+Isi `SELECT` nggak harus kolom mentah. Kamu bisa menghitung di situ, dan `AS` memberi nama ke kolom hasil hitungannya. Query berikut menghitung nilai stok tiap alat seduh. Baris `WHERE` di akhir membatasi hasilnya ke kategori `alat`, dan cara kerjanya dibahas di bagian berikut.
+
+```sql
+SELECT nama, stok, harga, stok * harga AS nilai_stok
+FROM produk
+WHERE kategori = 'alat';
+```
+
+```text
++--------------------+------+--------+------------+
+|        nama        | stok | harga  | nilai_stok |
++--------------------+------+--------+------------+
+| French Press 350ml | 7    | 150000 | 1050000    |
+| Grinder Manual     | 4    | 275000 | 1100000    |
+| Filter Kertas V60  | 50   | 45000  | 2250000    |
++--------------------+------+--------+------------+
+```
+
+Tanpa `AS nilai_stok`, judul kolom terakhir bakal ditulis apa adanya, yaitu `stok * harga`. Alias juga berguna saat hasil query dibaca kode aplikasi, karena nama kolomnya jadi jelas.
+
+## Menyaring baris dengan WHERE
+
+`WHERE` berisi kondisi, dan cuma baris yang memenuhi kondisi itu yang ikut ke hasil. Operator perbandingannya `=`, `<>` (nggak sama dengan), `<`, `<=`, `>`, dan `>=`:
+
+```sql
+SELECT nama, harga FROM produk WHERE harga < 40000;
+SELECT nama, stok FROM produk WHERE stok >= 30;
+```
+
+```text
++-------------------------+-------+
+|          nama           | harga |
++-------------------------+-------+
+| Teh Hijau Melati 100g   | 28000 |
+| Teh Hitam Kayu Aro 100g | 32000 |
+| Gula Aren Cair 500ml    | 38000 |
++-------------------------+-------+
+
++---------------------------+------+
+|           nama            | stok |
++---------------------------+------+
+| Kopi Robusta Lampung 250g | 40   |
+| Teh Hijau Melati 100g     | 35   |
+| Gula Aren Cair 500ml      | 30   |
+| Filter Kertas V60         | 50   |
++---------------------------+------+
+```
+
+Gula Aren ikut di hasil kedua karena stoknya tepat 30, dan `>=` mengizinkan nilai yang sama. Teks dibandingkan huruf demi huruf, jadi `kategori = 'Kopi'` nggak menemukan apa-apa, sebab semua kategori di tabel ditulis huruf kecil.
+
+## AND, OR, dan tanda kurung
+
+Pelanggan menanyakan kopi atau teh yang stoknya masih ada. Terjemahan langsungnya kelihatan benar:
+
+```sql
+SELECT nama, kategori, stok
+FROM produk
+WHERE kategori = 'kopi' OR kategori = 'teh' AND stok > 0;
+```
+
+```text
++---------------------------+----------+------+
+|           nama            | kategori | stok |
++---------------------------+----------+------+
+| Kopi Arabika Gayo 250g    | kopi     | 24   |
+| Kopi Robusta Lampung 250g | kopi     | 40   |
+| Kopi Toraja 250g          | kopi     | 0    |
+| Teh Hijau Melati 100g     | teh      | 35   |
+| Teh Hitam Kayu Aro 100g   | teh      | 18   |
++---------------------------+----------+------+
+```
+
+Kopi Toraja ikut muncul padahal stoknya 0. Penyebabnya urutan prioritas: `AND` dihitung lebih dulu daripada `OR`, jadi kondisinya terbaca sebagai `kategori = 'kopi' OR (kategori = 'teh' AND stok > 0)`. Syarat stok cuma berlaku untuk teh. Tanda kurung membereskannya:
+
+```sql
+SELECT nama, kategori, stok
+FROM produk
+WHERE (kategori = 'kopi' OR kategori = 'teh') AND stok > 0;
+```
+
+```text
++---------------------------+----------+------+
+|           nama            | kategori | stok |
++---------------------------+----------+------+
+| Kopi Arabika Gayo 250g    | kopi     | 24   |
+| Kopi Robusta Lampung 250g | kopi     | 40   |
+| Teh Hijau Melati 100g     | teh      | 35   |
+| Teh Hitam Kayu Aro 100g   | teh      | 18   |
++---------------------------+----------+------+
+```
+
+`NOT` membalik sebuah kondisi. `NOT (kategori = 'kopi' OR kategori = 'teh')`, misalnya, mengambil semua produk selain kopi dan teh.
+
+<Aside type="caution">
+Tiap kali `AND` dan `OR` muncul di satu `WHERE`, pasang tanda kurung walaupun kamu yakin urutannya udah benar. Orang yang membaca query-mu nanti nggak perlu menghafal aturan prioritas.
+</Aside>
+
+## BETWEEN dan IN
+
+`BETWEEN` memeriksa rentang, dan kedua batasnya ikut dihitung. `IN` memeriksa apakah nilai ada di sebuah daftar, sebagai pengganti `OR` yang berderet:
+
+```sql
+SELECT nama, harga FROM produk WHERE harga BETWEEN 45000 AND 85000;
+SELECT nama, kota FROM pelanggan WHERE kota IN ('Jakarta', 'Bandung');
+```
+
+```text
++---------------------------+-------+
+|           nama            | harga |
++---------------------------+-------+
+| Kopi Arabika Gayo 250g    | 85000 |
+| Kopi Robusta Lampung 250g | 55000 |
+| Filter Kertas V60         | 45000 |
++---------------------------+-------+
+
++-----------------+---------+
+|      nama       |  kota   |
++-----------------+---------+
+| Andi Pratama    | Bandung |
+| Sari Wulandari  | Jakarta |
+| Dewi Anggraini  | Bandung |
+| Fitri Handayani | Jakarta |
++-----------------+---------+
+```
+
+Filter Kertas V60 (45000) dan Kopi Arabika Gayo (85000) ada tepat di batas, dan keduanya ikut. `BETWEEN` juga cocok untuk tanggal berformat `YYYY-MM-DD` kayak di tabel `pesanan`, karena urutan teksnya sama dengan urutan tanggalnya.
+
+## Mencari pola dengan LIKE
+
+Kalau yang kamu tahu cuma sebagian teks, pakai `LIKE`. Tanda `%` cocok dengan teks apa pun sepanjang berapa pun, termasuk kosong, sementara `_` cocok dengan tepat satu karakter:
+
+```sql
+SELECT nama FROM produk WHERE nama LIKE 'kopi%';
+SELECT nama FROM produk WHERE nama LIKE '%2_0g';
+```
+
+```text
++---------------------------+
+|           nama            |
++---------------------------+
+| Kopi Arabika Gayo 250g    |
+| Kopi Robusta Lampung 250g |
+| Kopi Toraja 250g          |
++---------------------------+
+
++---------------------------+
+|           nama            |
++---------------------------+
+| Kopi Arabika Gayo 250g    |
+| Kopi Robusta Lampung 250g |
+| Kopi Toraja 250g          |
+| Cokelat Bubuk 200g        |
++---------------------------+
+```
+
+Pola `'kopi%'` menemukan "Kopi Arabika Gayo 250g" walaupun huruf awalnya beda. Di SQLite, `LIKE` nggak membedakan huruf besar dan kecil untuk huruf A sampai Z, beda dengan `=`. Pola kedua menangkap kemasan 250g dan 200g, karena posisi `_` boleh diisi karakter apa aja. Di PostgreSQL, `LIKE` membedakan huruf besar dan kecil, dan versi yang mengabaikannya bernama `ILIKE`.
+
+## Ringkasan
+
+- `SELECT` memilih kolom atau menghitung nilai baru, dan `AS` memberi nama ke kolom hasilnya.
+- `WHERE` menyaring baris dengan `=`, `<>`, `<`, `>=`, dan kawan-kawannya. Perbandingan teks dengan `=` membedakan huruf besar dan kecil.
+- `AND` dihitung sebelum `OR`, jadi pakai tanda kurung setiap kali keduanya bercampur.
+- `BETWEEN` mengikutkan kedua batasnya, dan `IN` menggantikan deretan `OR`.
+- `LIKE` memakai `%` untuk teks sepanjang apa pun dan `_` untuk satu karakter. Di SQLite, `LIKE` mengabaikan besar-kecil huruf A sampai Z.

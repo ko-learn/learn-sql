@@ -1,0 +1,161 @@
+---
+title: Transaksi
+description: Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hana akhirnya memesan satu Grinder Manual. Buat mencatatnya, toko harus menambah baris di `pesanan` dan `item_pesanan`, lalu mengurangi stok di `produk`. Kalau server mati setelah langkah kedua, stok di database nggak lagi cocok dengan barang di gudang.
+
+## BEGIN dan COMMIT
+
+Transaksi mengikat beberapa perintah jadi satu paket: semuanya tersimpan, atau nggak ada yang tersimpan sama sekali. Kamu udah memakai `BEGIN` dan `ROLLBACK` di bab [INSERT, UPDATE, DELETE](../../data/insert-update-delete/) buat mencoba `UPDATE` tanpa `WHERE`. Kali ini paketnya ditutup dengan `COMMIT`:
+
+```sql
+.read toko.sql
+BEGIN;
+INSERT INTO pesanan (id, pelanggan_id, tanggal, status) VALUES (13, 8, '2026-03-10', 'baru');
+INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (13, 8, 1, 275000);
+UPDATE produk SET stok = stok - 1 WHERE id = 8;
+COMMIT;
+SELECT nama, stok FROM produk WHERE id = 8;
+```
+
+```text
++----------------+------+
+|      nama      | stok |
++----------------+------+
+| Grinder Manual | 3    |
++----------------+------+
+```
+
+Sebelum `COMMIT`, perubahannya belum permanen dan belum kelihatan dari koneksi lain. Setelah `COMMIT`, ketiganya tersimpan bersamaan, dan stok Grinder Manual turun dari 4 jadi 3.
+
+## ROLLBACK saat ada yang gagal
+
+Pesanan berikutnya datang dari Eko: dua bungkus Robusta. Kali ini `INSERT` item-nya keliru menulis jumlah 0, dan `CHECK (jumlah > 0)` menolaknya:
+
+```sql title="error"
+BEGIN;
+INSERT INTO pesanan (id, pelanggan_id, tanggal, status) VALUES (14, 5, '2026-03-11', 'baru');
+UPDATE produk SET stok = stok - 2 WHERE id = 2;
+INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (14, 2, 0, 55000);
+```
+
+```text
+Error: CHECK constraint failed: jumlah > 0
+```
+
+SQLite cuma membatalkan perintah yang gagal. Transaksinya masih terbuka, dan dua perubahan sebelumnya masih menunggu:
+
+```sql
+SELECT id, status FROM pesanan WHERE id = 14;
+SELECT stok FROM produk WHERE id = 2;
+```
+
+```text
++----+--------+
+| id | status |
++----+--------+
+| 14 | baru   |
++----+--------+
+
++------+
+| stok |
++------+
+| 38   |
++------+
+```
+
+Kalau sesi ini lanjut ke `COMMIT`, pesanan 14 tersimpan tanpa item, dan stok Robusta berkurang dua tanpa ada yang membeli. `ROLLBACK` membatalkan semua yang terjadi sejak `BEGIN`:
+
+```sql
+ROLLBACK;
+SELECT id, status FROM pesanan WHERE id = 14;
+SELECT stok FROM produk WHERE id = 2;
+```
+
+```text
++------+
+| stok |
++------+
+| 40   |
++------+
+```
+
+Query pertama nggak mencetak apa pun karena pesanan 14 udah lenyap, dan stok Robusta kembali ke 40.
+
+## Autocommit
+
+Tanpa `BEGIN`, SQLite berjalan dalam mode autocommit: tiap perintah jadi transaksi kecil yang langsung di-commit begitu selesai. Satu perintah tetap berlaku utuh atau nggak sama sekali. `UPDATE` di bawah mencoba memotong semua harga 30000, padahal Teh Hijau cuma 28000, dan `CHECK (harga > 0)` menolak harga minus:
+
+```sql title="error"
+UPDATE produk SET harga = harga - 30000;
+```
+
+```text
+Error: CHECK constraint failed: harga > 0
+```
+
+```sql
+SELECT id, nama, harga FROM produk WHERE id <= 4;
+```
+
+```text
++----+---------------------------+-------+
+| id |           nama            | harga |
++----+---------------------------+-------+
+| 1  | Kopi Arabika Gayo 250g    | 85000 |
+| 2  | Kopi Robusta Lampung 250g | 55000 |
+| 3  | Kopi Toraja 250g          | 92000 |
+| 4  | Teh Hijau Melati 100g     | 28000 |
++----+---------------------------+-------+
+```
+
+Produk 1 sampai 3 mungkin sempat diubah sebelum SQLite sampai di Teh Hijau, tapi semuanya kembali ke harga awal. Autocommit nggak melindungi hubungan antarperintah. Kalau tiga perintah pesanan Hana tadi dijalankan tanpa `BEGIN` dan yang ketiga gagal, dua yang pertama udah telanjur permanen.
+
+## ACID
+
+Jaminan sebuah transaksi biasa diringkas dengan singkatan ACID:
+
+- Atomicity: perintah di dalam transaksi berhasil bersama atau batal bersama.
+- Consistency: setelah transaksi selesai, semua constraint tetap terpenuhi.
+- Isolation: perubahan yang belum di-commit nggak kelihatan dari koneksi lain. SQLite mencapainya dengan cara sederhana, yaitu cuma satu koneksi yang boleh menulis dalam satu waktu.
+- Durability: data yang udah di-commit tetap ada walaupun listrik padam sedetik kemudian.
+
+<Aside type="note" title="Satu penulis dalam satu waktu">
+Buka `toko.db` di dua terminal. Di terminal pertama, jalankan `BEGIN;` dan sebuah `UPDATE`, lalu biarkan tanpa `COMMIT`. `UPDATE` di terminal kedua bakal gagal dengan pesan `database is locked`, walaupun membaca tetap boleh. Aplikasi biasanya memasang busy timeout supaya penulis kedua menunggu sebentar sebelum menyerah.
+</Aside>
+
+## SAVEPOINT
+
+Di dalam transaksi, `SAVEPOINT` menandai titik yang bisa dituju `ROLLBACK TO` tanpa membatalkan semuanya. Misalnya stok Toraja diisi ulang, lalu rencana menurunkan harganya batal di tengah jalan:
+
+```sql
+BEGIN;
+UPDATE produk SET stok = stok + 10 WHERE id = 3;
+SAVEPOINT sebelum_harga;
+UPDATE produk SET harga = 80000 WHERE id = 3;
+ROLLBACK TO sebelum_harga;
+COMMIT;
+SELECT nama, stok, harga FROM produk WHERE id = 3;
+```
+
+```text
++------------------+------+-------+
+|       nama       | stok | harga |
++------------------+------+-------+
+| Kopi Toraja 250g | 10   | 92000 |
++------------------+------+-------+
+```
+
+Stok tambahannya tersimpan, sementara harganya tetap 92000.
+
+## Ringkasan
+
+- `BEGIN` ... `COMMIT` menyimpan beberapa perubahan sekaligus, dan `ROLLBACK` membatalkan semuanya.
+- Error di tengah transaksi cuma membatalkan perintah yang gagal. Transaksinya tetap terbuka sampai kamu memilih `COMMIT` atau `ROLLBACK`.
+- Tanpa `BEGIN`, tiap perintah di-commit sendiri-sendiri, jadi perubahan yang saling bergantung harus dibungkus transaksi.
+- `SAVEPOINT` dan `ROLLBACK TO` membatalkan sebagian transaksi. SQLite cuma menerima satu penulis dalam satu waktu.

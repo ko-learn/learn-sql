@@ -1,0 +1,179 @@
+---
+title: Constraint
+description: PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Toko mau membuka fitur ulasan produk: bintangnya 1 sampai 5, dan tiap pelanggan cuma boleh mengulas satu produk sekali. Aturan kayak gini bisa dicek di kode aplikasi, tapi lebih aman kalau ditulis sebagai constraint di tabel, karena database menolak baris yang melanggar dari mana pun datangnya.
+
+## Tabel dengan aturan
+
+Tabel `ulasan` di bawah memakai hampir semua jenis constraint sekaligus. Dataset toko dimuat dulu karena ulasan merujuk ke tabel `produk` dan `pelanggan`:
+
+```sql
+.read toko.sql
+CREATE TABLE ulasan (
+  id INTEGER PRIMARY KEY,
+  produk_id INTEGER NOT NULL REFERENCES produk (id) ON DELETE CASCADE,
+  pelanggan_id INTEGER NOT NULL REFERENCES pelanggan (id),
+  bintang INTEGER NOT NULL CHECK (bintang BETWEEN 1 AND 5),
+  status TEXT NOT NULL DEFAULT 'menunggu',
+  UNIQUE (produk_id, pelanggan_id)
+);
+INSERT INTO ulasan (produk_id, pelanggan_id, bintang) VALUES (1, 1, 5);
+SELECT * FROM ulasan;
+```
+
+```text
++----+-----------+--------------+---------+----------+
+| id | produk_id | pelanggan_id | bintang |  status  |
++----+-----------+--------------+---------+----------+
+| 1  | 1         | 1            | 5       | menunggu |
++----+-----------+--------------+---------+----------+
+```
+
+`PRIMARY KEY` menandai kolom identitas tiap baris. `NOT NULL` mewajibkan kolom diisi, `CHECK` memeriksa nilainya, dan `DEFAULT` mengisi kolom yang dilewati, seperti `status` yang otomatis jadi `menunggu`. `UNIQUE (produk_id, pelanggan_id)` melarang pasangan yang sama muncul dua kali. Arti `REFERENCES` dan `ON DELETE CASCADE` dibahas di dua bagian terakhir.
+
+## NOT NULL dan CHECK
+
+Ulasan tanpa bintang ditolak oleh `NOT NULL`:
+
+```sql title="error"
+INSERT INTO ulasan (produk_id, pelanggan_id) VALUES (2, 1);
+```
+
+```text
+Error: NOT NULL constraint failed: ulasan.bintang
+```
+
+Bintang 6 ditolak oleh `CHECK`, dan pesannya menuliskan kondisi yang dilanggar:
+
+```sql title="error"
+INSERT INTO ulasan (produk_id, pelanggan_id, bintang) VALUES (2, 1, 6);
+```
+
+```text
+Error: CHECK constraint failed: bintang BETWEEN 1 AND 5
+```
+
+`toko.sql` juga memakai `CHECK`, misalnya `harga > 0` di tabel `produk` dan daftar status yang sah di tabel `pesanan`.
+
+## PRIMARY KEY dan UNIQUE
+
+Andi mencoba mengulas Arabika Gayo untuk kedua kalinya:
+
+```sql title="error"
+INSERT INTO ulasan (produk_id, pelanggan_id, bintang) VALUES (1, 1, 4);
+```
+
+```text
+Error: UNIQUE constraint failed: ulasan.produk_id, ulasan.pelanggan_id
+```
+
+Pelanggaran primary key dilaporkan dengan pesan yang mirip, karena primary key juga harus unik:
+
+```sql title="error"
+INSERT INTO ulasan (id, produk_id, pelanggan_id, bintang) VALUES (1, 2, 2, 4);
+```
+
+```text
+Error: UNIQUE constraint failed: ulasan.id
+```
+
+Satu hal yang sering mengejutkan: `UNIQUE` mengizinkan NULL lebih dari sekali, karena dua NULL nggak dianggap sama. Kolom `email` di tabel `pelanggan` bersifat `UNIQUE`, tapi beberapa pelanggan tetap boleh nggak punya email.
+
+## FOREIGN KEY
+
+`REFERENCES produk (id)` berarti `produk_id` harus menunjuk ke produk yang ada. Masalahnya, SQLite nggak memeriksa aturan ini secara bawaan:
+
+```sql
+INSERT INTO ulasan (produk_id, pelanggan_id, bintang) VALUES (99, 2, 4);
+SELECT id, produk_id, pelanggan_id FROM ulasan WHERE produk_id = 99;
+```
+
+```text
++----+-----------+--------------+
+| id | produk_id | pelanggan_id |
++----+-----------+--------------+
+| 2  | 99        | 2            |
++----+-----------+--------------+
+```
+
+Ulasan untuk produk 99 diterima, padahal produk itu nggak ada. Pemeriksaan foreign key baru aktif setelah `PRAGMA foreign_keys = ON`. Baris yang terlanjur masuk sebelumnya nggak dicek ulang. Baris yatim seperti ini, yang induknya nggak ada, bisa ditemukan dengan `PRAGMA foreign_key_check`:
+
+```sql
+PRAGMA foreign_keys = ON;
+PRAGMA foreign_key_check;
+DELETE FROM ulasan WHERE id = 2;
+```
+
+```text
++--------+-------+--------+------+
+| table  | rowid | parent | fkid |
++--------+-------+--------+------+
+| ulasan | 2     | produk | 1    |
++--------+-------+--------+------+
+```
+
+Hasilnya menunjuk baris nomor 2 di `ulasan`, yang induknya di `produk` nggak ada, lalu baris itu dihapus. Sekarang ulasan yatim yang sama ditolak:
+
+```sql title="error"
+INSERT INTO ulasan (produk_id, pelanggan_id, bintang) VALUES (99, 2, 4);
+```
+
+```text
+Error: FOREIGN KEY constraint failed
+```
+
+Pesannya nggak menyebut kolom mana yang bermasalah, jadi kamu perlu mengecek sendiri nilai yang dimasukkan.
+
+<Aside type="caution">
+`PRAGMA foreign_keys = ON` cuma berlaku untuk koneksi yang menjalankannya. Jalankan lagi tiap kali membuka sqlite3, atau tambahkan baris itu ke `~/.sqliterc`. Di aplikasi, jalankan pragma ini sesaat setelah koneksi ke database dibuka.
+</Aside>
+
+## ON DELETE: menolak atau ikut menghapus
+
+Apa yang terjadi kalau baris induk yang masih dirujuk dihapus? Tanpa aturan tambahan, SQLite menolaknya. Andi punya beberapa pesanan, jadi datanya nggak bisa dihapus:
+
+```sql title="error"
+DELETE FROM pelanggan WHERE id = 1;
+```
+
+```text
+Error: FOREIGN KEY constraint failed
+```
+
+Perilaku bawaan ini (`NO ACTION`) melindungi riwayat pesanan dari penghapusan yang nggak sengaja. Kolom `produk_id` di `ulasan` memakai `ON DELETE CASCADE`, jadi menghapus produk ikut menghapus ulasannya. Cokelat Bubuk belum pernah dipesan, jadi produk itu boleh dihapus:
+
+```sql
+INSERT INTO ulasan (produk_id, pelanggan_id, bintang) VALUES (10, 4, 3);
+SELECT count(*) AS ulasan_cokelat FROM ulasan WHERE produk_id = 10;
+DELETE FROM produk WHERE id = 10;
+SELECT count(*) AS ulasan_cokelat FROM ulasan WHERE produk_id = 10;
+```
+
+```text
++----------------+
+| ulasan_cokelat |
++----------------+
+| 1              |
++----------------+
+
++----------------+
+| ulasan_cokelat |
++----------------+
+| 0              |
++----------------+
+```
+
+Ulasan Dewi untuk Cokelat Bubuk hilang bersama produknya. Pakai `CASCADE` untuk data yang memang nggak berarti tanpa induknya, kayak ulasan ini. Untuk pesanan, penolakan bawaan jauh lebih aman.
+
+## Ringkasan
+
+- `NOT NULL`, `CHECK`, `UNIQUE`, dan `PRIMARY KEY` menolak baris yang melanggar, dan pesan error-nya menyebut kolom atau kondisi yang dilanggar.
+- `DEFAULT` mengisi kolom yang dilewati `INSERT`, dan `UNIQUE` tetap mengizinkan banyak NULL.
+- Foreign key baru diperiksa setelah `PRAGMA foreign_keys = ON`, dan pengaturan itu berlaku per koneksi. `PRAGMA foreign_key_check` menemukan baris yatim yang terlanjur masuk.
+- Secara bawaan, baris induk yang masih dirujuk nggak bisa dihapus, sementara `ON DELETE CASCADE` ikut menghapus baris anaknya.

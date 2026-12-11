@@ -1,0 +1,141 @@
+---
+title: Tabel Pertama
+description: Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Tabel-tabel di `toko.sql` dibuat oleh orang lain. Di bab ini kamu membuat tabel sendiri buat mencatat tiap kali menyeduh kopi di rumah: metodenya, takaran kopi dan air, lalu nilai rasanya.
+
+## CREATE TABLE
+
+Bab ini nggak memakai dataset toko, jadi kamu bisa mencobanya di database kosong, misalnya `sqlite3 seduh.db`. Tabel dibuat dengan `CREATE TABLE`, diikuti daftar kolom beserta tipenya:
+
+```sql
+CREATE TABLE catatan_seduh (
+  id INTEGER PRIMARY KEY,
+  metode TEXT,
+  gram_kopi INTEGER,
+  ml_air INTEGER,
+  rating REAL
+);
+```
+
+Perintah ini nggak mencetak apa pun kalau berhasil. Ada empat tipe dasar yang perlu kamu kenal dulu: `INTEGER` buat bilangan bulat, `REAL` buat bilangan desimal, `TEXT` buat teks, dan `BLOB` buat data biner kayak gambar. Kolom `id INTEGER PRIMARY KEY` punya perlakuan khusus. Nilainya unik untuk tiap baris dan diisi otomatis kalau kamu nggak menyebutkannya.
+
+## Mengisi dan membaca tabel
+
+Baris baru dimasukkan dengan `INSERT INTO`, diikuti nama kolom yang mau diisi dan nilainya. Satu `INSERT` boleh membawa beberapa baris sekaligus, dipisah koma:
+
+```sql
+INSERT INTO catatan_seduh (metode, gram_kopi, ml_air, rating)
+VALUES ('V60', 15, 250, 4.5),
+       ('French press', 20, 300, 4),
+       ('Tubruk', 12, 200, 3.5);
+SELECT * FROM catatan_seduh;
+```
+
+```text
++----+--------------+-----------+--------+--------+
+| id |    metode    | gram_kopi | ml_air | rating |
++----+--------------+-----------+--------+--------+
+| 1  | V60          | 15        | 250    | 4.5    |
+| 2  | French press | 20        | 300    | 4.0    |
+| 3  | Tubruk       | 12        | 200    | 3.5    |
++----+--------------+-----------+--------+--------+
+```
+
+Kolom `id` nggak disebut di `INSERT`, tapi tiap baris tetap dapat nomor 1, 2, dan 3. Rating French press yang ditulis `4` tampil sebagai `4.0`, karena kolom `REAL` menyimpan angka bulat sebagai desimal. Tanda `*` di `SELECT *` berarti semua kolom.
+
+## Tipe yang longgar
+
+Di kebanyakan database, tipe kolom itu aturan mutlak. Di SQLite, tipe kolom lebih mirip saran. Coba isi `gram_kopi` dengan teks:
+
+```sql
+INSERT INTO catatan_seduh (metode, gram_kopi, ml_air, rating)
+VALUES ('Aeropress', 'banyak', '220', 4);
+SELECT id, gram_kopi, typeof(gram_kopi) AS tipe_gram,
+       ml_air, typeof(ml_air) AS tipe_air
+FROM catatan_seduh
+WHERE id = 4;
+```
+
+```text
++----+-----------+-----------+--------+----------+
+| id | gram_kopi | tipe_gram | ml_air | tipe_air |
++----+-----------+-----------+--------+----------+
+| 4  | banyak    | text      | 220    | integer  |
++----+-----------+-----------+--------+----------+
+```
+
+Baris itu diterima tanpa protes. Fungsi `typeof()` menunjukkan tipe nilai yang benar-benar tersimpan: `'banyak'` tetap jadi teks, sementara `'220'` diubah jadi angka karena bentuknya memang angka. SQLite menyebut perilaku ini *type affinity*: kolom punya tipe yang disukai, dan nilai diubah ke tipe itu kalau bisa. PostgreSQL, sebagai perbandingan, langsung menolak `'banyak'` di kolom bilangan bulat.
+
+## Tabel STRICT
+
+Kalau kamu mau SQLite seketat database lain, tambahkan `STRICT` setelah kurung tutup. Fitur ini ada sejak SQLite 3.37.
+
+```sql
+CREATE TABLE catatan_ketat (
+  id INTEGER PRIMARY KEY,
+  metode TEXT,
+  gram_kopi INTEGER,
+  ml_air INTEGER,
+  rating REAL
+) STRICT;
+```
+
+```sql title="error"
+INSERT INTO catatan_ketat (metode, gram_kopi, ml_air, rating)
+VALUES ('Aeropress', 'banyak', 220, 4);
+```
+
+```text
+Error: cannot store TEXT value in INTEGER column catatan_ketat.gram_kopi
+```
+
+Kali ini `INSERT` ditolak, dan pesannya menyebut kolom yang bermasalah. Teks yang bisa diubah jadi angka tanpa ada yang hilang, kayak `'220'`, tetap diterima dan disimpan sebagai angka. Tabel `STRICT` cuma menerima tipe `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB`, dan `ANY`.
+
+## Menghapus tabel
+
+Tabel yang udah nggak dipakai dihapus dengan `DROP TABLE`. Tabelnya hilang bersama semua isinya:
+
+```sql
+DROP TABLE catatan_ketat;
+SELECT name FROM sqlite_schema WHERE type = 'table';
+```
+
+```text
++---------------+
+|     name      |
++---------------+
+| catatan_seduh |
++---------------+
+```
+
+```sql title="error"
+SELECT * FROM catatan_ketat;
+```
+
+```text
+Error: no such table: catatan_ketat
+```
+
+Di skrip yang mungkin dijalankan berulang kali, kayak `toko.sql`, tulis `DROP TABLE IF EXISTS` biar perintahnya nggak gagal saat tabelnya belum ada.
+
+<Aside type="caution">
+`DROP TABLE` nggak minta konfirmasi dan nggak bisa dibatalkan, kecuali kamu menjalankannya di dalam transaksi yang belum di-commit. Cadangkan file database-nya dulu kalau isinya penting.
+</Aside>
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Sebelum ada data yang masuk, baca `CREATE TABLE` buatan agent kolom demi kolom. Harga dalam rupiah cocok disimpan sebagai `INTEGER`, bukan `REAL` atau `TEXT`, dan kolom yang wajib diisi perlu `NOT NULL` (dibahas di bab [Constraint](../../data/constraint/)). Setelah tabelnya dibuat, jalankan `.schema nama_tabel` dan cocokkan hasilnya dengan yang kamu baca. Lalu coba satu `INSERT` berisi teks di kolom angka. Kalau baris itu diterima padahal kamu butuh tipe yang ketat, minta agent menambahkan `STRICT`.
+</Aside>
+
+## Ringkasan
+
+- `CREATE TABLE` mendefinisikan kolom dan tipenya, dan `id INTEGER PRIMARY KEY` terisi nomor otomatis.
+- `INSERT INTO ... VALUES` menambah satu atau beberapa baris, dan `SELECT *` menampilkan semua kolom.
+- Tipe kolom di SQLite cuma preferensi: teks bisa masuk ke kolom `INTEGER`. Cek isinya dengan `typeof()`.
+- Tabel `STRICT` (SQLite 3.37 ke atas) menolak nilai yang tipenya nggak cocok.
+- `DROP TABLE` langsung membuang tabel dan seluruh barisnya tanpa konfirmasi, jadi cadangkan dulu database yang isinya penting.

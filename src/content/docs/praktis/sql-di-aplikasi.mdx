@@ -1,0 +1,159 @@
+---
+title: SQL di Kode Aplikasi
+description: Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Di aplikasi sungguhan, query dikirim oleh kode, nggak diketik di prompt `sqlite>`, dan nilainya sering datang dari pengguna: kata kunci pencarian, nomor produk di keranjang, alamat email di form pendaftaran.
+
+## Membuka database dari Node.js
+
+Node.js 22.13 ke atas membawa modul `node:sqlite`, jadi kamu nggak perlu memasang paket apa pun. Program di bawah membuat database di memori, memuat `toko.sql`, lalu menjalankan dua query:
+
+```js
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+const db = new DatabaseSync(':memory:');
+db.exec(readFileSync('toko.sql', 'utf8'));
+
+const teh = db.prepare("SELECT nama, harga FROM produk WHERE kategori = 'teh'").all();
+for (const p of teh) {
+  console.log(`${p.nama}: ${p.harga}`);
+}
+
+const dewi = db.prepare('SELECT nama, kota FROM pelanggan WHERE id = 4').get();
+console.log(`${dewi.nama} tinggal di ${dewi.kota}`);
+```
+
+```text
+Teh Hijau Melati 100g: 28000
+Teh Hitam Kayu Aro 100g: 32000
+Dewi Anggraini tinggal di Bandung
+```
+
+`exec` menjalankan banyak perintah sekaligus tanpa mengembalikan hasil, cocok untuk file kayak `toko.sql`. `prepare` mengubah satu perintah SQL jadi statement yang siap dipakai. Dari statement itu, `all()` mengembalikan semua baris sebagai array objek, sementara `get()` cuma baris pertama, atau `undefined` kalau nggak ada yang cocok. Untuk menyimpan ke file, ganti `':memory:'` dengan nama file seperti `'toko.db'`. Di sebagian versi Node.js, modul ini masih berlabel eksperimental dan bisa mencetak `ExperimentalWarning` saat dipakai.
+
+## Parameter
+
+Nilai yang berubah-ubah jangan ditulis langsung di teks SQL. Tulis `?` sebagai tempatnya, lalu kirim nilainya saat statement dijalankan:
+
+```js
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+const db = new DatabaseSync(':memory:');
+db.exec(readFileSync('toko.sql', 'utf8'));
+
+const murah = db.prepare('SELECT nama FROM produk WHERE kategori = ? AND harga <= ?');
+for (const p of murah.all('kopi', 60000)) console.log(p.nama);
+for (const p of murah.all('alat', 50000)) console.log(p.nama);
+
+const perKota = db.prepare('SELECT nama FROM pelanggan WHERE kota = :kota ORDER BY nama');
+for (const p of perKota.all({ kota: 'Jakarta' })) console.log(p.nama);
+```
+
+```text
+Kopi Robusta Lampung 250g
+Filter Kertas V60
+Fitri Handayani
+Sari Wulandari
+```
+
+Statement `murah` dipakai dua kali dengan nilai berbeda. Parameter bernama kayak `:kota` diisi lewat objek, dan lebih gampang dibaca kalau nilainya banyak. Bahasa lain punya driver dengan pola yang sama, misalnya modul `sqlite3` bawaan Python yang juga memakai `?`.
+
+## Bahaya menyambung string
+
+Misalkan ada fitur pencarian pelanggan per kota, dan nama kotanya diambil dari input pengguna. Kode yang menyambung input itu ke teks SQL bakal menjalankan apa pun yang diketik pengguna:
+
+```js
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+const db = new DatabaseSync(':memory:');
+db.exec(readFileSync('toko.sql', 'utf8'));
+
+const kota = "x' OR '1'='1";
+
+const sql = `SELECT nama, email FROM pelanggan WHERE kota = '${kota}'`;
+console.log(sql);
+console.log('disambung:', db.prepare(sql).all().length, 'baris');
+
+const aman = db.prepare('SELECT nama, email FROM pelanggan WHERE kota = ?');
+console.log('parameter:', aman.all(kota).length, 'baris');
+```
+
+```text
+SELECT nama, email FROM pelanggan WHERE kota = 'x' OR '1'='1'
+disambung: 8 baris
+parameter: 0 baris
+```
+
+Tanda kutip di input menutup string lebih awal, dan sisanya, `OR '1'='1'`, jadi syarat yang selalu benar. Nama dan email semua pelanggan pun bocor. Serangan ini disebut SQL injection. Dengan parameter, input dikirim terpisah dari teks SQL dan dibandingkan apa adanya sebagai string, jadi nggak ada kota yang cocok.
+
+## Transaksi di kode
+
+Polanya sama dengan di bab [Transaksi](../../lanjutan/transaksi/): `BEGIN`, jalankan semua langkah, lalu `COMMIT` kalau lancar. Bedanya, `ROLLBACK` ditaruh di blok `catch`, jadi error apa pun di tengah jalan membatalkan semuanya:
+
+```js
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+const db = new DatabaseSync(':memory:');
+db.exec(readFileSync('toko.sql', 'utf8'));
+
+const tambahPesanan = db.prepare(
+  "INSERT INTO pesanan (id, pelanggan_id, tanggal, status) VALUES (?, ?, '2026-03-12', 'baru')",
+);
+const kurangiStok = db.prepare('UPDATE produk SET stok = stok - ? WHERE id = ? AND stok >= ?');
+// harga_satuan diambil dari harga produk saat ini
+const tambahItem = db.prepare(
+  'INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) SELECT ?, id, ?, harga FROM produk WHERE id = ?',
+);
+
+function buatPesanan(id, pelangganId, items) {
+  db.exec('BEGIN');
+  try {
+    tambahPesanan.run(id, pelangganId);
+    for (const { produkId, jumlah } of items) {
+      const hasil = kurangiStok.run(jumlah, produkId, jumlah);
+      if (hasil.changes === 0) throw new Error(`stok produk ${produkId} kurang`);
+      tambahItem.run(id, jumlah, produkId);
+    }
+    db.exec('COMMIT');
+    console.log(`pesanan ${id} tersimpan`);
+  } catch (err) {
+    db.exec('ROLLBACK');
+    console.log(`pesanan ${id} batal: ${err.message}`);
+  }
+}
+
+buatPesanan(13, 8, [{ produkId: 8, jumlah: 1 }]);
+buatPesanan(14, 5, [{ produkId: 8, jumlah: 1 }, { produkId: 3, jumlah: 2 }]);
+
+const grinder = db.prepare('SELECT stok FROM produk WHERE id = 8').get();
+const total = db.prepare('SELECT count(*) AS n FROM pesanan').get();
+console.log(`stok grinder: ${grinder.stok}, jumlah pesanan: ${total.n}`);
+```
+
+```text
+pesanan 13 tersimpan
+pesanan 14 batal: stok produk 3 kurang
+stok grinder: 3, jumlah pesanan: 13
+```
+
+Pesanan 14 sempat mengurangi stok Grinder Manual sebelum gagal di Kopi Toraja, yang stoknya 0. `ROLLBACK` mengembalikan stok itu, jadi Grinder tetap 3 dan jumlah pesanan berhenti di 13. Perintah yang nggak mengembalikan baris dijalankan dengan `run()`, dan hasilnya memuat `changes`, jumlah baris yang berubah. Syarat `stok >= ?` di `UPDATE` sekaligus mencegah stok minus: kalau stoknya kurang, nggak ada baris yang berubah, dan `changes` bernilai 0.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari SQL yang dirakit dari template string di kode buatan agent, misalnya dengan `grep -rn '${' src/ | grep -iE 'select|insert|update|delete'`, lalu cari juga potongan SQL yang disambung dengan `+`. Di tiap temuan, nilai dari pengguna harus masuk lewat `?` atau parameter bernama, dan jumlah `?` harus sama dengan jumlah nilai yang dikirim. Parameter cuma bisa menggantikan nilai, bukan nama tabel atau kolom. Kalau ada `ORDER BY ${kolom}`, `kolom` harus dipilih dari daftar nama tetap di kode, bukan diteruskan mentah dari request.
+</Aside>
+
+## Ringkasan
+
+- `node:sqlite` (Node.js 22.13 ke atas) menyediakan `DatabaseSync`, `exec` untuk skrip, dan `prepare` dengan `all`, `get`, atau `run` untuk satu perintah.
+- Nilai dari luar dikirim lewat `?` atau parameter bernama, nggak pernah disambung ke teks SQL.
+- Menyambung input ke SQL membuka jalan buat SQL injection, kayak `x' OR '1'='1` yang membocorkan semua baris.
+- Di kode, `ROLLBACK` diletakkan di `catch`, jadi kegagalan di langkah mana pun membatalkan seluruh transaksi.

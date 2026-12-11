@@ -1,0 +1,183 @@
+---
+title: INSERT, UPDATE, DELETE
+description: Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kopi baru masuk katalog, harga teh naik, dan satu produk berhenti dijual. Tiga kejadian itu dicatat dengan `INSERT`, `UPDATE`, dan `DELETE`, dan beda dengan `SELECT`, ketiganya mengubah isi tabel, jadi salah sedikit bisa berakibat besar.
+
+## Menambah baris dengan INSERT
+
+Tulis daftar kolom setelah nama tabel, lalu nilainya dengan urutan yang sama. Kolom yang nggak disebut diisi nilai default-nya, atau NULL kalau nggak punya default:
+
+```sql
+.read toko.sql
+INSERT INTO produk (nama, kategori, harga, stok)
+VALUES ('Kopi Kintamani 250g', 'kopi', 88000, 15);
+
+INSERT INTO produk (nama, kategori, harga)
+VALUES ('Dripper V60', 'alat', 120000);
+
+SELECT id, nama, harga, stok FROM produk WHERE id > 10;
+```
+
+```text
++----+---------------------+--------+------+
+| id |        nama         | harga  | stok |
++----+---------------------+--------+------+
+| 11 | Kopi Kintamani 250g | 88000  | 15   |
+| 12 | Dripper V60         | 120000 | 0    |
++----+---------------------+--------+------+
+```
+
+Dripper V60 dapat stok 0 karena `toko.sql` mendefinisikan kolom `stok` dengan `DEFAULT 0`. Daftar kolom memang boleh dilewati, tapi query-mu jadi bergantung pada urutan kolom di tabel, dan bakal rusak begitu tabelnya diubah.
+
+Beberapa baris bisa masuk lewat satu `INSERT`. Tambahan `RETURNING` mengembalikan baris yang baru dibuat, termasuk `id` yang diisi otomatis, jadi aplikasimu nggak perlu query kedua buat mencari tahu nomornya:
+
+```sql
+INSERT INTO produk (nama, kategori, harga, stok)
+VALUES ('Teh Rosella 50g', 'teh', 25000, 20),
+       ('Sirup Vanila 250ml', 'pelengkap', 45000, 10)
+RETURNING id, nama;
+```
+
+```text
++----+--------------------+
+| id |        nama        |
++----+--------------------+
+| 13 | Teh Rosella 50g    |
+| 14 | Sirup Vanila 250ml |
++----+--------------------+
+```
+
+`RETURNING` ada sejak SQLite 3.35 dan juga bisa dipakai di `UPDATE` dan `DELETE`.
+
+## Mengubah baris dengan UPDATE
+
+Harga semua teh naik 10%. Sebelum mengubah apa pun, jalankan `SELECT` dengan `WHERE` yang sama, biar kamu tahu persis baris mana yang bakal kena:
+
+```sql
+SELECT id, nama, harga FROM produk WHERE kategori = 'teh';
+```
+
+```text
++----+-------------------------+-------+
+| id |          nama           | harga |
++----+-------------------------+-------+
+| 4  | Teh Hijau Melati 100g   | 28000 |
+| 5  | Teh Hitam Kayu Aro 100g | 32000 |
+| 13 | Teh Rosella 50g         | 25000 |
++----+-------------------------+-------+
+```
+
+Tiga baris, sesuai harapan. Baru setelah itu jalankan `UPDATE`. Nilai baru di `SET` boleh dihitung dari nilai lama:
+
+```sql
+UPDATE produk
+SET harga = harga * 110 / 100
+WHERE kategori = 'teh'
+RETURNING id, nama, harga;
+```
+
+```text
++----+-------------------------+-------+
+| id |          nama           | harga |
++----+-------------------------+-------+
+| 4  | Teh Hijau Melati 100g   | 30800 |
+| 5  | Teh Hitam Kayu Aro 100g | 35200 |
+| 13 | Teh Rosella 50g         | 27500 |
++----+-------------------------+-------+
+```
+
+Perkaliannya ditulis sebelum pembagian dan memakai bilangan bulat, jadi harganya tetap berupa bilangan bulat. Kalau ada beberapa kolom yang berubah, pisahkan dengan koma: `SET harga = 30000, stok = 40`.
+
+## Menghapus baris dengan DELETE
+
+Sirup Vanila batal dijual. Hapus berdasarkan `id`, karena kolom itu pasti menunjuk tepat satu baris:
+
+```sql
+DELETE FROM produk WHERE id = 14 RETURNING id, nama;
+```
+
+```text
++----+--------------------+
+| id |        nama        |
++----+--------------------+
+| 14 | Sirup Vanila 250ml |
++----+--------------------+
+```
+
+## Kalau WHERE-nya lupa
+
+`UPDATE` dan `DELETE` tanpa `WHERE` berlaku untuk semua baris, dan SQLite nggak bertanya dulu. Cara aman mencobanya ada di dalam transaksi: `BEGIN` membuka transaksi, dan `ROLLBACK` membatalkan semua perubahan sejak `BEGIN`.
+
+```sql
+BEGIN;
+UPDATE produk SET harga = 1000;
+SELECT changes() AS baris_berubah;
+ROLLBACK;
+SELECT nama, harga FROM produk WHERE id IN (1, 8);
+```
+
+```text
++---------------+
+| baris_berubah |
++---------------+
+| 13            |
++---------------+
+
++------------------------+--------+
+|          nama          | harga  |
++------------------------+--------+
+| Kopi Arabika Gayo 250g | 85000  |
+| Grinder Manual         | 275000 |
++------------------------+--------+
+```
+
+Fungsi `changes()` melaporkan 13 baris berubah, yaitu semua produk di tabel. Setelah `ROLLBACK`, harga Arabika Gayo dan Grinder Manual kembali seperti semula. Kalau tadi yang kamu ketik `COMMIT`, perubahannya permanen. Transaksi dibahas lebih dalam di bab [Transaksi](../../lanjutan/transaksi/).
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Sebelum menjalankan `UPDATE` atau `DELETE` buatan agent, salin bagian `WHERE`-nya ke `SELECT count(*) FROM nama_tabel WHERE ...` dan bandingkan angkanya dengan perkiraanmu. Lalu jalankan perintahnya di antara `BEGIN;` dan `ROLLBACK;` dengan tambahan `RETURNING *`, biar baris yang kena kelihatan semua. Ulangi dengan `COMMIT` cuma kalau hasilnya sesuai. Perintah tanpa `WHERE`, atau dengan `WHERE` selebar `LIKE '%kopi%'`, perlu dicurigai.
+</Aside>
+
+## Upsert dengan ON CONFLICT
+
+Formulir pendaftaran toko kadang diisi ulang oleh pelanggan lama. Kalau email-nya udah terdaftar, kamu cukup memperbarui kotanya. Kalau belum, tambahkan pelanggan baru. Pola ini disebut upsert, dan butuh kolom `UNIQUE` atau primary key sebagai patokan, di sini kolom `email`:
+
+```sql
+INSERT INTO pelanggan (nama, kota, email, tanggal_daftar)
+VALUES ('Hana Putri', 'Solo', 'hana@example.com', '2026-03-10')
+ON CONFLICT (email) DO UPDATE SET kota = excluded.kota
+RETURNING id, nama, kota;
+
+INSERT INTO pelanggan (nama, kota, email, tanggal_daftar)
+VALUES ('Irfan Maulana', 'Malang', 'irfan@example.com', '2026-03-10')
+ON CONFLICT (email) DO UPDATE SET kota = excluded.kota
+RETURNING id, nama, kota;
+```
+
+```text
++----+------------+------+
+| id |    nama    | kota |
++----+------------+------+
+| 8  | Hana Putri | Solo |
++----+------------+------+
+
++----+---------------+--------+
+| id |     nama      |  kota  |
++----+---------------+--------+
+| 9  | Irfan Maulana | Malang |
++----+---------------+--------+
+```
+
+Hana tetap bernomor 8 dan kotanya jadi Solo, sementara Irfan masuk sebagai pelanggan baru nomor 9. `excluded` merujuk ke baris yang tadinya mau dimasukkan. Sintaks ini sama dengan PostgreSQL. MySQL memakai `ON DUPLICATE KEY UPDATE`.
+
+## Ringkasan
+
+- Selalu tulis daftar kolom di `INSERT`. Kolom yang dilewati diisi default atau NULL, dan `RETURNING` mengembalikan baris yang baru dibuat.
+- Jalankan `SELECT` dengan `WHERE` yang sama sebelum `UPDATE` atau `DELETE`, dan hapus berdasarkan kolom unik kayak `id`.
+- `UPDATE` atau `DELETE` tanpa `WHERE` mengenai semua baris. Coba dulu di antara `BEGIN` dan `ROLLBACK`.
+- `INSERT ... ON CONFLICT (kolom) DO UPDATE` memperbarui baris yang udah ada atau menambah yang baru dalam satu perintah.
