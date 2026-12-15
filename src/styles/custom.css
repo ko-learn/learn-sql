@@ -398,7 +398,7 @@
 .home-chapters {
   display: grid;
   gap: 1.25rem;
-  align-items: start;
+  align-items: stretch;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
@@ -444,7 +444,7 @@
   align-items: baseline;
   gap: 0.75rem;
   margin: 0;
-  padding: 0.6rem 0.25rem;
+  padding: 0.35rem 0.25rem;
   border-top: 1px solid var(--sl-color-hairline);
   border-bottom: 0;
   counter-increment: chap;
@@ -523,4 +523,9 @@
       transform: translateY(-6px);
     }
   }
+}
+
+.sl-markdown-content .home-chapters > .chap {
+  display: flex;
+  flex-direction: column;
 }
