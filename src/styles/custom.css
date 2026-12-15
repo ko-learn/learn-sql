@@ -550,3 +550,25 @@
 .home-chapters {
   align-items: start;
 }
+
+@media (min-width: 50rem) {
+  .home-chapters > .chap {
+    position: relative;
+  }
+
+  .chap__more {
+    position: static;
+  }
+
+  .sl-markdown-content .home-chapters .chap__more[open] .chap__list {
+    position: absolute;
+    top: calc(100% - 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 0.25rem 0.75rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0 0 0.6rem 0.6rem;
+    background: var(--sl-color-bg-nav);
+  }
+}

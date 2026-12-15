@@ -70,3 +70,14 @@
     check();
   });
 })();
+(function () {
+  // On wide screens the chapter list opens as a popover, so only one stays open and a click outside closes it.
+  document.addEventListener('click', function (e) {
+    if (!matchMedia('(min-width: 50rem)').matches) return;
+    var inside = e.target.closest && e.target.closest('.chap__more');
+    document.querySelectorAll('.chap__more[open]').forEach(function (d) { if (d !== inside) d.removeAttribute('open'); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.chap__more[open]').forEach(function (d) { d.removeAttribute('open'); });
+  });
+})();
