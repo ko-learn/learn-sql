@@ -5,7 +5,8 @@ template: splash
 hero:
   tagline: Belajar SQL dari nol dalam bahasa Indonesia. Semua contoh memakai satu dataset toko kecil, dan tiap query disertai hasil yang bisa kamu cocokkan.
   image:
-    html: "<div class=\"hero-term\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>sqlite</span></div><pre>INSERT INTO products (name, category, price, stock)\nVALUES ('Tea Rosella 50g', 'tea', 25000, 20),\n       ('Vanilla Syrup 250ml', 'extras', 45000, 10)\nRETURNING id, name;</pre><pre>+----+---------------------+\n| id |        name         |\n+----+---------------------+\n| 13 | Tea Rosella 50g     |\n| 14 | Vanilla Syrup 250ml |\n+----+---------------------+</pre><a class=\"hero-term__link\" href=\"data/insert-update-delete/\">Dari bab INSERT, UPDATE, DELETE</a></div>"
+    file: ../../assets/hero.svg
+    alt: ""
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -15,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, Steps } from '@astrojs/starlight/components';
+import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -27,35 +28,66 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="topic-grid">
 <a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="3">
+<span class="topic__icon" style="--i: 0"><Icon name="rocket" size="1.5rem" /></span>
 <strong class="topic__title">Mulai</strong>
 <span class="topic__desc">Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.</span>
 <span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="query/select-where/" data-section="query" data-total="4">
+<span class="topic__icon" style="--i: 1"><Icon name="magnifier" size="1.5rem" /></span>
 <strong class="topic__title">Query</strong>
 <span class="topic__desc">Mengambil data dengan <code>SELECT</code>: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani <code>NULL</code>.</span>
 <span class="topic__meta">4 bab · sekitar 10 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="data/insert-update-delete/" data-section="data" data-total="2">
+<span class="topic__icon" style="--i: 2"><Icon name="pencil" size="1.5rem" /></span>
 <strong class="topic__title">Mengubah Data</strong>
 <span class="topic__desc"><code>INSERT</code>, <code>UPDATE</code>, dan <code>DELETE</code> yang aman, plus constraint yang menjaga data tetap masuk akal.</span>
 <span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="relations/table-design/" data-section="relations" data-total="2">
+<span class="topic__icon" style="--i: 3"><Icon name="puzzle" size="1.5rem" /></span>
 <strong class="topic__title">Relasi</strong>
 <span class="topic__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan <code>JOIN</code>.</span>
 <span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="aggregation/group-by/" data-section="aggregation" data-total="2">
+<span class="topic__icon" style="--i: 4"><Icon name="list-format" size="1.5rem" /></span>
 <strong class="topic__title">Agregasi dan Lanjutan</strong>
 <span class="topic__desc"><code>GROUP BY</code>, subquery, CTE, window function, index, dan transaksi.</span>
 <span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
 </a>
 <a class="topic" href="advanced/window-function/" data-section="advanced practical" data-total="5">
+<span class="topic__icon" style="--i: 5"><Icon name="laptop" size="1.5rem" /></span>
 <strong class="topic__title">Praktis</strong>
 <span class="topic__desc">Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.</span>
 <span class="topic__meta">5 bab · sekitar 15 menit<em data-progress></em></span>
 </a>
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap dengan output-nya.
+
+- Contoh yang bisa dijalankan dicek otomatis, jadi output di halaman sama dengan hasil sebenarnya.
+- Banyak bab punya catatan "Kalau dikerjakan AI agent", berisi hal konkret yang perlu kamu periksa.
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>sqlite</span></div><pre>INSERT INTO products (name, category, price, stock)
+VALUES ('Tea Rosella 50g', 'tea', 25000, 20),
+       ('Vanilla Syrup 250ml', 'extras', 45000, 10)
+RETURNING id, name;</pre><pre>+----+---------------------+
+| id |        name         |
++----+---------------------+
+| 13 | Tea Rosella 50g     |
+| 14 | Vanilla Syrup 250ml |
++----+---------------------+</pre><a class="hero-term__link" href="data/insert-update-delete/">Dari bab INSERT, UPDATE, DELETE</a></div>
+
 </div>
 
 <div class="home-split">
@@ -82,20 +114,7 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 </div>
 
-<div class="home-split">
-
-<section>
-
-## Setelah belajar di sini
-
-- Mengambil dan menyaring data dengan SELECT, WHERE, dan ORDER BY.
-- Mengubah data dengan aman lewat INSERT, UPDATE, DELETE, dan constraint.
-- Menggabungkan banyak tabel dengan JOIN dan merangkum data dengan GROUP BY.
-- Memakai window function, index, dan transaksi untuk kasus yang lebih serius.
-
-</section>
-
-<section>
+<div class="home-path">
 
 ## Jalur belajar
 
@@ -110,8 +129,6 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 5. Naik level dengan [Window Function](advanced/window-function/), [Index dan Performa](advanced/index-performance/), dan [Transaksi](advanced/transactions/).
 
 </Steps>
-
-</section>
 
 </div>
 
@@ -192,15 +209,28 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 <section>
 
+## Setelah belajar di sini
+
+- Mengambil dan menyaring data dengan SELECT, WHERE, dan ORDER BY.
+- Mengubah data dengan aman lewat INSERT, UPDATE, DELETE, dan constraint.
+- Menggabungkan banyak tabel dengan JOIN dan merangkum data dengan GROUP BY.
+- Memakai window function, index, dan transaksi untuk kasus yang lebih serius.
+
+</section>
+
+<section>
+
 ## Cara pakai situs ini
 
 Hampir semua bab memakai dataset `shop.sql` yang berisi tabel pelanggan, produk, pesanan, dan item pesanan. Bab [Persiapan](getting-started/setup/) menjelaskan cara mengunduh dan memuatnya. Kalau datanya berantakan setelah kamu bereksperimen, muat ulang aja file itu. Hasil query di tiap bab ditulis apa adanya, jadi kamu bisa mencocokkan hasil di terminalmu baris demi baris.
 
 </section>
 
-<section>
+</div>
 
 ## Pertanyaan umum
+
+<div class="home-faq">
 
 <details>
 <summary>Pakai database apa?</summary>
@@ -222,8 +252,6 @@ Setiap bab membuat tabel dan datanya sendiri di awal, jadi hasilmu pasti sama de
 Bagian Query sampai Agregasi sudah mencakup sebagian besar kebutuhan harian. Bagian Lanjutan dan Praktis membantu saat datamu membesar.
 
 </details>
-
-</section>
 
 </div>
 
