@@ -1,0 +1,147 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const repo = base.replace(/^\//, '');
+const org = 'ko-learn';
+
+const sites = [
+	['learn-rust', 'Rust'],
+	['learn-git', 'Git'],
+	['learn-sql', 'SQL'],
+	['learn-http', 'HTTP'],
+	['learn-nginx', 'Nginx'],
+	['learn-llm', 'LLM'],
+	['learn-basic-security', 'Basic Security'],
+	['learn-network', 'Network'],
+	['learn-k8s', 'Kubernetes'],
+];
+const others = sites.filter(([name]) => name !== repo);
+
+const sidebar = Astro.locals.starlightRoute?.sidebar ?? [];
+const sections = sidebar
+	.filter((item) => item.type === 'group')
+	.map((group) => {
+		const first = group.entries.find((entry) => entry.type === 'link');
+		return first ? { label: group.label, href: first.href } : undefined;
+	})
+	.filter(Boolean);
+
+const siteTitle = Astro.locals.starlightRoute?.siteTitle ?? 'Learn';
+const year = new Date().getFullYear();
+---
+
+<Default {...Astro.props}><slot /></Default>
+
+<div class="site-footer">
+	<div class="site-footer__grid">
+		<div class="site-footer__brand">
+			<p class="site-footer__title">{siteTitle}</p>
+			<p>
+				Materi gratis berbahasa Indonesia dengan contoh yang bisa dijalankan dan dicek hasilnya.
+				Setiap bab pendek, jadi gampang dicicil.
+			</p>
+		</div>
+
+		{
+			sections.length > 0 && (
+				<nav class="site-footer__col" aria-label="Materi">
+					<p class="site-footer__heading">Materi</p>
+					<ul>
+						{sections.map((section) => (
+							<li>
+								<a href={section.href}>{section.label}</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			)
+		}
+
+		<nav class="site-footer__col" aria-label="Materi Learn lainnya">
+			<p class="site-footer__heading">Materi lainnya</p>
+			<ul class="site-footer__two">
+				{
+					others.map(([name, label]) => (
+						<li>
+							<a href={`https://${org}.github.io/${name}/`}>{label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<nav class="site-footer__col" aria-label="Tautan">
+			<p class="site-footer__heading">Tautan</p>
+			<ul>
+				<li><a href={`https://github.com/${org}/${repo}`}>Kode sumber di GitHub</a></li>
+				<li><a href={`https://github.com/${org}/${repo}/issues`}>Laporkan salah ketik atau error</a></li>
+				<li><a href={`https://github.com/${org}`}>Semua materi ko-learn</a></li>
+			</ul>
+		</nav>
+	</div>
+
+	<p class="site-footer__legal">
+		© {year} ko-learn. Dibuat dengan Astro dan Starlight.
+	</p>
+</div>
+
+<style>
+	.site-footer {
+		margin-top: 4rem;
+		padding-top: 2.5rem;
+		border-top: 1px solid var(--sl-color-hairline);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.site-footer__grid {
+		display: grid;
+		gap: 2rem 3rem;
+		grid-template-columns: 1fr;
+	}
+	@media (min-width: 50rem) {
+		.site-footer__grid {
+			grid-template-columns: 1.6fr 1fr 1.3fr 1.2fr;
+		}
+	}
+	.site-footer__title {
+		margin: 0 0 0.5rem;
+		font-size: var(--sl-text-lg);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.site-footer p {
+		margin: 0;
+		line-height: 1.6;
+	}
+	.site-footer__heading {
+		margin-bottom: 0.75rem !important;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.site-footer ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.site-footer__two {
+		grid-template-columns: 1fr 1fr;
+	}
+	.site-footer a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.site-footer a:hover,
+	.site-footer a:focus-visible {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+	}
+	.site-footer__legal {
+		margin-top: 2.5rem !important;
+		padding-bottom: 1rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+</style>

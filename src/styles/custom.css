@@ -2,3 +2,50 @@
   /* Let the content fill the space between the sidebar and the table of contents. */
   --sl-content-width: 100%;
 }
+
+/* Home page polish */
+[data-has-hero] .hero h1 {
+  background: linear-gradient(90deg, var(--sl-color-white) 0%, var(--sl-color-accent-high) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-has-hero] .sl-markdown-content h2 {
+  margin-top: 3rem;
+}
+
+.sl-markdown-content .card {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.sl-markdown-content .card:hover {
+  border-color: var(--sl-color-accent);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content .card {
+    transition: none;
+  }
+  .sl-markdown-content .card:hover {
+    transform: none;
+  }
+}
+
+.sl-markdown-content details {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+}
+
+.sl-markdown-content details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content details[open] summary {
+  margin-bottom: 0.5rem;
+}

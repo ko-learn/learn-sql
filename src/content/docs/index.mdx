@@ -13,7 +13,7 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
@@ -38,8 +38,93 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 	</Card>
 </CardGrid>
 
+## Setelah belajar di sini
+
+- Mengambil dan menyaring data dengan SELECT, WHERE, dan ORDER BY.
+- Mengubah data dengan aman lewat INSERT, UPDATE, DELETE, dan constraint.
+- Menggabungkan banyak tabel dengan JOIN dan merangkum data dengan GROUP BY.
+- Memakai window function, index, dan transaksi untuk kasus yang lebih serius.
+
+## Jalur belajar
+
+Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberapa bab, jadi bisa dicicil.
+
+<Steps>
+
+1. Siapkan database latihan di [Persiapan](getting-started/setup/), lalu bikin [Tabel Pertama](getting-started/first-table/).
+2. Kuasai [SELECT dan WHERE](query/select-where/), [Urut dan Batas](query/order-limit/), dan [NULL](query/null/).
+3. Ubah data lewat [Insert, Update, Delete](data/insert-update-delete/) dan jaga kualitasnya dengan [Constraint](data/constraint/).
+4. Hubungkan tabel di [Desain Tabel](relations/table-design/) dan [JOIN](relations/join/), lalu rangkum dengan [GROUP BY](aggregation/group-by/).
+5. Naik level dengan [Window Function](advanced/window-function/), [Index dan Performa](advanced/index-performance/), dan [Transaksi](advanced/transactions/).
+
+</Steps>
+
+## Semua bab
+
+### Mulai
+
+- [Pengenalan SQL](getting-started/introduction/): Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.
+- [Persiapan](getting-started/setup/): Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.
+- [Tabel Pertama](getting-started/first-table/): Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.
+
+### Query
+
+- [SELECT dan WHERE](query/select-where/): Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.
+- [Mengurutkan dan Membatasi](query/order-limit/): Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.
+- [Fungsi dan Ekspresi](query/functions-expressions/): Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.
+- [NULL](query/null/): Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.
+
+### Mengubah Data
+
+- [INSERT, UPDATE, DELETE](data/insert-update-delete/): Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.
+- [Constraint](data/constraint/): PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.
+
+### Relasi
+
+- [Merancang Tabel](relations/table-design/): Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.
+- [JOIN](relations/join/): Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.
+
+### Agregasi
+
+- [GROUP BY](aggregation/group-by/): Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.
+- [Subquery dan CTE](aggregation/subquery-cte/): Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.
+
+### Lanjutan
+
+- [Window Function](advanced/window-function/): Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.
+- [Index dan Performa](advanced/index-performance/): Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.
+- [Transaksi](advanced/transactions/): Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.
+
+### Praktis
+
+- [SQL di Kode Aplikasi](practical/sql-in-apps/): Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.
+- [Migrasi](practical/migrations/): Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.
+
 ## Cara pakai situs ini
 
 Hampir semua bab memakai dataset `shop.sql` yang berisi tabel pelanggan, produk, pesanan, dan item pesanan. Bab [Persiapan](getting-started/setup/) menjelaskan cara mengunduh dan memuatnya. Kalau datanya berantakan setelah kamu bereksperimen, muat ulang aja file itu. Hasil query di tiap bab ditulis apa adanya, jadi kamu bisa mencocokkan hasil di terminalmu baris demi baris.
+
+## Pertanyaan umum
+
+<details>
+<summary>Pakai database apa?</summary>
+
+Contohnya berjalan di SQLite, jadi kamu nggak perlu memasang server database. Sintaks dasarnya mirip di PostgreSQL dan MySQL, dan perbedaannya diberi catatan saat muncul.
+
+</details>
+
+<details>
+<summary>Kalau datanya berbeda dari contoh?</summary>
+
+Setiap bab membuat tabel dan datanya sendiri di awal, jadi hasilmu pasti sama dengan yang tertulis.
+
+</details>
+
+<details>
+<summary>Apa cukup untuk pekerjaan sehari-hari?</summary>
+
+Bagian Query sampai Agregasi sudah mencakup sebagian besar kebutuhan harian. Bagian Lanjutan dan Praktis membantu saat datamu membesar.
+
+</details>
 
 <LinkCard title="Bab 1: Pengenalan SQL" href="getting-started/introduction/" description="Data dalam tabel, SQL sebagai bahasa deklaratif, dialek SQL, dan kenapa materi ini memakai SQLite." />

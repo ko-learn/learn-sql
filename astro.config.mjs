@@ -17,6 +17,7 @@ export default defineConfig({
 			locales: { root: { label: 'Bahasa Indonesia', lang: 'id' } },
 			lastUpdated: false,
 			customCss: ['./src/styles/custom.css'],
+			components: { Footer: './src/components/Footer.astro' },
 			sidebar: [
 				section('Mulai', 'getting-started'),
 				section('Query', 'query'),
