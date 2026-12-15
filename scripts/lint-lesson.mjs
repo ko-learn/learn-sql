@@ -90,6 +90,7 @@ for (const file of files) {
 			continue;
 		}
 		if (t.startsWith('/')) { issues.push(`absolute internal link ${t} (use a path relative to the page)`); continue; }
+		if (/\.(svg|png|jpe?g|webp)(#.*)?$/.test(t)) { if (!existsSync(resolve(file, '..', t.split('#')[0]))) issues.push(`image not found: ${t}`); continue; }
 		const url = new URL(t, 'http://x' + pageUrl).pathname;
 		const slug = url.replace(/^\//, '').replace(/\/$/, '').split('#')[0];
 		const exists = slug === '' ? existsSync(join(docs, 'index.mdx')) : existsSync(join(docs, slug + '.mdx')) || existsSync(join(docs, slug, 'index.mdx')) || existsSync(join(repo, 'public', slug));
