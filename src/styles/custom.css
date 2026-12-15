@@ -649,3 +649,248 @@ html:has(dialog[open]) {
     }
   }
 }
+﻿/* ---------- Home: lower sections (fit, path, how, faq, cta) ---------- */
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.home-stats div,
+.home-stats div + div {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 1.5rem 2rem;
+}
+
+.home-stats div:first-child {
+  padding-inline-start: 0;
+}
+
+@media (max-width: 40rem) {
+  .home-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .home-stats div,
+  .home-stats div + div {
+    padding: 1rem 0;
+  }
+}
+
+.fit,
+.how,
+.faq {
+  display: grid;
+  gap: 1rem;
+}
+
+.fit {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.fit > div {
+  padding: 1.25rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+}
+
+.fit svg,
+.how svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--sl-color-accent-high);
+}
+
+.fit strong,
+.how strong {
+  display: block;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .fit ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content .fit li {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fit li::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+}
+
+.sl-markdown-content .path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.sl-markdown-content .path li {
+  position: relative;
+  margin: 0;
+  padding: 1rem 0 0;
+  border-top: 2px solid var(--sl-color-gray-5);
+  counter-increment: step;
+}
+
+.sl-markdown-content .path li:first-child {
+  border-top-color: var(--sl-color-accent);
+}
+
+.path li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-accent-high);
+}
+
+.path strong {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: var(--sl-text-lg);
+  color: var(--sl-color-white);
+}
+
+.path span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sl-markdown-content .path a {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+  color: var(--sl-color-text);
+}
+
+.sl-markdown-content .path a:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-accent-high);
+}
+
+.how {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0;
+  border-block: 1px solid var(--sl-color-hairline);
+}
+
+.how > div {
+  padding: 1.25rem 1.25rem 1.25rem 0;
+}
+
+.how > div + div {
+  padding-inline-start: 1.25rem;
+  border-inline-start: 1px solid var(--sl-color-hairline);
+}
+
+.how span {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+.faq {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+
+.faq details {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+}
+
+.faq summary {
+  font-weight: 600;
+  color: var(--sl-color-white);
+  cursor: pointer;
+}
+
+.sl-markdown-content .faq p {
+  margin: 0.6rem 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+}
+
+.cta strong {
+  display: block;
+  font-size: var(--sl-text-lg);
+  color: var(--sl-color-white);
+}
+
+.cta span {
+  color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content .cta a {
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--sl-color-black);
+}
+
+.sl-markdown-content .cta a:hover {
+  background: var(--sl-color-accent-high);
+}
+
+.sl-markdown-content .fit > div,
+.sl-markdown-content .how > div,
+.sl-markdown-content .faq > details,
+.sl-markdown-content .path > li,
+.sl-markdown-content .cta > div {
+  margin: 0;
+}
+
+.sl-markdown-content .fit,
+.sl-markdown-content .how,
+.sl-markdown-content .faq,
+.sl-markdown-content .path {
+  margin-top: 1.25rem;
+}
+
+.sl-markdown-content .fit svg,
+.sl-markdown-content .how svg {
+  margin-top: 0;
+}

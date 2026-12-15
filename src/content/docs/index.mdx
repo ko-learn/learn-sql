@@ -16,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { LinkCard, Steps } from '@astrojs/starlight/components';
+import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -205,96 +205,51 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="home-split">
-
-<section>
-
 ## Cocok untuk siapa
 
-- Pemula yang belum pernah menulis query.
-- Developer yang selama ini mengandalkan ORM dan ingin paham SQL di baliknya.
-- Analis atau siapa pun yang ingin mengambil data sendiri tanpa menunggu orang lain.
-
-</section>
-
-<section>
-
-## Sebelum mulai
-
-- Bisa memakai terminal.
-- Contoh berjalan di SQLite, jadi server database nggak perlu dipasang.
-- Pengalaman pemrograman nggak diperlukan.
-
-</section>
-
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Pemula yang belum pernah menulis query</li><li>Developer yang biasa memakai ORM</li><li>Analis yang ingin ambil data sendiri</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Bisa memakai terminal</li><li>SQLite, tanpa server database</li><li>Pengalaman pemrograman belum wajib</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Mengambil dan menyaring data</li><li>JOIN dan GROUP BY</li><li>Window function, index, dan transaksi</li></ul></div>
 </div>
-
-<div class="home-path">
 
 ## Jalur belajar
 
-Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberapa bab, jadi bisa dicicil.
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/setup/">Persiapan</a><a href="getting-started/first-table/">Tabel Pertama</a></span></li>
+<li><strong>Query</strong><span><a href="query/select-where/">SELECT dan WHERE</a><a href="query/order-limit/">Urut dan Batas</a><a href="query/null/">NULL</a></span></li>
+<li><strong>Mengubah Data</strong><span><a href="data/insert-update-delete/">Insert, Update, Delete</a><a href="data/constraint/">Constraint</a></span></li>
+<li><strong>Relasi</strong><span><a href="relations/table-design/">Desain Tabel</a><a href="relations/join/">JOIN</a><a href="aggregation/group-by/">GROUP BY</a></span></li>
+<li><strong>Lanjutan</strong><span><a href="advanced/window-function/">Window Function</a><a href="advanced/index-performance/">Index dan Performa</a><a href="advanced/transactions/">Transaksi</a></span></li>
+</ol>
 
-<Steps>
+## Cara belajar di sini
 
-1. Siapkan database latihan di [Persiapan](getting-started/setup/), lalu bikin [Tabel Pertama](getting-started/first-table/).
-2. Kuasai [SELECT dan WHERE](query/select-where/), [Urut dan Batas](query/order-limit/), dan [NULL](query/null/).
-3. Ubah data lewat [Insert, Update, Delete](data/insert-update-delete/) dan jaga kualitasnya dengan [Constraint](data/constraint/).
-4. Hubungkan tabel di [Desain Tabel](relations/table-design/) dan [JOIN](relations/join/), lalu rangkum dengan [GROUP BY](aggregation/group-by/).
-5. Naik level dengan [Window Function](advanced/window-function/), [Index dan Performa](advanced/index-performance/), dan [Transaksi](advanced/transactions/).
-
-</Steps>
-
-</div>
-
-<div class="home-split">
-
-<section>
-
-## Setelah belajar di sini
-
-- Mengambil dan menyaring data dengan SELECT, WHERE, dan ORDER BY.
-- Mengubah data dengan aman lewat INSERT, UPDATE, DELETE, dan constraint.
-- Menggabungkan banyak tabel dengan JOIN dan merangkum data dengan GROUP BY.
-- Memakai window function, index, dan transaksi untuk kasus yang lebih serius.
-
-</section>
-
-<section>
-
-## Cara pakai situs ini
-
-Hampir semua bab memakai dataset `shop.sql` yang berisi tabel pelanggan, produk, pesanan, dan item pesanan. Bab [Persiapan](getting-started/setup/) menjelaskan cara mengunduh dan memuatnya. Kalau datanya berantakan setelah kamu bereksperimen, muat ulang aja file itu. Hasil query di tiap bab ditulis apa adanya, jadi kamu bisa mencocokkan hasil di terminalmu baris demi baris.
-
-</section>
-
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
 </div>
 
 ## Pertanyaan umum
 
-<div class="home-faq">
-
+<div class="faq">
 <details>
 <summary>Pakai database apa?</summary>
-
-Contohnya berjalan di SQLite, jadi kamu nggak perlu memasang server database. Sintaks dasarnya mirip di PostgreSQL dan MySQL, dan perbedaannya diberi catatan saat muncul.
-
+<p>SQLite. Sintaks dasarnya mirip PostgreSQL dan MySQL.</p>
 </details>
-
 <details>
-<summary>Kalau datanya berbeda dari contoh?</summary>
-
-Setiap bab membuat tabel dan datanya sendiri di awal, jadi hasilmu pasti sama dengan yang tertulis.
-
+<summary>Data beda dari contoh?</summary>
+<p>Tiap bab membuat datanya sendiri, jadi hasilnya sama.</p>
 </details>
-
 <details>
-<summary>Apa cukup untuk pekerjaan sehari-hari?</summary>
-
-Bagian Query sampai Agregasi sudah mencakup sebagian besar kebutuhan harian. Bagian Lanjutan dan Praktis membantu saat datamu membesar.
-
+<summary>Cukup untuk kerja harian?</summary>
+<p>Bagian Query sampai Agregasi mencakup sebagian besar kebutuhan harian.</p>
 </details>
-
 </div>
 
-<LinkCard title="Bab 1: Pengenalan SQL" href="getting-started/introduction/" description="Data dalam tabel, SQL sebagai bahasa deklaratif, dialek SQL, dan kenapa materi ini memakai SQLite." />
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Pengenalan SQL</span></div>
+<a href="getting-started/introduction/">Buka bab</a>
+</div>
