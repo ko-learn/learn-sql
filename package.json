@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check:examples": "node scripts/check-examples.mjs"
+    "check:examples": "node scripts/check-examples.mjs",
+    "lint": "node scripts/lint-lesson.mjs ."
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",

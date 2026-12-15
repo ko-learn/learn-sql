@@ -17,9 +17,10 @@ export default defineConfig({
 			defaultLocale: 'root',
 			locales: { root: { label: 'Bahasa Indonesia', lang: 'id' } },
 			lastUpdated: false,
+			editLink: { baseUrl: 'https://github.com/ko-learn/learn-sql/edit/main/' },
 			customCss: ['./src/styles/fonts.css', './src/styles/custom.css'],
 			components: { Footer: './src/components/Footer.astro', ThemeSelect: './src/components/ThemeSelect.astro' },
-				head: [{ tag: 'script', content: "(function(){try{var f=localStorage.getItem('reading-font');if(f==='inter'||f==='plex'||f==='serif')document.documentElement.dataset.font=f;}catch(e){}})();" }, { tag: 'script', content: readFileSync(new URL('./src/progress.js', import.meta.url), 'utf8') }],
+				head: [{ tag: 'meta', attrs: { name: 'theme-color', content: 'hsl(210 70% 48%)' } }, { tag: 'meta', attrs: { property: 'og:image', content: 'https://ko-learn.github.io/learn-sql/og.png' } }, { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://ko-learn.github.io/learn-sql/og.png' } }, { tag: 'script', content: "(function(){try{var f=localStorage.getItem('reading-font');if(f==='inter'||f==='plex'||f==='serif')document.documentElement.dataset.font=f;}catch(e){}})();" }, { tag: 'script', content: readFileSync(new URL('./src/progress.js', import.meta.url), 'utf8') }],
 			sidebar: [
 				section('Mulai', 'getting-started'),
 				section('Query', 'query'),
