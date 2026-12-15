@@ -49,3 +49,7 @@
 .sl-markdown-content details[open] summary {
   margin-bottom: 0.5rem;
 }
+/* The splash home page caps its container width; let it fill the page like the chapters. */
+[data-has-hero] .sl-container {
+  max-width: none;
+}
