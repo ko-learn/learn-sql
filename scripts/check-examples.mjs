@@ -479,6 +479,8 @@ export GIT_CONFIG_NOSYSTEM= GIT_CONFIG_SYSTEM=${st('gitconfig')} GIT_CONFIG_GLOB
 export GIT_CEILING_DIRECTORIES=${q(mixed(dirname(this.root)))}
 export GIT_EDITOR=true GIT_PAGER=cat PAGER=cat GIT_TERMINAL_PROMPT=0 MSYS_NO_PATHCONV=1 NODE_NO_WARNINGS=1 NO_COLOR=1
 export CURL_HOME="$HOME"
+# kubectl reads only the sandbox's own (empty) configuration, so a check never reaches a real cluster.
+export KUBECONFIG="$HOME/.kube/config"
 shopt -s expand_aliases
 alias ls='ls -C -T 0'
 git() {
@@ -597,7 +599,7 @@ async function checkFile(f, tools, totals) {
 	if (!blocks.some((b) => ['bash', 'sql', 'js'].includes(b.lang) || isFileTitle(b.title))) return;
 	const runsBash = (b) => b.lang === 'bash' && b.title === null;
 	if (blocks.some(runsBash)) tools.bash ??= findBash();
-	const needsNginx = blocks.some((b) => b.lang === 'nginx' || (runsBash(b) && /\bnginx\b/.test(b.body)));
+	const needsNginx = blocks.some((b) => b.lang === 'nginx' || (runsBash(b) && /(?<![=\/\w.:-])nginx\b(?![:.\/\w-])/.test(b.body)));
 	if (needsNginx && tools.nginx === undefined) tools.nginx = findNginx();
 	const ch = new Chapter(tools.nginx ?? null, tools.bash ?? null);
 	const name = relative(docsRoot, f).replace(/\\/g, '/');
