@@ -96,7 +96,7 @@ Tanda kutip di input menutup string lebih awal, dan sisanya, `OR '1'='1'`, jadi 
 
 ## Transaksi di kode
 
-Polanya sama dengan di bab [Transaksi](../../lanjutan/transaksi/): `BEGIN`, jalankan semua langkah, lalu `COMMIT` kalau lancar. Bedanya, `ROLLBACK` ditaruh di blok `catch`, jadi error apa pun di tengah jalan membatalkan semuanya:
+Polanya sama dengan di bab [Transaksi](../../advanced/transactions/): `BEGIN`, jalankan semua langkah, lalu `COMMIT` kalau lancar. Bedanya, `ROLLBACK` ditaruh di blok `catch`, jadi error apa pun di tengah jalan membatalkan semuanya:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';

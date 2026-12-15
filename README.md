@@ -22,13 +22,13 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `mulai/` | Introduction, setup, first table |
+| `getting-started/` | Introduction, setup, first table |
 | `query/` | `SELECT` and `WHERE`, sorting and limiting, functions and expressions, `NULL` |
 | `data/` | `INSERT`, `UPDATE`, `DELETE`, constraints |
-| `relasi/` | Table design, joins |
-| `agregasi/` | `GROUP BY`, subqueries and CTEs |
-| `lanjutan/` | Window functions, indexes and performance, transactions |
-| `praktis/` | SQL in application code, migrations |
+| `relations/` | Table design, joins |
+| `aggregation/` | `GROUP BY`, subqueries and CTEs |
+| `advanced/` | Window functions, indexes and performance, transactions |
+| `practical/` | SQL in application code, migrations |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

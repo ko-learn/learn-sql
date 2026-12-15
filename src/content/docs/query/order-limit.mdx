@@ -141,7 +141,7 @@ SELECT DISTINCT category FROM products;
 +-----------+
 ```
 
-Urutannya kebetulan mengikuti kemunculan pertama di tabel. Sekarang buat sebuah index di kolom `category` (dibahas di bab [Index dan Performa](../../lanjutan/index-performa/)), lalu jalankan query yang persis sama:
+Urutannya kebetulan mengikuti kemunculan pertama di tabel. Sekarang buat sebuah index di kolom `category` (dibahas di bab [Index dan Performa](../../advanced/index-performance/)), lalu jalankan query yang persis sama:
 
 ```sql
 CREATE INDEX idx_products_category ON products (category);

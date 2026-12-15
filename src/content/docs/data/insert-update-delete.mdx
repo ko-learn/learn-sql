@@ -137,7 +137,7 @@ SELECT name, price FROM products WHERE id IN (1, 8);
 +--------------------------+--------+
 ```
 
-Fungsi `changes()` melaporkan 13 baris berubah, yaitu semua produk di tabel. Setelah `ROLLBACK`, harga Gayo Arabica dan Manual Grinder kembali seperti semula. Kalau tadi yang kamu ketik `COMMIT`, perubahannya permanen. Transaksi dibahas lebih dalam di bab [Transaksi](../../lanjutan/transaksi/).
+Fungsi `changes()` melaporkan 13 baris berubah, yaitu semua produk di tabel. Setelah `ROLLBACK`, harga Gayo Arabica dan Manual Grinder kembali seperti semula. Kalau tadi yang kamu ketik `COMMIT`, perubahannya permanen. Transaksi dibahas lebih dalam di bab [Transaksi](../../advanced/transactions/).
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
 Sebelum menjalankan `UPDATE` atau `DELETE` buatan agent, salin bagian `WHERE`-nya ke `SELECT count(*) FROM nama_tabel WHERE ...` dan bandingkan angkanya dengan perkiraanmu. Lalu jalankan perintahnya di antara `BEGIN;` dan `ROLLBACK;` dengan tambahan `RETURNING *`, biar baris yang kena kelihatan semua. Ulangi dengan `COMMIT` cuma kalau hasilnya sesuai. Perintah tanpa `WHERE`, atau dengan `WHERE` selebar `LIKE '%kopi%'`, perlu dicurigai.

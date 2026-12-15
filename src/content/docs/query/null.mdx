@@ -141,7 +141,7 @@ FROM customers;
 +----------+-----------+----------+
 ```
 
-`sum`, `avg`, `min`, dan `max` juga mengabaikan NULL, jadi `avg` menghitung rata-rata dari baris yang terisi aja, bukan dari semua baris. Di `ORDER BY`, SQLite menaruh NULL paling awal pada urutan naik, seperti dibahas di bab [Mengurutkan dan Membatasi](../../query/urut-batas/).
+`sum`, `avg`, `min`, dan `max` juga mengabaikan NULL, jadi `avg` menghitung rata-rata dari baris yang terisi aja, bukan dari semua baris. Di `ORDER BY`, SQLite menaruh NULL paling awal pada urutan naik, seperti dibahas di bab [Mengurutkan dan Membatasi](../../query/order-limit/).
 
 ## Jebakan NOT IN
 
@@ -169,7 +169,7 @@ WHERE city NOT IN ('Jakarta', 'Bandung', NULL);
 +-----------+
 ```
 
-Query pertama menghasilkan 3, yaitu Budi, Eko, dan Hana, karena Gilang terbuang oleh kotanya yang NULL. Begitu daftarnya memuat NULL, hasilnya jadi 0. `city NOT IN ('Jakarta', 'Bandung', NULL)` sama dengan `city <> 'Jakarta' AND city <> 'Bandung' AND city <> NULL`, dan bagian terakhir nggak pernah benar. Di query sungguhan, NULL itu biasanya datang dari subquery, misalnya `NOT IN (SELECT city FROM ...)`. Saring NULL di subquery-nya dengan `WHERE city IS NOT NULL`, atau pakai `NOT EXISTS` yang dibahas di bab [Subquery dan CTE](../../agregasi/subquery-cte/).
+Query pertama menghasilkan 3, yaitu Budi, Eko, dan Hana, karena Gilang terbuang oleh kotanya yang NULL. Begitu daftarnya memuat NULL, hasilnya jadi 0. `city NOT IN ('Jakarta', 'Bandung', NULL)` sama dengan `city <> 'Jakarta' AND city <> 'Bandung' AND city <> NULL`, dan bagian terakhir nggak pernah benar. Di query sungguhan, NULL itu biasanya datang dari subquery, misalnya `NOT IN (SELECT city FROM ...)`. Saring NULL di subquery-nya dengan `WHERE city IS NOT NULL`, atau pakai `NOT EXISTS` yang dibahas di bab [Subquery dan CTE](../../aggregation/subquery-cte/).
 
 ## Ringkasan
 

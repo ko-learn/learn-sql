@@ -95,7 +95,7 @@ ORDER BY o.order_date;
 +----+------------+--------+---------------+
 ```
 
-Angka terakhir, 1285000, sama dengan omzet Februari di bab [GROUP BY](../../agregasi/group-by/). Nggak ada pesanan batal di bulan itu, jadi semua pesanan boleh ikut dijumlahkan.
+Angka terakhir, 1285000, sama dengan omzet Februari di bab [GROUP BY](../../aggregation/group-by/). Nggak ada pesanan batal di bulan itu, jadi semua pesanan boleh ikut dijumlahkan.
 
 <Aside type="caution">
 Baris yang nilai `ORDER BY`-nya sama dianggap setara. Kalau ada dua pesanan bertanggal sama, keduanya langsung mendapat angka kumulatif yang sama. Tulis `OVER (ORDER BY o.order_date, o.id)` kalau kamu mau totalnya naik baris demi baris.

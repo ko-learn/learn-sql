@@ -120,7 +120,7 @@ ORDER BY month;
 +---------+--------+---------+
 ```
 
-`substr(o.order_date, 1, 7)` mengambil tahun dan bulan dari tanggal berformat ISO. Januari tinggal punya tiga pesanan karena pesanan 4 sudah tersaring. Jumlah pesanan dihitung dengan `count(DISTINCT o.id)` karena hasil join berisi satu baris per item, seperti yang dibahas di bab [JOIN](../../relasi/join/).
+`substr(o.order_date, 1, 7)` mengambil tahun dan bulan dari tanggal berformat ISO. Januari tinggal punya tiga pesanan karena pesanan 4 sudah tersaring. Jumlah pesanan dihitung dengan `count(DISTINCT o.id)` karena hasil join berisi satu baris per item, seperti yang dibahas di bab [JOIN](../../relations/join/).
 
 ## WHERE dan HAVING
 
