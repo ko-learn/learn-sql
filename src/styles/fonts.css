@@ -1,0 +1,58 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+/* Reading font choices. The default is Inter; the picker in the header sets data-font on <html>. */
+:root {
+  --font-inter: 'Inter Variable', system-ui, sans-serif;
+  --font-plex: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --font-jb: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-plex-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sl-font: var(--font-inter);
+  --sl-font-mono: var(--font-jb);
+}
+
+:root[data-font='plex'] {
+  --sl-font: var(--font-plex);
+  --sl-font-mono: var(--font-plex-mono);
+}
+
+:root[data-font='serif'] {
+  --sl-font: var(--font-serif);
+  --sl-font-mono: var(--font-jb);
+}
+
+:root[data-font='serif'] .sl-markdown-content {
+  line-height: 1.8;
+}
+
+.font-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline-end: 0.75rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.font-picker select {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.4rem;
+  background: var(--sl-color-black);
+  font: inherit;
+  color: var(--sl-color-white);
+  cursor: pointer;
+}
+
+@media (max-width: 50rem) {
+  .font-picker span {
+    display: none;
+  }
+}

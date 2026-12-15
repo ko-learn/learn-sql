@@ -1,0 +1,25 @@
+---
+import Default from '@astrojs/starlight/components/ThemeSelect.astro';
+---
+
+<label class="font-picker">
+	<span>Font</span>
+	<select id="font-picker" aria-label="Pilih font bacaan">
+		<option value="inter">Inter</option>
+		<option value="plex">IBM Plex</option>
+		<option value="serif">Source Serif</option>
+	</select>
+</label>
+<Default {...Astro.props}><slot /></Default>
+
+<script is:inline>
+	(function () {
+		var select = document.getElementById('font-picker');
+		if (!select) return;
+		select.value = document.documentElement.dataset.font || 'inter';
+		select.addEventListener('change', function () {
+			document.documentElement.dataset.font = select.value;
+			try { localStorage.setItem('reading-font', select.value); } catch (e) {}
+		});
+	})();
+</script>
