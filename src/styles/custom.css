@@ -415,3 +415,19 @@ div.topic .topic__title::after {
   content: none;
 }
 
+
+.reset-progress {
+  margin-inline-start: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  color: var(--sl-color-gray-3);
+  cursor: pointer;
+}
+
+.reset-progress:hover,
+.reset-progress:focus-visible {
+  color: var(--sl-color-accent-high);
+}

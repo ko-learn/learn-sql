@@ -10,6 +10,8 @@
   } catch {}
 
   const paint = () => {
+    const reset = document.querySelector('.reset-progress');
+    if (reset) reset.hidden = !done.length;
     const seen = new Set(done);
     document.querySelectorAll('.sidebar-content a[href], .home-chapters li a[href]').forEach((a) => {
       if (seen.has(norm(new URL(a.href, location.href).pathname))) a.setAttribute('data-done', '');
@@ -47,6 +49,16 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     paint();
+    const reset = document.querySelector('.reset-progress');
+    if (reset) {
+      reset.addEventListener('click', () => {
+        if (!confirm('Hapus tanda bab yang sudah selesai di browser ini?')) return;
+        try {
+          localStorage.removeItem(KEY);
+        } catch {}
+        location.reload();
+      });
+    }
     if (here === base || !document.querySelector('.sl-markdown-content')) return;
     const check = () => {
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 400) {
