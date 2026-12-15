@@ -503,3 +503,24 @@
   content: ' \2713';
   color: var(--sl-color-accent);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chap__art,
+  [data-has-hero] .hero > img {
+    transition: transform 0.35s ease;
+  }
+
+  .chap:hover .chap__art {
+    transform: translateY(-3px);
+  }
+
+  [data-has-hero] .hero > img {
+    animation: home-float 7s ease-in-out infinite;
+  }
+
+  @keyframes home-float {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+}
