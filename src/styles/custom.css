@@ -898,3 +898,68 @@ html:has(dialog[open]) {
 .sl-markdown-content .home-stats > div {
   margin: 0;
 }
+
+/* ---------- Home: sample section ---------- */
+
+.home-sample {
+  align-items: center;
+  gap: 2rem 4rem;
+}
+
+.sl-markdown-content .sample-points {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-markdown-content .sample-points li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.sample-points svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.15rem;
+  color: var(--sl-color-accent-high);
+}
+
+.sample-points strong {
+  display: block;
+  color: var(--sl-color-white);
+}
+
+.sample-points span {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content .hero-term__bar i {
+  margin: 0;
+}
+
+.hero-term__bar {
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sl-markdown-content .hero-term pre {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content .hero-term pre + pre::before {
+  content: 'Output';
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--sl-font);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-color-gray-3);
+}
