@@ -194,16 +194,13 @@ import { Icon } from '@astrojs/starlight/components';
 
 ## Seperti ini isi babnya
 
-Tiap bab berisi contoh yang bisa kamu jalankan, lengkap dengan output.
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
-<ul class="sample-points">
-<li><Icon name="approve-check" /><div><strong>Dicek otomatis</strong><span>Output di halaman sama dengan hasil asli.</span></div></li>
-<li><Icon name="rocket" /><div><strong>Catatan untuk AI agent</strong><span>Hal konkret yang perlu kamu periksa.</span></div></li>
-</ul>
+<a class="sample-link" href="data/insert-update-delete/">Dari bab INSERT, UPDATE, DELETE</a>
 
 </div>
 
-<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>sqlite</span></div><pre>{"INSERT INTO products (name, category, price, stock)\nVALUES ('Tea Rosella 50g', 'tea', 25000, 20),\n       ('Vanilla Syrup 250ml', 'extras', 45000, 10)\nRETURNING id, name;"}</pre><pre>{"+----+---------------------+\n| id |        name         |\n+----+---------------------+\n| 13 | Tea Rosella 50g     |\n| 14 | Vanilla Syrup 250ml |\n+----+---------------------+"}</pre><a class="hero-term__link" href="data/insert-update-delete/">Dari bab INSERT, UPDATE, DELETE</a></div>
+<div class="hero-term"><div class="hero-term__bar"><span>sqlite</span></div><pre>{"INSERT INTO products (name, category, price, stock)\nVALUES ('Tea Rosella 50g', 'tea', 25000, 20),\n       ('Vanilla Syrup 250ml', 'extras', 45000, 10)\nRETURNING id, name;"}</pre><pre>{"+----+---------------------+\n| id |        name         |\n+----+---------------------+\n| 13 | Tea Rosella 50g     |\n| 14 | Vanilla Syrup 250ml |\n+----+---------------------+"}</pre></div>
 
 </div>
 

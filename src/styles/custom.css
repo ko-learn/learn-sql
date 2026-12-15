@@ -649,7 +649,7 @@ html:has(dialog[open]) {
     }
   }
 }
-﻿/* ---------- Home: lower sections (fit, path, how, faq, cta) ---------- */
+/* ---------- Home: lower sections (fit, path, how, faq, cta) ---------- */
 
 .home-stats {
   display: grid;
@@ -906,46 +906,28 @@ html:has(dialog[open]) {
   gap: 2rem 4rem;
 }
 
-.sl-markdown-content .sample-points {
-  display: grid;
-  gap: 1rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sl-markdown-content .sample-points li {
-  display: flex;
-  gap: 0.9rem;
-  align-items: flex-start;
-  margin: 0;
-}
-
-.sample-points svg {
-  flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-  margin-top: 0.15rem;
+.sl-markdown-content .sample-link {
+  display: inline-block;
+  margin-top: 1rem;
+  font-weight: 600;
+  text-decoration: none;
   color: var(--sl-color-accent-high);
 }
 
-.sample-points strong {
-  display: block;
-  color: var(--sl-color-white);
+.sample-link::after {
+  content: ' \2192';
 }
 
-.sample-points span {
-  font-size: var(--sl-text-sm);
-  color: var(--sl-color-gray-2);
+.sample-link:hover {
+  text-decoration: underline;
 }
 
-.sl-markdown-content .hero-term__bar i {
-  margin: 0;
+.hero-term__bar i {
+  display: none;
 }
 
 .hero-term__bar {
-  align-items: center;
-  gap: 0.4rem;
+  padding: 0.7rem 1.25rem;
 }
 
 .sl-markdown-content .hero-term pre {
@@ -954,12 +936,6 @@ html:has(dialog[open]) {
   overflow-wrap: anywhere;
 }
 
-.sl-markdown-content .hero-term pre + pre::before {
-  content: 'Output';
-  display: block;
-  margin-bottom: 0.5rem;
-  font-family: var(--sl-font);
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-  color: var(--sl-color-gray-3);
+.sl-markdown-content .hero-term pre + pre {
+  border-top: 1px solid #30363d;
 }
