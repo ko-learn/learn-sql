@@ -16,6 +16,7 @@ export default defineConfig({
 			defaultLocale: 'root',
 			locales: { root: { label: 'Bahasa Indonesia', lang: 'id' } },
 			lastUpdated: false,
+			customCss: ['./src/styles/custom.css'],
 			sidebar: [
 				section('Mulai', 'mulai'),
 				section('Query', 'query'),

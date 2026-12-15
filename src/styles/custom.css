@@ -1,0 +1,4 @@
+:root {
+  /* Let the content fill the space between the sidebar and the table of contents. */
+  --sl-content-width: 100%;
+}
