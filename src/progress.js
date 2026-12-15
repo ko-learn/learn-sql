@@ -35,6 +35,22 @@
         text.nodeValue = 'Lanjut: ' + next.textContent.replace(/\s*✓\s*$/, '').trim() + ' ';
       }
     }
+    const stats = document.querySelector('.home-stats');
+    if (stats) {
+      const all = [...document.querySelectorAll('.home-chapters li a[href]')];
+      const total = all.length;
+      const n = all.filter((a) => a.hasAttribute('data-done')).length;
+      let bar = document.querySelector('.overall');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'overall';
+        bar.innerHTML = '<p class="overall__text"></p><div class="overall__track"><div class="overall__fill"></div></div>';
+        stats.after(bar);
+      }
+      bar.hidden = !n;
+      bar.querySelector('.overall__text').textContent = 'Progres kamu: ' + n + ' dari ' + total + ' bab selesai';
+      bar.querySelector('.overall__fill').style.width = (total ? Math.round((n / total) * 100) : 0) + '%';
+    }
   };
 
   const markDone = () => {

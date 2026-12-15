@@ -939,3 +939,43 @@ html:has(dialog[open]) {
 .sl-markdown-content .hero-term pre + pre {
   border-top: 1px solid #30363d;
 }
+/* ---------- Lesson diagrams ---------- */
+
+.sl-markdown-content img[src*='diagrams'],
+.sl-markdown-content img[src$='.svg'] {
+  display: block;
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+  margin: 1.5rem 0;
+  border-radius: 0.75rem;
+}
+
+/* ---------- Overall progress ---------- */
+
+.overall {
+  margin-top: 1.25rem;
+}
+
+.overall[hidden] {
+  display: none;
+}
+
+.sl-markdown-content .overall__text {
+  margin: 0 0 0.5rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.overall__track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sl-color-gray-5);
+}
+
+.overall__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sl-color-accent);
+}
