@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" width="240" height="96">
+<style>@media (prefers-reduced-motion: reduce) { .anim { display: none; } }</style>
+<rect x="0.5" y="0.5" width="239" height="95" rx="12" fill="#0d1117" stroke="#30363d"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">
+
+<rect x="30" y="14" width="180" height="68" rx="6" fill="#161b22" stroke="#30363d"/>
+<rect x="30" y="14" width="180" height="16" rx="6" fill="#21262d"/>
+<path d="M30 46 H210 M30 62 H210 M90 14 V82 M150 14 V82" stroke="#30363d"/>
+<rect class="anim" x="30" y="30" width="180" height="16" fill="none" stroke="hsl(210 80% 62%)"><animate attributeName="y" values="30;46;62;30" calcMode="discrete" dur="4.5s" repeatCount="indefinite"/></rect>
+</g></svg>
