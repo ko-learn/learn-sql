@@ -16,7 +16,7 @@ hero:
       variant: minimal
 ---
 
-import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -26,43 +26,117 @@ import { Icon, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
-<div class="topic-grid">
-<a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="3">
-<span class="topic__icon" style="--i: 0"><Icon name="rocket" size="1.5rem" /></span>
-<strong class="topic__title">Mulai</strong>
-<span class="topic__desc">Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.</span>
-<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="query/select-where/" data-section="query" data-total="4">
-<span class="topic__icon" style="--i: 1"><Icon name="magnifier" size="1.5rem" /></span>
-<strong class="topic__title">Query</strong>
-<span class="topic__desc">Mengambil data dengan <code>SELECT</code>: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani <code>NULL</code>.</span>
-<span class="topic__meta">4 bab · sekitar 10 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="data/insert-update-delete/" data-section="data" data-total="2">
-<span class="topic__icon" style="--i: 2"><Icon name="pencil" size="1.5rem" /></span>
-<strong class="topic__title">Mengubah Data</strong>
-<span class="topic__desc"><code>INSERT</code>, <code>UPDATE</code>, dan <code>DELETE</code> yang aman, plus constraint yang menjaga data tetap masuk akal.</span>
-<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="relations/table-design/" data-section="relations" data-total="2">
-<span class="topic__icon" style="--i: 3"><Icon name="puzzle" size="1.5rem" /></span>
-<strong class="topic__title">Relasi</strong>
-<span class="topic__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan <code>JOIN</code>.</span>
-<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="aggregation/group-by/" data-section="aggregation" data-total="2">
-<span class="topic__icon" style="--i: 4"><Icon name="list-format" size="1.5rem" /></span>
-<strong class="topic__title">Agregasi dan Lanjutan</strong>
-<span class="topic__desc"><code>GROUP BY</code>, subquery, CTE, window function, index, dan transaksi.</span>
-<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
-</a>
-<a class="topic" href="advanced/window-function/" data-section="advanced practical" data-total="5">
-<span class="topic__icon" style="--i: 5"><Icon name="laptop" size="1.5rem" /></span>
-<strong class="topic__title">Praktis</strong>
-<span class="topic__desc">Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.</span>
-<span class="topic__meta">5 bab · sekitar 15 menit<em data-progress></em></span>
-</a>
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="3">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="getting-started/introduction/" title="Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.">Pengenalan SQL</a><small>3 mnt</small></li>
+<li><a href="getting-started/setup/" title="Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.">Persiapan</a><small>3 mnt</small></li>
+<li><a href="getting-started/first-table/" title="Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.">Tabel Pertama</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="query" data-total="4">
+<img class="chap__art" src="sections/query.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Query
+
+<p class="chap__desc">Mengambil data dengan SELECT: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani NULL.</p>
+<p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="query/select-where/" title="Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.">SELECT dan WHERE</a><small>3 mnt</small></li>
+<li><a href="query/order-limit/" title="Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.">Mengurutkan dan Membatasi</a><small>3 mnt</small></li>
+<li><a href="query/functions-expressions/" title="Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.">Fungsi dan Ekspresi</a><small>3 mnt</small></li>
+<li><a href="query/null/" title="Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.">NULL</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="data" data-total="2">
+<img class="chap__art" src="sections/data.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mengubah Data
+
+<p class="chap__desc">INSERT, UPDATE, dan DELETE yang aman, plus constraint yang menjaga data tetap masuk akal.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="data/insert-update-delete/" title="Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.">INSERT, UPDATE, DELETE</a><small>3 mnt</small></li>
+<li><a href="data/constraint/" title="PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.">Constraint</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="relations" data-total="2">
+<img class="chap__art" src="sections/relations.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Relasi
+
+<p class="chap__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan JOIN.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="relations/table-design/" title="Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.">Merancang Tabel</a><small>4 mnt</small></li>
+<li><a href="relations/join/" title="Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.">JOIN</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="aggregation" data-total="2">
+<img class="chap__art" src="sections/aggregation.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Agregasi
+
+<p class="chap__desc">GROUP BY, HAVING, subquery, dan CTE untuk meringkas data dan memecah query panjang.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="aggregation/group-by/" title="Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.">GROUP BY</a><small>3 mnt</small></li>
+<li><a href="aggregation/subquery-cte/" title="Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.">Subquery dan CTE</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="advanced" data-total="3">
+<img class="chap__art" src="sections/advanced.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Lanjutan
+
+<p class="chap__desc">Window function, index, dan transaksi.</p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="advanced/window-function/" title="Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.">Window Function</a><small>3 mnt</small></li>
+<li><a href="advanced/index-performance/" title="Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.">Index dan Performa</a><small>3 mnt</small></li>
+<li><a href="advanced/transactions/" title="Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.">Transaksi</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
+<section class="chap" data-section="practical" data-total="2">
+<img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Praktis
+
+<p class="chap__desc">Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<ol class="chap__list">
+<li><a href="practical/sql-in-apps/" title="Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.">SQL di Kode Aplikasi</a><small>3 mnt</small></li>
+<li><a href="practical/migrations/" title="Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.">Migrasi</a><small>3 mnt</small></li>
+</ol>
+
+</section>
+
 </div>
 
 <div class="home-sample">
@@ -129,100 +203,6 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 5. Naik level dengan [Window Function](advanced/window-function/), [Index dan Performa](advanced/index-performance/), dan [Transaksi](advanced/transactions/).
 
 </Steps>
-
-</div>
-
-## Semua bab
-
-<div class="home-chapters">
-
-<section class="chap">
-<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Mulai
-
-<ol class="chap__list">
-<li><a href="getting-started/introduction/" title="Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.">Pengenalan SQL</a><small>3 mnt</small></li>
-<li><a href="getting-started/setup/" title="Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.">Persiapan</a><small>3 mnt</small></li>
-<li><a href="getting-started/first-table/" title="Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.">Tabel Pertama</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/query.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Query
-
-<ol class="chap__list">
-<li><a href="query/select-where/" title="Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.">SELECT dan WHERE</a><small>3 mnt</small></li>
-<li><a href="query/order-limit/" title="Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.">Mengurutkan dan Membatasi</a><small>3 mnt</small></li>
-<li><a href="query/functions-expressions/" title="Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.">Fungsi dan Ekspresi</a><small>3 mnt</small></li>
-<li><a href="query/null/" title="Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.">NULL</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/data.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Mengubah Data
-
-<ol class="chap__list">
-<li><a href="data/insert-update-delete/" title="Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.">INSERT, UPDATE, DELETE</a><small>3 mnt</small></li>
-<li><a href="data/constraint/" title="PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.">Constraint</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/relations.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Relasi
-
-<ol class="chap__list">
-<li><a href="relations/table-design/" title="Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.">Merancang Tabel</a><small>4 mnt</small></li>
-<li><a href="relations/join/" title="Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.">JOIN</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/aggregation.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Agregasi
-
-<ol class="chap__list">
-<li><a href="aggregation/group-by/" title="Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.">GROUP BY</a><small>3 mnt</small></li>
-<li><a href="aggregation/subquery-cte/" title="Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.">Subquery dan CTE</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/advanced.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Lanjutan
-
-<ol class="chap__list">
-<li><a href="advanced/window-function/" title="Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.">Window Function</a><small>3 mnt</small></li>
-<li><a href="advanced/index-performance/" title="Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.">Index dan Performa</a><small>3 mnt</small></li>
-<li><a href="advanced/transactions/" title="Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.">Transaksi</a><small>3 mnt</small></li>
-</ol>
-
-</section>
-
-<section class="chap">
-<img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
-
-### Praktis
-
-<ol class="chap__list">
-<li><a href="practical/sql-in-apps/" title="Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.">SQL di Kode Aplikasi</a><small>3 mnt</small></li>
-<li><a href="practical/migrations/" title="Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.">Migrasi</a><small>3 mnt</small></li>
-</ol>
-
-</section>
 
 </div>
 

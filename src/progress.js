@@ -17,7 +17,7 @@
       if (seen.has(norm(new URL(a.href, location.href).pathname))) a.setAttribute('data-done', '');
       else a.removeAttribute('data-done');
     });
-    document.querySelectorAll('.topic[data-section]').forEach((card) => {
+    document.querySelectorAll('.chap[data-section]').forEach((card) => {
       const prefixes = card.dataset.section.split(' ').map((d) => base + d + '/');
       const n = done.filter((p) => prefixes.some((x) => p.startsWith(x))).length;
       const total = Number(card.dataset.total);
