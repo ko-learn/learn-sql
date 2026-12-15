@@ -53,3 +53,57 @@
 [data-has-hero] .sl-container {
   max-width: none;
 }
+
+/* Home page layout for the full-width container. */
+[data-has-hero] .card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.home-split {
+  display: grid;
+  gap: 1rem 4rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 64rem) {
+  .home-split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.home-chapters {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.home-chapters section {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+  background: var(--sl-color-bg-nav);
+}
+
+.sl-markdown-content .home-chapters h3 {
+  margin-top: 0;
+}
+
+.sl-markdown-content .home-chapters ul {
+  margin-top: 0.75rem;
+}
+
+.sl-markdown-content .home-split section > :first-child {
+  margin-top: 0;
+}
+.sl-markdown-content .home-split section h2 {
+  margin-top: 0;
+}
+
+.sl-markdown-content .home-split section .sl-heading-wrapper {
+  margin-top: 0;
+}
+
+.sl-markdown-content .home-split > section,
+.sl-markdown-content .home-chapters > section {
+  margin-top: 0;
+}

@@ -38,12 +38,20 @@ import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 	</Card>
 </CardGrid>
 
+<div class="home-split">
+
+<section>
+
 ## Setelah belajar di sini
 
 - Mengambil dan menyaring data dengan SELECT, WHERE, dan ORDER BY.
 - Mengubah data dengan aman lewat INSERT, UPDATE, DELETE, dan constraint.
 - Menggabungkan banyak tabel dengan JOIN dan merangkum data dengan GROUP BY.
 - Memakai window function, index, dan transaksi untuk kasus yang lebih serius.
+
+</section>
+
+<section>
 
 ## Jalur belajar
 
@@ -59,13 +67,25 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 
 </Steps>
 
+</section>
+
+</div>
+
 ## Semua bab
+
+<div class="home-chapters">
+
+<section>
 
 ### Mulai
 
 - [Pengenalan SQL](getting-started/introduction/): Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.
 - [Persiapan](getting-started/setup/): Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.
 - [Tabel Pertama](getting-started/first-table/): Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.
+
+</section>
+
+<section>
 
 ### Query
 
@@ -74,20 +94,36 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 - [Fungsi dan Ekspresi](query/functions-expressions/): Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.
 - [NULL](query/null/): Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.
 
+</section>
+
+<section>
+
 ### Mengubah Data
 
 - [INSERT, UPDATE, DELETE](data/insert-update-delete/): Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.
 - [Constraint](data/constraint/): PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.
+
+</section>
+
+<section>
 
 ### Relasi
 
 - [Merancang Tabel](relations/table-design/): Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.
 - [JOIN](relations/join/): Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.
 
+</section>
+
+<section>
+
 ### Agregasi
 
 - [GROUP BY](aggregation/group-by/): Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.
 - [Subquery dan CTE](aggregation/subquery-cte/): Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.
+
+</section>
+
+<section>
 
 ### Lanjutan
 
@@ -95,14 +131,30 @@ Kalau bingung mau mulai dari mana, ikuti urutan ini. Setiap langkah cuma beberap
 - [Index dan Performa](advanced/index-performance/): Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.
 - [Transaksi](advanced/transactions/): Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.
 
+</section>
+
+<section>
+
 ### Praktis
 
 - [SQL di Kode Aplikasi](practical/sql-in-apps/): Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.
 - [Migrasi](practical/migrations/): Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.
 
+</section>
+
+</div>
+
+<div class="home-split">
+
+<section>
+
 ## Cara pakai situs ini
 
 Hampir semua bab memakai dataset `shop.sql` yang berisi tabel pelanggan, produk, pesanan, dan item pesanan. Bab [Persiapan](getting-started/setup/) menjelaskan cara mengunduh dan memuatnya. Kalau datanya berantakan setelah kamu bereksperimen, muat ulang aja file itu. Hasil query di tiap bab ditulis apa adanya, jadi kamu bisa mencocokkan hasil di terminalmu baris demi baris.
+
+</section>
+
+<section>
 
 ## Pertanyaan umum
 
@@ -126,5 +178,9 @@ Setiap bab membuat tabel dan datanya sendiri di awal, jadi hasilmu pasti sama de
 Bagian Query sampai Agregasi sudah mencakup sebagian besar kebutuhan harian. Bagian Lanjutan dan Praktis membantu saat datamu membesar.
 
 </details>
+
+</section>
+
+</div>
 
 <LinkCard title="Bab 1: Pengenalan SQL" href="getting-started/introduction/" description="Data dalam tabel, SQL sebagai bahasa deklaratif, dialek SQL, dan kenapa materi ini memakai SQLite." />
