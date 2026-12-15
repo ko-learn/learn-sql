@@ -19,7 +19,9 @@ const sites = [
 const others = sites.filter(([name]) => name !== repo);
 
 const siteTitle = Astro.locals.starlightRoute?.siteTitle ?? 'Learn';
-const year = new Date().getFullYear();
+const since = 2026;
+const now = new Date().getFullYear();
+const years = now > since ? since + '-' + now : String(since);
 ---
 
 <Default {...Astro.props}><slot /></Default>
@@ -53,10 +55,23 @@ const year = new Date().getFullYear();
 	</nav>
 
 	<p class="site-footer__legal">
-		<span>&copy; {year} ko-learn. Dibuat dengan Astro dan Starlight.</span>
-		<button type="button" class="reset-progress" hidden>Reset progres baca</button>
+		<span>&copy; <span data-years data-since={since}>{years}</span> ko-learn. Dibuat dengan Astro dan Starlight.</span>
+		<span class="site-footer__tools">
+			<button type="button" class="reset-progress" hidden>Reset progres baca</button>
+			<a href="#_top">Kembali ke atas</a>
+		</span>
 	</p>
 </footer>
+
+<script is:inline>
+	(function () {
+		var el = document.querySelector('[data-years]');
+		if (!el) return;
+		var since = Number(el.dataset.since);
+		var now = new Date().getFullYear();
+		el.textContent = now > since ? since + '-' + now : String(since);
+	})();
+</script>
 
 <style>
 	.site-footer {
@@ -151,6 +166,18 @@ const year = new Date().getFullYear();
 	.site-footer li a:hover,
 	.site-footer li a:focus-visible {
 		border-color: var(--dot);
+	}
+	.site-footer__tools {
+		display: flex;
+		gap: 1rem;
+	}
+	.site-footer__tools a {
+		text-decoration: none;
+		color: var(--sl-color-gray-3);
+	}
+	.site-footer__tools a:hover,
+	.site-footer__tools a:focus-visible {
+		color: var(--sl-color-accent-high);
 	}
 	.site-footer__legal {
 		display: flex;
