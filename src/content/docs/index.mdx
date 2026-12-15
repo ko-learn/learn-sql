@@ -36,11 +36,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="getting-started/introduction/" title="Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.">Pengenalan SQL</a><small>3 mnt</small></li>
 <li><a href="getting-started/setup/" title="Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.">Persiapan</a><small>3 mnt</small></li>
 <li><a href="getting-started/first-table/" title="Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.">Tabel Pertama</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -52,12 +57,17 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Mengambil data dengan SELECT: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani NULL.</p>
 <p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 4 bab</summary>
+
 <ol class="chap__list">
 <li><a href="query/select-where/" title="Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.">SELECT dan WHERE</a><small>3 mnt</small></li>
 <li><a href="query/order-limit/" title="Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.">Mengurutkan dan Membatasi</a><small>3 mnt</small></li>
 <li><a href="query/functions-expressions/" title="Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.">Fungsi dan Ekspresi</a><small>3 mnt</small></li>
 <li><a href="query/null/" title="Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.">NULL</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -69,10 +79,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">INSERT, UPDATE, dan DELETE yang aman, plus constraint yang menjaga data tetap masuk akal.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="data/insert-update-delete/" title="Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.">INSERT, UPDATE, DELETE</a><small>3 mnt</small></li>
 <li><a href="data/constraint/" title="PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.">Constraint</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -84,10 +99,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan JOIN.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="relations/table-design/" title="Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.">Merancang Tabel</a><small>4 mnt</small></li>
 <li><a href="relations/join/" title="Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.">JOIN</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -99,10 +119,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">GROUP BY, HAVING, subquery, dan CTE untuk meringkas data dan memecah query panjang.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="aggregation/group-by/" title="Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.">GROUP BY</a><small>3 mnt</small></li>
 <li><a href="aggregation/subquery-cte/" title="Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.">Subquery dan CTE</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -114,11 +139,16 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Window function, index, dan transaksi.</p>
 <p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 3 bab</summary>
+
 <ol class="chap__list">
 <li><a href="advanced/window-function/" title="Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.">Window Function</a><small>3 mnt</small></li>
 <li><a href="advanced/index-performance/" title="Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.">Index dan Performa</a><small>3 mnt</small></li>
 <li><a href="advanced/transactions/" title="Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.">Transaksi</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -130,10 +160,15 @@ import { LinkCard, Steps } from '@astrojs/starlight/components';
 <p class="chap__desc">Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.</p>
 <p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
 
+<details class="chap__more">
+<summary>Lihat 2 bab</summary>
+
 <ol class="chap__list">
 <li><a href="practical/sql-in-apps/" title="Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.">SQL di Kode Aplikasi</a><small>3 mnt</small></li>
 <li><a href="practical/migrations/" title="Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.">Migrasi</a><small>3 mnt</small></li>
 </ol>
+
+</details>
 
 </section>
 
@@ -152,15 +187,7 @@ Tiap bab pendek dan berisi contoh yang bisa kamu jalankan sendiri, lengkap denga
 
 </div>
 
-<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>sqlite</span></div><pre>INSERT INTO products (name, category, price, stock)
-VALUES ('Tea Rosella 50g', 'tea', 25000, 20),
-       ('Vanilla Syrup 250ml', 'extras', 45000, 10)
-RETURNING id, name;</pre><pre>+----+---------------------+
-| id |        name         |
-+----+---------------------+
-| 13 | Tea Rosella 50g     |
-| 14 | Vanilla Syrup 250ml |
-+----+---------------------+</pre><a class="hero-term__link" href="data/insert-update-delete/">Dari bab INSERT, UPDATE, DELETE</a></div>
+<div class="hero-term"><div class="hero-term__bar"><i></i><i></i><i></i><span>sqlite</span></div><pre>{"INSERT INTO products (name, category, price, stock)\nVALUES ('Tea Rosella 50g', 'tea', 25000, 20),\n       ('Vanilla Syrup 250ml', 'extras', 45000, 10)\nRETURNING id, name;"}</pre><pre>{"+----+---------------------+\n| id |        name         |\n+----+---------------------+\n| 13 | Tea Rosella 50g     |\n| 14 | Vanilla Syrup 250ml |\n+----+---------------------+"}</pre><a class="hero-term__link" href="data/insert-update-delete/">Dari bab INSERT, UPDATE, DELETE</a></div>
 
 </div>
 

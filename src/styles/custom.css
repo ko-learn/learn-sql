@@ -529,3 +529,24 @@
   display: flex;
   flex-direction: column;
 }
+
+.chap__more {
+  margin: auto 0 0;
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+.chap__more > summary {
+  padding: 0.7rem 0.25rem;
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-color-accent-high);
+  cursor: pointer;
+}
+
+.sl-markdown-content .home-chapters .chap__more .chap__list {
+  padding-bottom: 0.25rem;
+}
+
+.home-chapters {
+  align-items: start;
+}
