@@ -4,6 +4,8 @@ description: Materi SQL dalam bahasa Indonesia dengan SQLite, dari SELECT pertam
 template: splash
 hero:
   tagline: Belajar SQL dari nol dalam bahasa Indonesia. Semua contoh memakai satu dataset toko kecil, dan tiap query disertai hasil yang bisa kamu cocokkan.
+  image:
+    html: "<div class=\"hero-term\" aria-hidden=\"true\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>query.sql</span></div><pre>SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY orders DESC;</pre></div>"
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -14,6 +16,12 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>18</strong><span>bab pendek</span></div>
+	<div><strong>7</strong><span>bagian materi</span></div>
+	<div><strong>124</strong><span>blok kode untuk dicoba</span></div>
+</div>
 
 ## Isi materi
 

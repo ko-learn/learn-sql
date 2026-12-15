@@ -107,3 +107,115 @@
 .sl-markdown-content .home-chapters > section {
   margin-top: 0;
 }
+
+/* Home page v2: balanced width, hero panel, stats, even grids. */
+[data-has-hero] .sl-container {
+  max-width: 84rem;
+  margin-inline: auto;
+}
+
+[data-has-hero] .hero {
+  gap: 3rem 4rem;
+  align-items: center;
+  padding-block: clamp(2rem, 6vw, 5rem) 2rem;
+}
+
+[data-has-hero] .hero-html {
+  width: 100%;
+}
+
+.hero-term {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.75rem;
+  background: var(--sl-color-black);
+  box-shadow: 0 24px 64px -24px color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
+  text-align: start;
+}
+
+.hero-term__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}
+
+.hero-term__bar i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--sl-color-gray-5);
+}
+
+.hero-term__bar span {
+  margin-inline-start: 0.5rem;
+}
+
+.hero-term pre {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-sm);
+  line-height: 1.65;
+  color: var(--sl-color-gray-2);
+}
+
+.home-stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: 0 1rem;
+}
+
+.home-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+}
+
+.home-stats strong {
+  font-size: var(--sl-text-4xl);
+  line-height: 1.1;
+  color: var(--sl-color-white);
+}
+
+.home-stats span {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 40rem) {
+  .home-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  [data-has-hero] .card-grid,
+  .home-chapters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  [data-has-hero] .card-grid > :last-child:nth-child(3n + 1),
+  .home-chapters > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  [data-has-hero] .card-grid > :last-child:nth-child(3n + 2),
+  .home-chapters > :last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+.sl-markdown-content .home-split {
+  margin-top: 3rem;
+}
