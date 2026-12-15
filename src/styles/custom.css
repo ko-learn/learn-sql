@@ -894,3 +894,7 @@ html:has(dialog[open]) {
 .sl-markdown-content .how svg {
   margin-top: 0;
 }
+
+.sl-markdown-content .home-stats > div {
+  margin: 0;
+}

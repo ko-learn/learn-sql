@@ -6,26 +6,17 @@ const repo = base.replace(/^\//, '');
 const org = 'ko-learn';
 
 const sites = [
-	['learn-rust', 'Rust'],
-	['learn-git', 'Git'],
-	['learn-sql', 'SQL'],
-	['learn-http', 'HTTP'],
-	['learn-nginx', 'Nginx'],
-	['learn-llm', 'LLM'],
-	['learn-basic-security', 'Basic Security'],
-	['learn-network', 'Network'],
-	['learn-k8s', 'Kubernetes'],
+	['learn-rust', 'Rust', 'Bahasa sistem yang aman', 22],
+	['learn-git', 'Git', 'Version control', 6],
+	['learn-sql', 'SQL', 'Query dan database', 210],
+	['learn-http', 'HTTP', 'Protokol web dan API', 160],
+	['learn-nginx', 'Nginx', 'Web server dan proxy', 105],
+	['learn-llm', 'LLM', 'Model dan agent', 268],
+	['learn-basic-security', 'Basic Security', 'Keamanan aplikasi', 40],
+	['learn-network', 'Network', 'Jaringan komputer', 178],
+	['learn-k8s', 'Kubernetes', 'Orkestrasi container', 236],
 ];
 const others = sites.filter(([name]) => name !== repo);
-
-const sidebar = Astro.locals.starlightRoute?.sidebar ?? [];
-const sections = sidebar
-	.filter((item) => item.type === 'group')
-	.map((group) => {
-		const first = group.entries.find((entry) => entry.type === 'link');
-		return first ? { label: group.label, href: first.href } : undefined;
-	})
-	.filter(Boolean);
 
 const siteTitle = Astro.locals.starlightRoute?.siteTitle ?? 'Learn';
 const year = new Date().getFullYear();
@@ -33,87 +24,85 @@ const year = new Date().getFullYear();
 
 <Default {...Astro.props}><slot /></Default>
 
-<div class="site-footer">
-	<div class="site-footer__grid">
-		<div class="site-footer__brand">
+<footer class="site-footer">
+	<div class="site-footer__top">
+		<div>
 			<p class="site-footer__title">{siteTitle}</p>
-			<p>
-				Materi gratis berbahasa Indonesia dengan contoh yang bisa dijalankan dan dicek hasilnya.
-				Setiap bab pendek, jadi gampang dicicil.
-			</p>
+			<p class="site-footer__lead">Materi gratis berbahasa Indonesia. Bab pendek, contoh bisa dijalankan.</p>
 		</div>
-
-		{
-			sections.length > 0 && (
-				<nav class="site-footer__col" aria-label="Materi">
-					<p class="site-footer__heading">Materi</p>
-					<ul>
-						{sections.map((section) => (
-							<li>
-								<a href={section.href}>{section.label}</a>
-							</li>
-						))}
-					</ul>
-				</nav>
-			)
-		}
-
-		<nav class="site-footer__col" aria-label="Materi Learn lainnya">
-			<p class="site-footer__heading">Materi lainnya</p>
-			<ul class="site-footer__two">
-				{
-					others.map(([name, label]) => (
-						<li>
-							<a href={`https://${org}.github.io/${name}/`}>{label}</a>
-						</li>
-					))
-				}
-			</ul>
-		</nav>
-
-		<nav class="site-footer__col" aria-label="Tautan">
-			<p class="site-footer__heading">Tautan</p>
-			<ul>
-				<li><a href={`https://github.com/${org}/${repo}`}>Kode sumber di GitHub</a></li>
-				<li><a href={`https://github.com/${org}/${repo}/issues`}>Laporkan salah ketik atau error</a></li>
-				<li><a href={`https://github.com/${org}`}>Semua materi ko-learn</a></li>
-			</ul>
-		</nav>
+		<div class="site-footer__actions">
+			<a class="site-footer__btn" href={`https://github.com/${org}/${repo}`}>Kode sumber</a>
+			<a class="site-footer__btn" href={`https://github.com/${org}/${repo}/issues`}>Laporkan masalah</a>
+		</div>
 	</div>
 
+	<nav class="site-footer__more" aria-label="Materi Learn lainnya">
+		<p class="site-footer__heading">Materi lainnya</p>
+		<ul>
+			{
+				others.map(([name, label, desc, hue]) => (
+					<li>
+						<a href={`https://${org}.github.io/${name}/`} style={`--dot: hsl(${hue} 70% 60%)`}>
+							<strong>{label}</strong>
+							<span>{desc}</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+
 	<p class="site-footer__legal">
-		© {year} ko-learn. Dibuat dengan Astro dan Starlight.
+		<span>&copy; {year} ko-learn. Dibuat dengan Astro dan Starlight.</span>
 		<button type="button" class="reset-progress" hidden>Reset progres baca</button>
 	</p>
-</div>
+</footer>
 
 <style>
 	.site-footer {
 		margin-top: 4rem;
-		padding-top: 2.5rem;
+		padding-top: 2rem;
 		border-top: 1px solid var(--sl-color-hairline);
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
 	}
-	.site-footer__grid {
-		display: grid;
-		gap: 2rem 3rem;
-		grid-template-columns: 1fr;
-	}
-	@media (min-width: 50rem) {
-		.site-footer__grid {
-			grid-template-columns: 1.6fr 1fr 1.3fr 1.2fr;
-		}
-	}
-	.site-footer__title {
-		margin: 0 0 0.5rem;
-		font-size: var(--sl-text-lg);
-		font-weight: 600;
-		color: var(--sl-color-white);
-	}
 	.site-footer p {
 		margin: 0;
-		line-height: 1.6;
+	}
+	.site-footer__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+	.site-footer__title {
+		font-size: var(--sl-text-xl);
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.site-footer__lead {
+		margin-top: 0.25rem !important;
+	}
+	.site-footer__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.site-footer__btn {
+		padding: 0.45rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		text-decoration: none;
+		color: var(--sl-color-text);
+	}
+	.site-footer__btn:hover,
+	.site-footer__btn:focus-visible {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-accent-high);
+	}
+	.site-footer__more {
+		margin-top: 2rem;
 	}
 	.site-footer__heading {
 		margin-bottom: 0.75rem !important;
@@ -121,27 +110,56 @@ const year = new Date().getFullYear();
 		color: var(--sl-color-white);
 	}
 	.site-footer ul {
-		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 0.75rem;
 		margin: 0;
 		padding: 0;
+		list-style: none;
+	}
+	@media (min-width: 50rem) {
+		.site-footer ul {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+	.site-footer li {
+		margin: 0;
+	}
+	.site-footer li a {
 		display: grid;
-		gap: 0.5rem;
-	}
-	.site-footer__two {
-		grid-template-columns: 1fr 1fr;
-	}
-	.site-footer a {
-		color: var(--sl-color-gray-2);
+		gap: 0.1rem;
+		padding: 0.75rem 1rem 0.75rem 1.5rem;
+		position: relative;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.6rem;
 		text-decoration: none;
+		color: var(--sl-color-gray-3);
 	}
-	.site-footer a:hover,
-	.site-footer a:focus-visible {
-		color: var(--sl-color-text-accent);
-		text-decoration: underline;
+	.site-footer li a::before {
+		content: '';
+		position: absolute;
+		top: 1.1rem;
+		left: 0.8rem;
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--dot);
+	}
+	.site-footer li strong {
+		color: var(--sl-color-white);
+	}
+	.site-footer li a:hover,
+	.site-footer li a:focus-visible {
+		border-color: var(--dot);
 	}
 	.site-footer__legal {
-		margin-top: 2.5rem !important;
-		padding-bottom: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-top: 2rem !important;
+		padding: 1rem 0;
+		border-top: 1px solid var(--sl-color-hairline);
 		font-size: var(--sl-text-xs);
 		color: var(--sl-color-gray-3);
 	}
