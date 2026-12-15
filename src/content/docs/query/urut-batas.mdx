@@ -14,64 +14,64 @@ Halaman depan toko kopi menampilkan produk termahal, dan katalognya dibagi per h
 `ORDER BY` ditulis setelah `WHERE` dan menentukan urutan baris di hasil. Urutan bawaannya naik (`ASC`), dari kecil ke besar atau dari A ke Z, dan `DESC` membaliknya:
 
 ```sql
-.read toko.sql
-SELECT nama, harga FROM produk
-WHERE kategori = 'kopi'
-ORDER BY harga DESC;
+.read shop.sql
+SELECT name, price FROM products
+WHERE category = 'coffee'
+ORDER BY price DESC;
 ```
 
 ```text
-+---------------------------+-------+
-|           nama            | harga |
-+---------------------------+-------+
-| Kopi Toraja 250g          | 92000 |
-| Kopi Arabika Gayo 250g    | 85000 |
-| Kopi Robusta Lampung 250g | 55000 |
-+---------------------------+-------+
++-----------------------------+-------+
+|            name             | price |
++-----------------------------+-------+
+| Coffee Toraja 250g          | 92000 |
+| Coffee Gayo Arabica 250g    | 85000 |
+| Coffee Lampung Robusta 250g | 55000 |
++-----------------------------+-------+
 ```
 
-Kolom yang dipakai buat mengurutkan nggak harus ikut ditampilkan. `ORDER BY stok` tetap jalan walaupun `stok` nggak ada di daftar `SELECT`.
+Kolom yang dipakai buat mengurutkan nggak harus ikut ditampilkan. `ORDER BY stock` tetap jalan walaupun `stock` nggak ada di daftar `SELECT`.
 
 ## Beberapa kolom sekaligus
 
 Kalau beberapa baris punya nilai yang sama di kolom pertama, kolom kedua yang menentukan urutannya. Tiap kolom boleh punya arah sendiri:
 
 ```sql
-SELECT nama, kategori, harga FROM produk
-WHERE kategori IN ('teh', 'pelengkap')
-ORDER BY kategori, harga DESC;
+SELECT name, category, price FROM products
+WHERE category IN ('tea', 'extras')
+ORDER BY category, price DESC;
 ```
 
 ```text
-+-------------------------+-----------+-------+
-|          nama           | kategori  | harga |
-+-------------------------+-----------+-------+
-| Cokelat Bubuk 200g      | pelengkap | 42000 |
-| Gula Aren Cair 500ml    | pelengkap | 38000 |
-| Teh Hitam Kayu Aro 100g | teh       | 32000 |
-| Teh Hijau Melati 100g   | teh       | 28000 |
-+-------------------------+-----------+-------+
++-------------------------+----------+-------+
+|          name           | category | price |
++-------------------------+----------+-------+
+| Cocoa Powder 200g       | extras   | 42000 |
+| Palm Sugar Liquid 500ml | extras   | 38000 |
+| Tea Kayu Aro Black 100g | tea      | 32000 |
+| Tea Jasmine Green 100g  | tea      | 28000 |
++-------------------------+----------+-------+
 ```
 
-Kategori diurutkan naik, jadi `pelengkap` muncul sebelum `teh`. Di dalam kategori yang sama, harga diurutkan turun, jadi Cokelat Bubuk (42000) ada di atas Gula Aren (38000).
+Kategori diurutkan naik, jadi `extras` muncul sebelum `tea`. Di dalam kategori yang sama, harga diurutkan turun, jadi Cocoa Powder (42000) ada di atas Palm Sugar (38000).
 
 ## NULL ikut diurutkan
 
-Gilang nggak mengisi kota saat mendaftar, jadi kolom `kota`-nya NULL. Lihat posisinya di antara pelanggan yang mendaftar sejak 2026:
+Gilang nggak mengisi kota saat mendaftar, jadi kolom `city`-nya NULL. Lihat posisinya di antara pelanggan yang mendaftar sejak 2026:
 
 ```sql
-SELECT nama, kota FROM pelanggan
-WHERE tanggal_daftar >= '2026-01-01'
-ORDER BY kota;
+SELECT name, city FROM customers
+WHERE signup_date >= '2026-01-01'
+ORDER BY city;
 
-SELECT nama, kota FROM pelanggan
-WHERE tanggal_daftar >= '2026-01-01'
-ORDER BY kota NULLS LAST;
+SELECT name, city FROM customers
+WHERE signup_date >= '2026-01-01'
+ORDER BY city NULLS LAST;
 ```
 
 ```text
 +-----------------+------------+
-|      nama       |    kota    |
+|      name       |    city    |
 +-----------------+------------+
 | Gilang Pradipta | NULL       |
 | Fitri Handayani | Jakarta    |
@@ -80,7 +80,7 @@ ORDER BY kota NULLS LAST;
 +-----------------+------------+
 
 +-----------------+------------+
-|      nama       |    kota    |
+|      name       |    city    |
 +-----------------+------------+
 | Fitri Handayani | Jakarta    |
 | Eko Saputra     | Medan      |
@@ -96,66 +96,66 @@ SQLite menganggap NULL lebih kecil dari nilai apa pun, jadi NULL muncul paling a
 `LIMIT` membatasi jumlah baris, dan `OFFSET` melompati sejumlah baris di awal. Katalog dengan empat produk per halaman jadi begini:
 
 ```sql
-SELECT nama, harga FROM produk ORDER BY harga, id LIMIT 4;
-SELECT nama, harga FROM produk ORDER BY harga, id LIMIT 4 OFFSET 4;
+SELECT name, price FROM products ORDER BY price, id LIMIT 4;
+SELECT name, price FROM products ORDER BY price, id LIMIT 4 OFFSET 4;
 ```
 
 ```text
 +-------------------------+-------+
-|          nama           | harga |
+|          name           | price |
 +-------------------------+-------+
-| Teh Hijau Melati 100g   | 28000 |
-| Teh Hitam Kayu Aro 100g | 32000 |
-| Gula Aren Cair 500ml    | 38000 |
-| Cokelat Bubuk 200g      | 42000 |
+| Tea Jasmine Green 100g  | 28000 |
+| Tea Kayu Aro Black 100g | 32000 |
+| Palm Sugar Liquid 500ml | 38000 |
+| Cocoa Powder 200g       | 42000 |
 +-------------------------+-------+
 
-+---------------------------+-------+
-|           nama            | harga |
-+---------------------------+-------+
-| Filter Kertas V60         | 45000 |
-| Kopi Robusta Lampung 250g | 55000 |
-| Kopi Arabika Gayo 250g    | 85000 |
-| Kopi Toraja 250g          | 92000 |
-+---------------------------+-------+
++-----------------------------+-------+
+|            name             | price |
++-----------------------------+-------+
+| V60 Paper Filter            | 45000 |
+| Coffee Lampung Robusta 250g | 55000 |
+| Coffee Gayo Arabica 250g    | 85000 |
+| Coffee Toraja 250g          | 92000 |
++-----------------------------+-------+
 ```
 
-Rumusnya `OFFSET = (halaman - 1) * 4`. Coba ganti jadi `LIMIT 4 OFFSET 8`, dan halaman ketiga cuma berisi French Press dan Grinder Manual. Kolom `id` di akhir `ORDER BY` menjaga urutan tetap pasti kalau suatu hari ada dua produk berharga sama. Tanpa itu, produk yang harganya kembar bisa pindah-pindah halaman, atau muncul di dua halaman sekaligus. SQL Server memakai `TOP` dan `OFFSET ... FETCH` untuk hal yang sama.
+Rumusnya `OFFSET = (halaman - 1) * 4`. Coba ganti jadi `LIMIT 4 OFFSET 8`, dan halaman ketiga cuma berisi French Press dan Manual Grinder. Kolom `id` di akhir `ORDER BY` menjaga urutan tetap pasti kalau suatu hari ada dua produk berharga sama. Tanpa itu, produk yang harganya kembar bisa pindah-pindah halaman, atau muncul di dua halaman sekaligus. SQL Server memakai `TOP` dan `OFFSET ... FETCH` untuk hal yang sama.
 
 ## DISTINCT dan urutan tanpa ORDER BY
 
 `DISTINCT` membuang baris kembar dari hasil. Kalau kolomnya lebih dari satu, yang dibandingkan kombinasi semua kolom itu.
 
 ```sql
-SELECT DISTINCT kategori FROM produk;
+SELECT DISTINCT category FROM products;
 ```
 
 ```text
 +-----------+
-| kategori  |
+| category  |
 +-----------+
-| kopi      |
-| teh       |
-| pelengkap |
-| alat      |
+| coffee    |
+| tea       |
+| extras    |
+| equipment |
 +-----------+
 ```
 
-Urutannya kebetulan mengikuti kemunculan pertama di tabel. Sekarang buat sebuah index di kolom `kategori` (dibahas di bab [Index dan Performa](../../lanjutan/index-performa/)), lalu jalankan query yang persis sama:
+Urutannya kebetulan mengikuti kemunculan pertama di tabel. Sekarang buat sebuah index di kolom `category` (dibahas di bab [Index dan Performa](../../lanjutan/index-performa/)), lalu jalankan query yang persis sama:
 
 ```sql
-CREATE INDEX idx_produk_kategori ON produk (kategori);
-SELECT DISTINCT kategori FROM produk;
+CREATE INDEX idx_products_category ON products (category);
+SELECT DISTINCT category FROM products;
 ```
 
 ```text
 +-----------+
-| kategori  |
+| category  |
 +-----------+
-| alat      |
-| kopi      |
-| pelengkap |
-| teh       |
+| coffee    |
+| equipment |
+| extras    |
+| tea       |
 +-----------+
 ```
 

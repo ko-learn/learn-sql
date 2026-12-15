@@ -14,119 +14,119 @@ Admin toko kopi sering dapat pertanyaan kayak "kopi apa yang harganya di bawah 6
 Setelah `SELECT`, tulis kolom yang kamu butuhkan, dipisah koma, lalu nama tabelnya setelah `FROM`. Ini daftar semua produk yang dipakai di sepanjang bab:
 
 ```sql
-.read toko.sql
-SELECT nama, kategori, harga FROM produk;
+.read shop.sql
+SELECT name, category, price FROM products;
 ```
 
 ```text
-+---------------------------+-----------+--------+
-|           nama            | kategori  | harga  |
-+---------------------------+-----------+--------+
-| Kopi Arabika Gayo 250g    | kopi      | 85000  |
-| Kopi Robusta Lampung 250g | kopi      | 55000  |
-| Kopi Toraja 250g          | kopi      | 92000  |
-| Teh Hijau Melati 100g     | teh       | 28000  |
-| Teh Hitam Kayu Aro 100g   | teh       | 32000  |
-| Gula Aren Cair 500ml      | pelengkap | 38000  |
-| French Press 350ml        | alat      | 150000 |
-| Grinder Manual            | alat      | 275000 |
-| Filter Kertas V60         | alat      | 45000  |
-| Cokelat Bubuk 200g        | pelengkap | 42000  |
-+---------------------------+-----------+--------+
++-----------------------------+-----------+--------+
+|            name             | category  | price  |
++-----------------------------+-----------+--------+
+| Coffee Gayo Arabica 250g    | coffee    | 85000  |
+| Coffee Lampung Robusta 250g | coffee    | 55000  |
+| Coffee Toraja 250g          | coffee    | 92000  |
+| Tea Jasmine Green 100g      | tea       | 28000  |
+| Tea Kayu Aro Black 100g     | tea       | 32000  |
+| Palm Sugar Liquid 500ml     | extras    | 38000  |
+| French Press 350ml          | equipment | 150000 |
+| Manual Grinder              | equipment | 275000 |
+| V60 Paper Filter            | equipment | 45000  |
+| Cocoa Powder 200g           | extras    | 42000  |
++-----------------------------+-----------+--------+
 ```
 
-Isi `SELECT` nggak harus kolom mentah. Kamu bisa menghitung di situ, dan `AS` memberi nama ke kolom hasil hitungannya. Query berikut menghitung nilai stok tiap alat seduh. Baris `WHERE` di akhir membatasi hasilnya ke kategori `alat`, dan cara kerjanya dibahas di bagian berikut.
+Isi `SELECT` nggak harus kolom mentah. Kamu bisa menghitung di situ, dan `AS` memberi nama ke kolom hasil hitungannya. Query berikut menghitung nilai stok tiap alat seduh. Baris `WHERE` di akhir membatasi hasilnya ke kategori `equipment`, dan cara kerjanya dibahas di bagian berikut.
 
 ```sql
-SELECT nama, stok, harga, stok * harga AS nilai_stok
-FROM produk
-WHERE kategori = 'alat';
+SELECT name, stock, price, stock * price AS stock_value
+FROM products
+WHERE category = 'equipment';
 ```
 
 ```text
-+--------------------+------+--------+------------+
-|        nama        | stok | harga  | nilai_stok |
-+--------------------+------+--------+------------+
-| French Press 350ml | 7    | 150000 | 1050000    |
-| Grinder Manual     | 4    | 275000 | 1100000    |
-| Filter Kertas V60  | 50   | 45000  | 2250000    |
-+--------------------+------+--------+------------+
++--------------------+-------+--------+-------------+
+|        name        | stock | price  | stock_value |
++--------------------+-------+--------+-------------+
+| French Press 350ml | 7     | 150000 | 1050000     |
+| Manual Grinder     | 4     | 275000 | 1100000     |
+| V60 Paper Filter   | 50    | 45000  | 2250000     |
++--------------------+-------+--------+-------------+
 ```
 
-Tanpa `AS nilai_stok`, judul kolom terakhir bakal ditulis apa adanya, yaitu `stok * harga`. Alias juga berguna saat hasil query dibaca kode aplikasi, karena nama kolomnya jadi jelas.
+Tanpa `AS stock_value`, judul kolom terakhir bakal ditulis apa adanya, yaitu `stock * price`. Alias juga berguna saat hasil query dibaca kode aplikasi, karena nama kolomnya jadi jelas.
 
 ## Menyaring baris dengan WHERE
 
 `WHERE` berisi kondisi, dan cuma baris yang memenuhi kondisi itu yang ikut ke hasil. Operator perbandingannya `=`, `<>` (nggak sama dengan), `<`, `<=`, `>`, dan `>=`:
 
 ```sql
-SELECT nama, harga FROM produk WHERE harga < 40000;
-SELECT nama, stok FROM produk WHERE stok >= 30;
+SELECT name, price FROM products WHERE price < 40000;
+SELECT name, stock FROM products WHERE stock >= 30;
 ```
 
 ```text
 +-------------------------+-------+
-|          nama           | harga |
+|          name           | price |
 +-------------------------+-------+
-| Teh Hijau Melati 100g   | 28000 |
-| Teh Hitam Kayu Aro 100g | 32000 |
-| Gula Aren Cair 500ml    | 38000 |
+| Tea Jasmine Green 100g  | 28000 |
+| Tea Kayu Aro Black 100g | 32000 |
+| Palm Sugar Liquid 500ml | 38000 |
 +-------------------------+-------+
 
-+---------------------------+------+
-|           nama            | stok |
-+---------------------------+------+
-| Kopi Robusta Lampung 250g | 40   |
-| Teh Hijau Melati 100g     | 35   |
-| Gula Aren Cair 500ml      | 30   |
-| Filter Kertas V60         | 50   |
-+---------------------------+------+
++-----------------------------+-------+
+|            name             | stock |
++-----------------------------+-------+
+| Coffee Lampung Robusta 250g | 40    |
+| Tea Jasmine Green 100g      | 35    |
+| Palm Sugar Liquid 500ml     | 30    |
+| V60 Paper Filter            | 50    |
++-----------------------------+-------+
 ```
 
-Gula Aren ikut di hasil kedua karena stoknya tepat 30, dan `>=` mengizinkan nilai yang sama. Teks dibandingkan huruf demi huruf, jadi `kategori = 'Kopi'` nggak menemukan apa-apa, sebab semua kategori di tabel ditulis huruf kecil.
+Palm Sugar ikut di hasil kedua karena stoknya tepat 30, dan `>=` mengizinkan nilai yang sama. Teks dibandingkan huruf demi huruf, jadi `category = 'Coffee'` nggak menemukan apa-apa, sebab semua kategori di tabel ditulis huruf kecil.
 
 ## AND, OR, dan tanda kurung
 
 Pelanggan menanyakan kopi atau teh yang stoknya masih ada. Terjemahan langsungnya kelihatan benar:
 
 ```sql
-SELECT nama, kategori, stok
-FROM produk
-WHERE kategori = 'kopi' OR kategori = 'teh' AND stok > 0;
+SELECT name, category, stock
+FROM products
+WHERE category = 'coffee' OR category = 'tea' AND stock > 0;
 ```
 
 ```text
-+---------------------------+----------+------+
-|           nama            | kategori | stok |
-+---------------------------+----------+------+
-| Kopi Arabika Gayo 250g    | kopi     | 24   |
-| Kopi Robusta Lampung 250g | kopi     | 40   |
-| Kopi Toraja 250g          | kopi     | 0    |
-| Teh Hijau Melati 100g     | teh      | 35   |
-| Teh Hitam Kayu Aro 100g   | teh      | 18   |
-+---------------------------+----------+------+
++-----------------------------+----------+-------+
+|            name             | category | stock |
++-----------------------------+----------+-------+
+| Coffee Gayo Arabica 250g    | coffee   | 24    |
+| Coffee Lampung Robusta 250g | coffee   | 40    |
+| Coffee Toraja 250g          | coffee   | 0     |
+| Tea Jasmine Green 100g      | tea      | 35    |
+| Tea Kayu Aro Black 100g     | tea      | 18    |
++-----------------------------+----------+-------+
 ```
 
-Kopi Toraja ikut muncul padahal stoknya 0. Penyebabnya urutan prioritas: `AND` dihitung lebih dulu daripada `OR`, jadi kondisinya terbaca sebagai `kategori = 'kopi' OR (kategori = 'teh' AND stok > 0)`. Syarat stok cuma berlaku untuk teh. Tanda kurung membereskannya:
+Coffee Toraja ikut muncul padahal stoknya 0. Penyebabnya urutan prioritas: `AND` dihitung lebih dulu daripada `OR`, jadi kondisinya terbaca sebagai `category = 'coffee' OR (category = 'tea' AND stock > 0)`. Syarat stok cuma berlaku untuk teh. Tanda kurung membereskannya:
 
 ```sql
-SELECT nama, kategori, stok
-FROM produk
-WHERE (kategori = 'kopi' OR kategori = 'teh') AND stok > 0;
+SELECT name, category, stock
+FROM products
+WHERE (category = 'coffee' OR category = 'tea') AND stock > 0;
 ```
 
 ```text
-+---------------------------+----------+------+
-|           nama            | kategori | stok |
-+---------------------------+----------+------+
-| Kopi Arabika Gayo 250g    | kopi     | 24   |
-| Kopi Robusta Lampung 250g | kopi     | 40   |
-| Teh Hijau Melati 100g     | teh      | 35   |
-| Teh Hitam Kayu Aro 100g   | teh      | 18   |
-+---------------------------+----------+------+
++-----------------------------+----------+-------+
+|            name             | category | stock |
++-----------------------------+----------+-------+
+| Coffee Gayo Arabica 250g    | coffee   | 24    |
+| Coffee Lampung Robusta 250g | coffee   | 40    |
+| Tea Jasmine Green 100g      | tea      | 35    |
+| Tea Kayu Aro Black 100g     | tea      | 18    |
++-----------------------------+----------+-------+
 ```
 
-`NOT` membalik sebuah kondisi. `NOT (kategori = 'kopi' OR kategori = 'teh')`, misalnya, mengambil semua produk selain kopi dan teh.
+`NOT` membalik sebuah kondisi. `NOT (category = 'coffee' OR category = 'tea')`, misalnya, mengambil semua produk selain kopi dan teh.
 
 <Aside type="caution">
 Tiap kali `AND` dan `OR` muncul di satu `WHERE`, pasang tanda kurung walaupun kamu yakin urutannya udah benar. Orang yang membaca query-mu nanti nggak perlu menghafal aturan prioritas.
@@ -137,21 +137,21 @@ Tiap kali `AND` dan `OR` muncul di satu `WHERE`, pasang tanda kurung walaupun ka
 `BETWEEN` memeriksa rentang, dan kedua batasnya ikut dihitung. `IN` memeriksa apakah nilai ada di sebuah daftar, sebagai pengganti `OR` yang berderet:
 
 ```sql
-SELECT nama, harga FROM produk WHERE harga BETWEEN 45000 AND 85000;
-SELECT nama, kota FROM pelanggan WHERE kota IN ('Jakarta', 'Bandung');
+SELECT name, price FROM products WHERE price BETWEEN 45000 AND 85000;
+SELECT name, city FROM customers WHERE city IN ('Jakarta', 'Bandung');
 ```
 
 ```text
-+---------------------------+-------+
-|           nama            | harga |
-+---------------------------+-------+
-| Kopi Arabika Gayo 250g    | 85000 |
-| Kopi Robusta Lampung 250g | 55000 |
-| Filter Kertas V60         | 45000 |
-+---------------------------+-------+
++-----------------------------+-------+
+|            name             | price |
++-----------------------------+-------+
+| Coffee Gayo Arabica 250g    | 85000 |
+| Coffee Lampung Robusta 250g | 55000 |
+| V60 Paper Filter            | 45000 |
++-----------------------------+-------+
 
 +-----------------+---------+
-|      nama       |  kota   |
+|      name       |  city   |
 +-----------------+---------+
 | Andi Pratama    | Bandung |
 | Sari Wulandari  | Jakarta |
@@ -160,37 +160,37 @@ SELECT nama, kota FROM pelanggan WHERE kota IN ('Jakarta', 'Bandung');
 +-----------------+---------+
 ```
 
-Filter Kertas V60 (45000) dan Kopi Arabika Gayo (85000) ada tepat di batas, dan keduanya ikut. `BETWEEN` juga cocok untuk tanggal berformat `YYYY-MM-DD` kayak di tabel `pesanan`, karena urutan teksnya sama dengan urutan tanggalnya.
+V60 Paper Filter (45000) dan Coffee Gayo Arabica (85000) ada tepat di batas, dan keduanya ikut. `BETWEEN` juga cocok untuk tanggal berformat `YYYY-MM-DD` kayak di tabel `orders`, karena urutan teksnya sama dengan urutan tanggalnya.
 
 ## Mencari pola dengan LIKE
 
 Kalau yang kamu tahu cuma sebagian teks, pakai `LIKE`. Tanda `%` cocok dengan teks apa pun sepanjang berapa pun, termasuk kosong, sementara `_` cocok dengan tepat satu karakter:
 
 ```sql
-SELECT nama FROM produk WHERE nama LIKE 'kopi%';
-SELECT nama FROM produk WHERE nama LIKE '%2_0g';
+SELECT name FROM products WHERE name LIKE 'coffee%';
+SELECT name FROM products WHERE name LIKE '%2_0g';
 ```
 
 ```text
-+---------------------------+
-|           nama            |
-+---------------------------+
-| Kopi Arabika Gayo 250g    |
-| Kopi Robusta Lampung 250g |
-| Kopi Toraja 250g          |
-+---------------------------+
++-----------------------------+
+|            name             |
++-----------------------------+
+| Coffee Gayo Arabica 250g    |
+| Coffee Lampung Robusta 250g |
+| Coffee Toraja 250g          |
++-----------------------------+
 
-+---------------------------+
-|           nama            |
-+---------------------------+
-| Kopi Arabika Gayo 250g    |
-| Kopi Robusta Lampung 250g |
-| Kopi Toraja 250g          |
-| Cokelat Bubuk 200g        |
-+---------------------------+
++-----------------------------+
+|            name             |
++-----------------------------+
+| Coffee Gayo Arabica 250g    |
+| Coffee Lampung Robusta 250g |
+| Coffee Toraja 250g          |
+| Cocoa Powder 200g           |
++-----------------------------+
 ```
 
-Pola `'kopi%'` menemukan "Kopi Arabika Gayo 250g" walaupun huruf awalnya beda. Di SQLite, `LIKE` nggak membedakan huruf besar dan kecil untuk huruf A sampai Z, beda dengan `=`. Pola kedua menangkap kemasan 250g dan 200g, karena posisi `_` boleh diisi karakter apa aja. Di PostgreSQL, `LIKE` membedakan huruf besar dan kecil, dan versi yang mengabaikannya bernama `ILIKE`.
+Pola `'coffee%'` menemukan "Coffee Gayo Arabica 250g" walaupun huruf awalnya beda. Di SQLite, `LIKE` nggak membedakan huruf besar dan kecil untuk huruf A sampai Z, beda dengan `=`. Pola kedua menangkap kemasan 250g dan 200g, karena posisi `_` boleh diisi karakter apa aja. Di PostgreSQL, `LIKE` membedakan huruf besar dan kecil, dan versi yang mengabaikannya bernama `ILIKE`.
 
 ## Ringkasan
 

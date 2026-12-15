@@ -7,114 +7,114 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Hana akhirnya memesan satu Grinder Manual. Buat mencatatnya, toko harus menambah baris di `pesanan` dan `item_pesanan`, lalu mengurangi stok di `produk`. Kalau server mati setelah langkah kedua, stok di database nggak lagi cocok dengan barang di gudang.
+Hana akhirnya memesan satu Manual Grinder. Buat mencatatnya, toko harus menambah baris di `orders` dan `order_items`, lalu mengurangi stok di `products`. Kalau server mati setelah langkah kedua, stok di database nggak lagi cocok dengan barang di gudang.
 
 ## BEGIN dan COMMIT
 
 Transaksi mengikat beberapa perintah jadi satu paket: semuanya tersimpan, atau nggak ada yang tersimpan sama sekali. Kamu udah memakai `BEGIN` dan `ROLLBACK` di bab [INSERT, UPDATE, DELETE](../../data/insert-update-delete/) buat mencoba `UPDATE` tanpa `WHERE`. Kali ini paketnya ditutup dengan `COMMIT`:
 
 ```sql
-.read toko.sql
+.read shop.sql
 BEGIN;
-INSERT INTO pesanan (id, pelanggan_id, tanggal, status) VALUES (13, 8, '2026-03-10', 'baru');
-INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (13, 8, 1, 275000);
-UPDATE produk SET stok = stok - 1 WHERE id = 8;
+INSERT INTO orders (id, customer_id, order_date, status) VALUES (13, 8, '2026-03-10', 'new');
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (13, 8, 1, 275000);
+UPDATE products SET stock = stock - 1 WHERE id = 8;
 COMMIT;
-SELECT nama, stok FROM produk WHERE id = 8;
+SELECT name, stock FROM products WHERE id = 8;
 ```
 
 ```text
-+----------------+------+
-|      nama      | stok |
-+----------------+------+
-| Grinder Manual | 3    |
-+----------------+------+
++----------------+-------+
+|      name      | stock |
++----------------+-------+
+| Manual Grinder | 3     |
++----------------+-------+
 ```
 
-Sebelum `COMMIT`, perubahannya belum permanen dan belum kelihatan dari koneksi lain. Setelah `COMMIT`, ketiganya tersimpan bersamaan, dan stok Grinder Manual turun dari 4 jadi 3.
+Sebelum `COMMIT`, perubahannya belum permanen dan belum kelihatan dari koneksi lain. Setelah `COMMIT`, ketiganya tersimpan bersamaan, dan stok Manual Grinder turun dari 4 jadi 3.
 
 ## ROLLBACK saat ada yang gagal
 
-Pesanan berikutnya datang dari Eko: dua bungkus Robusta. Kali ini `INSERT` item-nya keliru menulis jumlah 0, dan `CHECK (jumlah > 0)` menolaknya:
+Pesanan berikutnya datang dari Eko: dua bungkus Robusta. Kali ini `INSERT` item-nya keliru menulis jumlah 0, dan `CHECK (quantity > 0)` menolaknya:
 
 ```sql title="error"
 BEGIN;
-INSERT INTO pesanan (id, pelanggan_id, tanggal, status) VALUES (14, 5, '2026-03-11', 'baru');
-UPDATE produk SET stok = stok - 2 WHERE id = 2;
-INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (14, 2, 0, 55000);
+INSERT INTO orders (id, customer_id, order_date, status) VALUES (14, 5, '2026-03-11', 'new');
+UPDATE products SET stock = stock - 2 WHERE id = 2;
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (14, 2, 0, 55000);
 ```
 
 ```text
-Error: CHECK constraint failed: jumlah > 0
+Error: CHECK constraint failed: quantity > 0
 ```
 
 SQLite cuma membatalkan perintah yang gagal. Transaksinya masih terbuka, dan dua perubahan sebelumnya masih menunggu:
 
 ```sql
-SELECT id, status FROM pesanan WHERE id = 14;
-SELECT stok FROM produk WHERE id = 2;
+SELECT id, status FROM orders WHERE id = 14;
+SELECT stock FROM products WHERE id = 2;
 ```
 
 ```text
 +----+--------+
 | id | status |
 +----+--------+
-| 14 | baru   |
+| 14 | new    |
 +----+--------+
 
-+------+
-| stok |
-+------+
-| 38   |
-+------+
++-------+
+| stock |
++-------+
+| 38    |
++-------+
 ```
 
 Kalau sesi ini lanjut ke `COMMIT`, pesanan 14 tersimpan tanpa item, dan stok Robusta berkurang dua tanpa ada yang membeli. `ROLLBACK` membatalkan semua yang terjadi sejak `BEGIN`:
 
 ```sql
 ROLLBACK;
-SELECT id, status FROM pesanan WHERE id = 14;
-SELECT stok FROM produk WHERE id = 2;
+SELECT id, status FROM orders WHERE id = 14;
+SELECT stock FROM products WHERE id = 2;
 ```
 
 ```text
-+------+
-| stok |
-+------+
-| 40   |
-+------+
++-------+
+| stock |
++-------+
+| 40    |
++-------+
 ```
 
 Query pertama nggak mencetak apa pun karena pesanan 14 udah lenyap, dan stok Robusta kembali ke 40.
 
 ## Autocommit
 
-Tanpa `BEGIN`, SQLite berjalan dalam mode autocommit: tiap perintah jadi transaksi kecil yang langsung di-commit begitu selesai. Satu perintah tetap berlaku utuh atau nggak sama sekali. `UPDATE` di bawah mencoba memotong semua harga 30000, padahal Teh Hijau cuma 28000, dan `CHECK (harga > 0)` menolak harga minus:
+Tanpa `BEGIN`, SQLite berjalan dalam mode autocommit: tiap perintah jadi transaksi kecil yang langsung di-commit begitu selesai. Satu perintah tetap berlaku utuh atau nggak sama sekali. `UPDATE` di bawah mencoba memotong semua harga 30000, padahal Teh Hijau cuma 28000, dan `CHECK (price > 0)` menolak harga minus:
 
 ```sql title="error"
-UPDATE produk SET harga = harga - 30000;
+UPDATE products SET price = price - 30000;
 ```
 
 ```text
-Error: CHECK constraint failed: harga > 0
+Error: CHECK constraint failed: price > 0
 ```
 
 ```sql
-SELECT id, nama, harga FROM produk WHERE id <= 4;
+SELECT id, name, price FROM products WHERE id <= 4;
 ```
 
 ```text
-+----+---------------------------+-------+
-| id |           nama            | harga |
-+----+---------------------------+-------+
-| 1  | Kopi Arabika Gayo 250g    | 85000 |
-| 2  | Kopi Robusta Lampung 250g | 55000 |
-| 3  | Kopi Toraja 250g          | 92000 |
-| 4  | Teh Hijau Melati 100g     | 28000 |
-+----+---------------------------+-------+
++----+-----------------------------+-------+
+| id |            name             | price |
++----+-----------------------------+-------+
+| 1  | Coffee Gayo Arabica 250g    | 85000 |
+| 2  | Coffee Lampung Robusta 250g | 55000 |
+| 3  | Coffee Toraja 250g          | 92000 |
+| 4  | Tea Jasmine Green 100g      | 28000 |
++----+-----------------------------+-------+
 ```
 
-Produk 1 sampai 3 mungkin sempat diubah sebelum SQLite sampai di Teh Hijau, tapi semuanya kembali ke harga awal. Autocommit nggak melindungi hubungan antarperintah. Kalau tiga perintah pesanan Hana tadi dijalankan tanpa `BEGIN` dan yang ketiga gagal, dua yang pertama udah telanjur permanen.
+Produk 1 sampai 3 mungkin sempat diubah sebelum SQLite sampai di Tea Jasmine Green, tapi semuanya kembali ke harga awal. Autocommit nggak melindungi hubungan antarperintah. Kalau tiga perintah pesanan Hana tadi dijalankan tanpa `BEGIN` dan yang ketiga gagal, dua yang pertama udah telanjur permanen.
 
 ## ACID
 
@@ -126,7 +126,7 @@ Jaminan sebuah transaksi biasa diringkas dengan singkatan ACID:
 - Durability: data yang udah di-commit tetap ada walaupun listrik padam sedetik kemudian.
 
 <Aside type="note" title="Satu penulis dalam satu waktu">
-Buka `toko.db` di dua terminal. Di terminal pertama, jalankan `BEGIN;` dan sebuah `UPDATE`, lalu biarkan tanpa `COMMIT`. `UPDATE` di terminal kedua bakal gagal dengan pesan `database is locked`, walaupun membaca tetap boleh. Aplikasi biasanya memasang busy timeout supaya penulis kedua menunggu sebentar sebelum menyerah.
+Buka `shop.db` di dua terminal. Di terminal pertama, jalankan `BEGIN;` dan sebuah `UPDATE`, lalu biarkan tanpa `COMMIT`. `UPDATE` di terminal kedua bakal gagal dengan pesan `database is locked`, walaupun membaca tetap boleh. Aplikasi biasanya memasang busy timeout supaya penulis kedua menunggu sebentar sebelum menyerah.
 </Aside>
 
 ## SAVEPOINT
@@ -135,20 +135,20 @@ Di dalam transaksi, `SAVEPOINT` menandai titik yang bisa dituju `ROLLBACK TO` ta
 
 ```sql
 BEGIN;
-UPDATE produk SET stok = stok + 10 WHERE id = 3;
-SAVEPOINT sebelum_harga;
-UPDATE produk SET harga = 80000 WHERE id = 3;
-ROLLBACK TO sebelum_harga;
+UPDATE products SET stock = stock + 10 WHERE id = 3;
+SAVEPOINT before_price;
+UPDATE products SET price = 80000 WHERE id = 3;
+ROLLBACK TO before_price;
 COMMIT;
-SELECT nama, stok, harga FROM produk WHERE id = 3;
+SELECT name, stock, price FROM products WHERE id = 3;
 ```
 
 ```text
-+------------------+------+-------+
-|       nama       | stok | harga |
-+------------------+------+-------+
-| Kopi Toraja 250g | 10   | 92000 |
-+------------------+------+-------+
++--------------------+-------+-------+
+|        name        | stock | price |
++--------------------+-------+-------+
+| Coffee Toraja 250g | 10    | 92000 |
++--------------------+-------+-------+
 ```
 
 Stok tambahannya tersimpan, sementara harganya tetap 92000.

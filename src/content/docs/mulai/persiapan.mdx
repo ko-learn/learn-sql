@@ -1,13 +1,13 @@
 ---
 title: Persiapan
-description: Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset toko.sql.
+description: Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Semua contoh di situs ini dijalankan di `sqlite3`, program command line resmi dari SQLite. Bab ini menyiapkan programnya, dataset `toko.sql`, dan dua pengaturan kecil biar hasil query di terminalmu sama dengan yang tertulis di sini.
+Semua contoh di situs ini dijalankan di `sqlite3`, program command line resmi dari SQLite. Bab ini menyiapkan programnya, dataset `shop.sql`, dan dua pengaturan kecil biar hasil query di terminalmu sama dengan yang tertulis di sini.
 
 ## Memasang sqlite3
 
@@ -37,10 +37,10 @@ Cek hasilnya dengan `sqlite3 --version`. Materi ini butuh versi 3.35 atau yang l
 Buka terminal di folder tempat kamu mau menyimpan database, lalu jalankan:
 
 ```bash title="Terminal"
-sqlite3 toko.db
+sqlite3 shop.db
 ```
 
-Perintah ini membuka database di file `toko.db`. Kalau file itu belum ada, sqlite3 membuatnya begitu ada data yang ditulis. Setelah itu muncul prompt `sqlite>`, tempat kamu mengetik SQL. Tiap perintah SQL diakhiri titik koma. Kalau titik komanya lupa, prompt berganti jadi `...>` karena sqlite3 masih menunggu lanjutannya. Ketik aja `;` lalu tekan Enter.
+Perintah ini membuka database di file `shop.db`. Kalau file itu belum ada, sqlite3 membuatnya begitu ada data yang ditulis. Setelah itu muncul prompt `sqlite>`, tempat kamu mengetik SQL. Tiap perintah SQL diakhiri titik koma. Kalau titik komanya lupa, prompt berganti jadi `...>` karena sqlite3 masih menunggu lanjutannya. Ketik aja `;` lalu tekan Enter.
 
 ## Dot-command dan .sqliterc
 
@@ -48,8 +48,8 @@ Selain SQL, sqlite3 punya perintah sendiri yang diawali titik. Perintah ini dipr
 
 - `.mode table` menampilkan hasil sebagai tabel bergaris, sama kayak di situs ini.
 - `.nullvalue NULL` menulis `NULL` di sel yang nilainya NULL. Tanpa ini, sel itu tampil kosong dan susah dibedakan dari teks kosong.
-- `.tables` menampilkan daftar tabel, dan `.schema produk` menampilkan perintah `CREATE TABLE` milik tabel `produk`.
-- `.read toko.sql` menjalankan semua perintah di file `toko.sql`.
+- `.tables` menampilkan daftar tabel, dan `.schema products` menampilkan perintah `CREATE TABLE` milik tabel `products`.
+- `.read shop.sql` menjalankan semua perintah di file `shop.sql`.
 - `.quit` keluar dari sqlite3.
 
 Biar nggak perlu mengetik dua pengaturan pertama tiap kali membuka sqlite3, simpan keduanya di file `.sqliterc` di folder home-mu. sqlite3 membaca file itu setiap kali dijalankan.
@@ -63,50 +63,50 @@ Tampilan tabel dan pesan error bisa sedikit berbeda antarversi sqlite3. Situs in
 
 ## Memuat dataset toko
 
-Dataset latihan ada di file [toko.sql](../../toko.sql). Simpan file itu di folder tempat kamu menjalankan `sqlite3`, atau unduh langsung dari terminal:
+Dataset latihan ada di file [shop.sql](../../shop.sql). Simpan file itu di folder tempat kamu menjalankan `sqlite3`, atau unduh langsung dari terminal:
 
 ```bash title="Terminal"
-curl -O https://ko-learn.github.io/learn-sql/toko.sql
+curl -O https://ko-learn.github.io/learn-sql/shop.sql
 ```
 
 Setelah itu, muat isinya dan cek tabel apa aja yang terbentuk. Tabel bawaan `sqlite_schema` mencatat semua tabel dan index di database, jadi kamu bisa membacanya pakai `SELECT` biasa:
 
 ```sql
-.read toko.sql
+.read shop.sql
 SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name;
-SELECT count(*) AS jumlah_produk FROM produk;
+SELECT count(*) AS product_count FROM products;
 ```
 
 ```text
-+--------------+
-|     name     |
-+--------------+
-| item_pesanan |
-| pelanggan    |
-| pesanan      |
-| produk       |
-+--------------+
++-------------+
+|    name     |
++-------------+
+| customers   |
+| order_items |
+| orders      |
+| products    |
++-------------+
 
 +---------------+
-| jumlah_produk |
+| product_count |
 +---------------+
 | 10            |
 +---------------+
 ```
 
-Kalau yang muncul empat tabel dan 10 produk, datanya siap. File ini diawali `DROP TABLE IF EXISTS`, jadi menjalankan `.read toko.sql` lagi bakal mengembalikan data ke kondisi awal. Ini berguna setelah kamu bereksperimen dengan `UPDATE` atau `DELETE` di bab-bab berikutnya.
+Kalau yang muncul empat tabel dan 10 produk, datanya siap. File ini diawali `DROP TABLE IF EXISTS`, jadi menjalankan `.read shop.sql` lagi bakal mengembalikan data ke kondisi awal. Ini berguna setelah kamu bereksperimen dengan `UPDATE` atau `DELETE` di bab-bab berikutnya.
 
 <Aside type="caution">
-Kalau sqlite3 menjawab `Error: cannot open "toko.sql"`, file itu nggak ada di folder tempat sqlite3 dijalankan. Keluar dengan `.quit`, pindah ke folder unduhanmu pakai `cd`, lalu buka sqlite3 lagi.
+Kalau sqlite3 menjawab `Error: cannot open "shop.sql"`, file itu nggak ada di folder tempat sqlite3 dijalankan. Keluar dengan `.quit`, pindah ke folder unduhanmu pakai `cd`, lalu buka sqlite3 lagi.
 </Aside>
 
 <Aside type="danger">
-Jalankan `.read toko.sql` hanya di database latihan. Baris `DROP TABLE IF EXISTS` di awal file menghapus tabel `pelanggan`, `produk`, `pesanan`, dan `item_pesanan` beserta isinya kalau tabel bernama sama sudah ada di database itu.
+Jalankan `.read shop.sql` hanya di database latihan. Baris `DROP TABLE IF EXISTS` di awal file menghapus tabel `customers`, `products`, `orders`, dan `order_items` beserta isinya kalau tabel bernama sama sudah ada di database itu.
 </Aside>
 
 ## Ringkasan
 
 - Pasang sqlite3 lewat `apt`, Homebrew, winget, atau paket sqlite-tools, lalu pastikan versinya minimal 3.35.
-- `sqlite3 toko.db` membuka database. Perintah SQL diakhiri titik koma, sementara dot-command kayak `.tables` dan `.read` ditulis tanpa titik koma.
+- `sqlite3 shop.db` membuka database. Perintah SQL diakhiri titik koma, sementara dot-command kayak `.tables` dan `.read` ditulis tanpa titik koma.
 - Simpan `.mode table` dan `.nullvalue NULL` di `~/.sqliterc` biar tampilan hasilmu sama dengan situs ini.
-- `.read toko.sql` memuat dataset, dan menjalankannya lagi mengembalikan data ke kondisi awal.
+- `.read shop.sql` memuat dataset, dan menjalankannya lagi mengembalikan data ke kondisi awal.

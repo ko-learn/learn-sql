@@ -14,36 +14,36 @@ Laporan buat pemilik toko jarang cuma berisi kolom mentah: harga perlu dipotong 
 SQLite mengenal `+`, `-`, `*`, `/`, dan `%` (sisa bagi). Hati-hati dengan `/`: kalau kedua angkanya bilangan bulat, hasilnya juga bilangan bulat, dan bagian desimalnya dibuang.
 
 ```sql
-.read toko.sql
-SELECT 7 / 2 AS bagi_bulat, 7 / 2.0 AS bagi_desimal,
-       CAST(7 AS REAL) / 2 AS pakai_cast, 7 % 2 AS sisa;
+.read shop.sql
+SELECT 7 / 2 AS int_div, 7 / 2.0 AS decimal_div,
+       CAST(7 AS REAL) / 2 AS with_cast, 7 % 2 AS remainder;
 ```
 
 ```text
-+------------+--------------+------------+------+
-| bagi_bulat | bagi_desimal | pakai_cast | sisa |
-+------------+--------------+------------+------+
-| 3          | 3.5          | 3.5        | 1    |
-+------------+--------------+------------+------+
++---------+-------------+-----------+-----------+
+| int_div | decimal_div | with_cast | remainder |
++---------+-------------+-----------+-----------+
+| 3       | 3.5         | 3.5       | 1         |
++---------+-------------+-----------+-----------+
 ```
 
 Cukup satu angka desimal, entah ditulis `2.0` atau diubah dengan `CAST`, dan pembagiannya jadi desimal. Jebakan ini sering lolos karena hasilnya tetap kelihatan masuk akal. Misalnya diskon 15% yang ditulis sebagai `15 / 100`:
 
 ```sql
-SELECT nama, harga,
-       harga * (1 - 15 / 100) AS diskon_salah,
-       harga * (1 - 15 / 100.0) AS diskon_benar
-FROM produk
-WHERE kategori = 'teh';
+SELECT name, price,
+       price * (1 - 15 / 100) AS wrong_discount,
+       price * (1 - 15 / 100.0) AS right_discount
+FROM products
+WHERE category = 'tea';
 ```
 
 ```text
-+-------------------------+-------+--------------+--------------+
-|          nama           | harga | diskon_salah | diskon_benar |
-+-------------------------+-------+--------------+--------------+
-| Teh Hijau Melati 100g   | 28000 | 28000        | 23800.0      |
-| Teh Hitam Kayu Aro 100g | 32000 | 32000        | 27200.0      |
-+-------------------------+-------+--------------+--------------+
++-------------------------+-------+----------------+----------------+
+|          name           | price | wrong_discount | right_discount |
++-------------------------+-------+----------------+----------------+
+| Tea Jasmine Green 100g  | 28000 | 28000          | 23800.0        |
+| Tea Kayu Aro Black 100g | 32000 | 32000          | 27200.0        |
++-------------------------+-------+----------------+----------------+
 ```
 
 `15 / 100` menghasilkan 0, jadi harga di kolom `diskon_salah` nggak berubah sama sekali. PostgreSQL berperilaku sama, sementara MySQL memberi 3.5000 untuk `7 / 2`.
@@ -53,20 +53,20 @@ WHERE kategori = 'teh';
 Hasil desimal biasanya perlu dirapikan. `ROUND(x, n)` membulatkan ke `n` angka di belakang koma, dan tanpa `n` hasilnya dibulatkan ke bilangan bulat terdekat, tapi tetap bertipe desimal. Bungkus dengan `CAST(... AS INTEGER)` kalau kamu butuh bilangan bulat:
 
 ```sql
-SELECT nama,
-       ROUND(harga / 3.0, 2) AS cicilan_3x,
-       CAST(ROUND(harga * 0.85) AS INTEGER) AS harga_diskon
-FROM produk
-WHERE kategori = 'teh';
+SELECT name,
+       ROUND(price / 3.0, 2) AS installment_3x,
+       CAST(ROUND(price * 0.85) AS INTEGER) AS discounted_price
+FROM products
+WHERE category = 'tea';
 ```
 
 ```text
-+-------------------------+------------+--------------+
-|          nama           | cicilan_3x | harga_diskon |
-+-------------------------+------------+--------------+
-| Teh Hijau Melati 100g   | 9333.33    | 23800        |
-| Teh Hitam Kayu Aro 100g | 10666.67   | 27200        |
-+-------------------------+------------+--------------+
++-------------------------+----------------+------------------+
+|          name           | installment_3x | discounted_price |
++-------------------------+----------------+------------------+
+| Tea Jasmine Green 100g  | 9333.33        | 23800            |
+| Tea Kayu Aro Black 100g | 10666.67       | 27200            |
++-------------------------+----------------+------------------+
 ```
 
 `CAST` ke `INTEGER` memotong desimal tanpa membulatkan, jadi panggil `ROUND` lebih dulu.
@@ -76,26 +76,26 @@ WHERE kategori = 'teh';
 Fungsi teks yang paling sering dipakai: `upper` dan `lower` mengubah huruf besar-kecil, `length` menghitung jumlah karakter, `substr(teks, mulai, panjang)` mengambil potongan teks dengan posisi mulai dari 1, `replace` mengganti potongan teks, dan `trim` membuang spasi di kedua ujung. Operator `||` menyambung teks.
 
 ```sql
-SELECT upper(substr(kategori, 1, 3)) || '-' || id AS kode,
-       replace(nama, ' 250g', '') AS nama_pendek,
-       length(nama) AS panjang
-FROM produk
-WHERE kategori = 'kopi';
+SELECT upper(substr(category, 1, 3)) || '-' || id AS code,
+       replace(name, ' 250g', '') AS short_name,
+       length(name) AS name_length
+FROM products
+WHERE category = 'coffee';
 
-SELECT lower(trim('  Hana@Example.COM ')) AS email_bersih;
+SELECT lower(trim('  Hana@Example.COM ')) AS clean_email;
 ```
 
 ```text
-+-------+----------------------+---------+
-| kode  |     nama_pendek      | panjang |
-+-------+----------------------+---------+
-| KOP-1 | Kopi Arabika Gayo    | 22      |
-| KOP-2 | Kopi Robusta Lampung | 25      |
-| KOP-3 | Kopi Toraja          | 16      |
-+-------+----------------------+---------+
++-------+------------------------+-------------+
+| code  |       short_name       | name_length |
++-------+------------------------+-------------+
+| COF-1 | Coffee Gayo Arabica    | 24          |
+| COF-2 | Coffee Lampung Robusta | 27          |
+| COF-3 | Coffee Toraja          | 18          |
++-------+------------------------+-------------+
 
 +------------------+
-|   email_bersih   |
+|   clean_email    |
 +------------------+
 | hana@example.com |
 +------------------+
@@ -108,21 +108,21 @@ Query kedua meniru isian formulir yang diketik asal-asalan, dengan spasi di kedu
 SQLite nggak punya tipe tanggal khusus. Tanggal biasanya disimpan sebagai teks `YYYY-MM-DD`, kayak di dataset ini, dan fungsi tanggal membaca teks itu. `date` bisa menggeser tanggal, `strftime` mengambil bagian tertentu, dan `julianday` mengubah tanggal jadi jumlah hari sehingga dua tanggal bisa dikurangkan:
 
 ```sql
-SELECT id, tanggal,
-       date(tanggal, '+7 days') AS batas_kirim,
-       strftime('%m', tanggal) AS bulan,
-       julianday('2026-03-10') - julianday(tanggal) AS umur_hari
-FROM pesanan
-WHERE status = 'baru';
+SELECT id, order_date,
+       date(order_date, '+7 days') AS ship_by,
+       strftime('%m', order_date) AS month,
+       julianday('2026-03-10') - julianday(order_date) AS age_days
+FROM orders
+WHERE status = 'new';
 ```
 
 ```text
-+----+------------+-------------+-------+-----------+
-| id |  tanggal   | batas_kirim | bulan | umur_hari |
-+----+------------+-------------+-------+-----------+
-| 10 | 2026-03-02 | 2026-03-09  | 03    | 8.0       |
-| 11 | 2026-03-06 | 2026-03-13  | 03    | 4.0       |
-+----+------------+-------------+-------+-----------+
++----+------------+------------+-------+----------+
+| id | order_date |  ship_by   | month | age_days |
++----+------------+------------+-------+----------+
+| 10 | 2026-03-02 | 2026-03-09 | 03    | 8.0      |
+| 11 | 2026-03-06 | 2026-03-13 | 03    | 4.0      |
++----+------------+------------+-------+----------+
 ```
 
 Tanggal hari ini sengaja ditulis tetap (`'2026-03-10'`) biar hasilnya bisa kamu cocokkan. Di aplikasi sungguhan, pakai `date('now')`. Selisih `julianday` berupa bilangan desimal, karena jam juga dihitung sebagai pecahan hari.
@@ -136,30 +136,30 @@ Tanggal hari ini sengaja ditulis tetap (`'2026-03-10'`) biar hasilnya bisa kamu 
 `CASE` memilih nilai berdasarkan kondisi, mirip `if` di bahasa pemrograman. Cabangnya diperiksa dari atas, dan cabang pertama yang terpenuhi yang dipakai:
 
 ```sql
-SELECT nama, stok,
+SELECT name, stock,
        CASE
-         WHEN stok = 0 THEN 'habis'
-         WHEN stok < 10 THEN 'menipis'
-         ELSE 'aman'
-       END AS status_stok
-FROM produk
-WHERE kategori IN ('kopi', 'alat');
+         WHEN stock = 0 THEN 'sold_out'
+         WHEN stock < 10 THEN 'low'
+         ELSE 'ok'
+       END AS stock_status
+FROM products
+WHERE category IN ('coffee', 'equipment');
 ```
 
 ```text
-+---------------------------+------+-------------+
-|           nama            | stok | status_stok |
-+---------------------------+------+-------------+
-| Kopi Arabika Gayo 250g    | 24   | aman        |
-| Kopi Robusta Lampung 250g | 40   | aman        |
-| Kopi Toraja 250g          | 0    | habis       |
-| French Press 350ml        | 7    | menipis     |
-| Grinder Manual            | 4    | menipis     |
-| Filter Kertas V60         | 50   | aman        |
-+---------------------------+------+-------------+
++-----------------------------+-------+--------------+
+|            name             | stock | stock_status |
++-----------------------------+-------+--------------+
+| Coffee Gayo Arabica 250g    | 24    | ok           |
+| Coffee Lampung Robusta 250g | 40    | ok           |
+| Coffee Toraja 250g          | 0     | sold_out     |
+| French Press 350ml          | 7     | low          |
+| Manual Grinder              | 4     | low          |
+| V60 Paper Filter            | 50    | ok           |
++-----------------------------+-------+--------------+
 ```
 
-Stok Kopi Toraja 0 juga memenuhi `stok < 10`, tapi cabang `stok = 0` udah lebih dulu cocok, jadi labelnya `habis`. Kalau `ELSE` dihilangkan dan nggak ada cabang yang cocok, hasilnya NULL.
+Stok Coffee Toraja 0 juga memenuhi `stock < 10`, tapi cabang `stock = 0` udah lebih dulu cocok, jadi labelnya `sold_out`. Kalau `ELSE` dihilangkan dan nggak ada cabang yang cocok, hasilnya NULL.
 
 ## Ringkasan
 

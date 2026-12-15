@@ -7,22 +7,22 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tabel `pesanan` cuma tahu bahwa pesanan nomor 10 milik pelanggan 7. Buat mencetak nama pelanggannya di samping tanggal pesanan, baris dari dua tabel itu perlu digabung dengan `JOIN`.
+Tabel `orders` cuma tahu bahwa pesanan nomor 10 milik pelanggan 7. Buat mencetak nama pelanggannya di samping tanggal pesanan, baris dari dua tabel itu perlu digabung dengan `JOIN`.
 
 ## INNER JOIN
 
 ```sql
-.read toko.sql
-SELECT pesanan.id, pesanan.tanggal, pelanggan.nama
-FROM pesanan
-JOIN pelanggan ON pelanggan.id = pesanan.pelanggan_id
-WHERE pesanan.tanggal >= '2026-03-01'
-ORDER BY pesanan.tanggal;
+.read shop.sql
+SELECT orders.id, orders.order_date, customers.name
+FROM orders
+JOIN customers ON customers.id = orders.customer_id
+WHERE orders.order_date >= '2026-03-01'
+ORDER BY orders.order_date;
 ```
 
 ```text
 +----+------------+-----------------+
-| id |  tanggal   |      nama       |
+| id | order_date |      name       |
 +----+------------+-----------------+
 | 10 | 2026-03-02 | Gilang Pradipta |
 | 11 | 2026-03-06 | Budi Santoso    |
@@ -30,12 +30,12 @@ ORDER BY pesanan.tanggal;
 +----+------------+-----------------+
 ```
 
-Untuk tiap baris `pesanan`, SQLite mencari baris `pelanggan` yang memenuhi syarat di `ON`, yaitu `id` pelanggan sama dengan `pelanggan_id` pesanan. Tiap pasangan yang cocok jadi satu baris hasil. `JOIN` tanpa keterangan sama dengan `INNER JOIN`, yang membuang baris tanpa pasangan.
+Untuk tiap baris `orders`, SQLite mencari baris `customers` yang memenuhi syarat di `ON`, yaitu `id` pelanggan sama dengan `customer_id` pesanan. Tiap pasangan yang cocok jadi satu baris hasil. `JOIN` tanpa keterangan sama dengan `INNER JOIN`, yang membuang baris tanpa pasangan.
 
 Nama kolom di contoh tadi ditulis lengkap dengan nama tabelnya karena `id` ada di kedua tabel. Kalau ditulis polos, SQLite nggak tahu `id` milik tabel mana yang kamu maksud:
 
 ```sql title="error"
-SELECT id, nama FROM pesanan JOIN pelanggan ON pelanggan.id = pesanan.pelanggan_id;
+SELECT id, name FROM orders JOIN customers ON customers.id = orders.customer_id;
 ```
 
 ```text
@@ -44,65 +44,65 @@ Error: ambiguous column name: id
 
 ## Alias dan empat tabel
 
-Menulis `pesanan.` dan `pelanggan.` berulang kali bikin query cepat melebar. Alias memberi tiap tabel nama pendek. Query berikut mengambil isi pesanan nomor 8 dari empat tabel sekaligus:
+Menulis `orders.` dan `customers.` berulang kali bikin query cepat melebar. Alias memberi tiap tabel nama pendek. Query berikut mengambil isi pesanan nomor 8 dari empat tabel sekaligus:
 
 ```sql
-SELECT ps.id, pl.nama AS pelanggan, pr.nama AS produk, ip.jumlah, ip.harga_satuan
-FROM pesanan AS ps
-JOIN pelanggan AS pl ON pl.id = ps.pelanggan_id
-JOIN item_pesanan AS ip ON ip.pesanan_id = ps.id
-JOIN produk AS pr ON pr.id = ip.produk_id
-WHERE ps.id = 8
-ORDER BY ip.produk_id;
+SELECT o.id, c.name AS customer, p.name AS product, oi.quantity, oi.unit_price
+FROM orders AS o
+JOIN customers AS c ON c.id = o.customer_id
+JOIN order_items AS oi ON oi.order_id = o.id
+JOIN products AS p ON p.id = oi.product_id
+WHERE o.id = 8
+ORDER BY oi.product_id;
 ```
 
 ```text
-+----+-----------------+-----------------------+--------+--------------+
-| id |    pelanggan    |        produk         | jumlah | harga_satuan |
-+----+-----------------+-----------------------+--------+--------------+
-| 8  | Fitri Handayani | Teh Hijau Melati 100g | 2      | 28000        |
-| 8  | Fitri Handayani | Gula Aren Cair 500ml  | 2      | 38000        |
-| 8  | Fitri Handayani | French Press 350ml    | 1      | 150000       |
-+----+-----------------+-----------------------+--------+--------------+
++----+-----------------+-------------------------+----------+------------+
+| id |    customer     |         product         | quantity | unit_price |
++----+-----------------+-------------------------+----------+------------+
+| 8  | Fitri Handayani | Tea Jasmine Green 100g  | 2        | 28000      |
+| 8  | Fitri Handayani | Palm Sugar Liquid 500ml | 2        | 38000      |
+| 8  | Fitri Handayani | French Press 350ml      | 1        | 150000     |
++----+-----------------+-------------------------+----------+------------+
 ```
 
-Tiap `JOIN` menambah satu tabel beserta syarat `ON`-nya sendiri, dan jalurnya mengikuti foreign key dari bab [Merancang Tabel](../../relasi/desain-tabel/): pesanan ke pelanggan, pesanan ke item, lalu item ke produk. Kata `AS` untuk alias tabel boleh dihilangkan, jadi `FROM pesanan ps` juga sah.
+Tiap `JOIN` menambah satu tabel beserta syarat `ON`-nya sendiri, dan jalurnya mengikuti foreign key dari bab [Merancang Tabel](../../relasi/desain-tabel/): pesanan ke pelanggan, pesanan ke item, lalu item ke produk. Kata `AS` untuk alias tabel boleh dihilangkan, jadi `FROM orders o` juga sah.
 
 ## LEFT JOIN
 
 Hana belum pernah memesan, jadi INNER JOIN selalu membuangnya. `LEFT JOIN` mempertahankan semua baris dari tabel di sebelah kiri, dan kalau pasangannya nggak ada, kolom dari tabel kanan diisi NULL:
 
 ```sql
-SELECT pl.nama, ps.id AS pesanan_id
-FROM pelanggan AS pl
-LEFT JOIN pesanan AS ps ON ps.pelanggan_id = pl.id
-WHERE pl.id >= 6
-ORDER BY pl.id, ps.id;
+SELECT c.name, o.id AS order_id
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE c.id >= 6
+ORDER BY c.id, o.id;
 ```
 
 ```text
-+-----------------+------------+
-|      nama       | pesanan_id |
-+-----------------+------------+
-| Fitri Handayani | 8          |
-| Fitri Handayani | 12         |
-| Gilang Pradipta | 10         |
-| Hana Putri      | NULL       |
-+-----------------+------------+
++-----------------+----------+
+|      name       | order_id |
++-----------------+----------+
+| Fitri Handayani | 8        |
+| Fitri Handayani | 12       |
+| Gilang Pradipta | 10       |
+| Hana Putri      | NULL     |
++-----------------+----------+
 ```
 
 NULL di baris Hana itu bisa dimanfaatkan buat mencari semua pelanggan yang belum pernah memesan:
 
 ```sql
-SELECT pl.nama
-FROM pelanggan AS pl
-LEFT JOIN pesanan AS ps ON ps.pelanggan_id = pl.id
-WHERE ps.id IS NULL;
+SELECT c.name
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE o.id IS NULL;
 ```
 
 ```text
 +------------+
-|    nama    |
+|    name    |
 +------------+
 | Hana Putri |
 +------------+
@@ -112,95 +112,95 @@ SQLite 3.39 ke atas juga mengenal `RIGHT JOIN`, yang hasilnya sama dengan LEFT J
 
 ## Syarat di ON atau di WHERE
 
-Misalnya kamu mau daftar semua pelanggan, lengkap dengan pesanan berstatus `baru` kalau ada. Syarat status yang ditaruh di `WHERE` diam-diam mengubah LEFT JOIN jadi INNER JOIN:
+Misalnya kamu mau daftar semua pelanggan, lengkap dengan pesanan berstatus `new` kalau ada. Syarat status yang ditaruh di `WHERE` diam-diam mengubah LEFT JOIN jadi INNER JOIN:
 
 ```sql
-SELECT pl.nama, ps.id AS pesanan_baru
-FROM pelanggan AS pl
-LEFT JOIN pesanan AS ps ON ps.pelanggan_id = pl.id
-WHERE ps.status = 'baru'
-ORDER BY pl.id;
+SELECT c.name, o.id AS new_order
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE o.status = 'new'
+ORDER BY c.id;
 ```
 
 ```text
-+-----------------+--------------+
-|      nama       | pesanan_baru |
-+-----------------+--------------+
-| Budi Santoso    | 11           |
-| Gilang Pradipta | 10           |
-+-----------------+--------------+
++-----------------+-----------+
+|      name       | new_order |
++-----------------+-----------+
+| Budi Santoso    | 11        |
+| Gilang Pradipta | 10        |
++-----------------+-----------+
 ```
 
-`WHERE` dijalankan setelah join selesai dan membuang semua baris yang statusnya bukan `baru`. Baris Hana, yang statusnya NULL, ikut terbuang. Kalau syaratnya dipindah ke `ON`, syarat itu cuma menentukan pesanan mana yang boleh menempel, dan semua pelanggan tetap muncul:
+`WHERE` dijalankan setelah join selesai dan membuang semua baris yang statusnya bukan `new`. Baris Hana, yang statusnya NULL, ikut terbuang. Kalau syaratnya dipindah ke `ON`, syarat itu cuma menentukan pesanan mana yang boleh menempel, dan semua pelanggan tetap muncul:
 
 ```sql
-SELECT pl.nama, ps.id AS pesanan_baru
-FROM pelanggan AS pl
-LEFT JOIN pesanan AS ps ON ps.pelanggan_id = pl.id AND ps.status = 'baru'
-ORDER BY pl.id;
+SELECT c.name, o.id AS new_order
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id AND o.status = 'new'
+ORDER BY c.id;
 ```
 
 ```text
-+-----------------+--------------+
-|      nama       | pesanan_baru |
-+-----------------+--------------+
-| Andi Pratama    | NULL         |
-| Sari Wulandari  | NULL         |
-| Budi Santoso    | 11           |
-| Dewi Anggraini  | NULL         |
-| Eko Saputra     | NULL         |
-| Fitri Handayani | NULL         |
-| Gilang Pradipta | 10           |
-| Hana Putri      | NULL         |
-+-----------------+--------------+
++-----------------+-----------+
+|      name       | new_order |
++-----------------+-----------+
+| Andi Pratama    | NULL      |
+| Sari Wulandari  | NULL      |
+| Budi Santoso    | 11        |
+| Dewi Anggraini  | NULL      |
+| Eko Saputra     | NULL      |
+| Fitri Handayani | NULL      |
+| Gilang Pradipta | 10        |
+| Hana Putri      | NULL      |
++-----------------+-----------+
 ```
 
 ## Baris yang berlipat
 
-Andi punya tiga pesanan. Setelah `pesanan` di-join dengan `item_pesanan`, tiap pesanan muncul sekali untuk tiap item di dalamnya:
+Andi punya tiga pesanan. Setelah `orders` di-join dengan `order_items`, tiap pesanan muncul sekali untuk tiap item di dalamnya:
 
 ```sql
-SELECT ps.id, ps.tanggal, ip.produk_id
-FROM pesanan AS ps
-JOIN item_pesanan AS ip ON ip.pesanan_id = ps.id
-WHERE ps.pelanggan_id = 1
-ORDER BY ps.id, ip.produk_id;
+SELECT o.id, o.order_date, oi.product_id
+FROM orders AS o
+JOIN order_items AS oi ON oi.order_id = o.id
+WHERE o.customer_id = 1
+ORDER BY o.id, oi.product_id;
 ```
 
 ```text
-+----+------------+-----------+
-| id |  tanggal   | produk_id |
-+----+------------+-----------+
-| 1  | 2026-01-05 | 1         |
-| 1  | 2026-01-05 | 9         |
-| 3  | 2026-01-21 | 2         |
-| 3  | 2026-01-21 | 7         |
-| 9  | 2026-02-27 | 1         |
-| 9  | 2026-02-27 | 8         |
-+----+------------+-----------+
++----+------------+------------+
+| id | order_date | product_id |
++----+------------+------------+
+| 1  | 2026-01-05 | 1          |
+| 1  | 2026-01-05 | 9          |
+| 3  | 2026-01-21 | 2          |
+| 3  | 2026-01-21 | 7          |
+| 9  | 2026-02-27 | 1          |
+| 9  | 2026-02-27 | 8          |
++----+------------+------------+
 ```
 
-Tiap baris di sini mewakili satu item, jadi hasilnya benar. Masalahnya muncul kalau kamu menghitung pesanan dari hasil join ini. `count(*)` menjawab 6, padahal Andi cuma memesan tiga kali, dan nggak ada error yang memperingatkanmu. `count(DISTINCT ps.id)` menghitung tiap pesanan sekali:
+Tiap baris di sini mewakili satu item, jadi hasilnya benar. Masalahnya muncul kalau kamu menghitung pesanan dari hasil join ini. `count(*)` menjawab 6, padahal Andi cuma memesan tiga kali, dan nggak ada error yang memperingatkanmu. `count(DISTINCT o.id)` menghitung tiap pesanan sekali:
 
 ```sql
-SELECT count(*) AS baris, count(DISTINCT ps.id) AS pesanan
-FROM pesanan AS ps
-JOIN item_pesanan AS ip ON ip.pesanan_id = ps.id
-WHERE ps.pelanggan_id = 1;
+SELECT count(*) AS row_count, count(DISTINCT o.id) AS orders
+FROM orders AS o
+JOIN order_items AS oi ON oi.order_id = o.id
+WHERE o.customer_id = 1;
 ```
 
 ```text
-+-------+---------+
-| baris | pesanan |
-+-------+---------+
-| 6     | 3       |
-+-------+---------+
++-----------+--------+
+| row_count | orders |
++-----------+--------+
+| 6         | 3      |
++-----------+--------+
 ```
 
 JOIN yang lupa diberi `ON` lebih parah lagi. SQLite nggak menolaknya, dan hasilnya semua kombinasi baris dari kedua tabel:
 
 ```sql
-SELECT count(*) FROM pesanan JOIN pelanggan;
+SELECT count(*) FROM orders JOIN customers;
 ```
 
 ```text
@@ -214,12 +214,12 @@ SELECT count(*) FROM pesanan JOIN pelanggan;
 Angka 96 itu 12 pesanan dikali 8 pelanggan.
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
-Tebak dulu berapa baris yang mestinya keluar dari join buatan agent. Kalau hasilnya mestinya satu baris per pesanan, bandingkan `SELECT count(*) FROM pesanan` (dengan `WHERE` yang sama) dengan `SELECT count(*) FROM (...)` yang membungkus query agent. Kalau angkanya beda, ada baris yang berlipat. Periksa tiap `JOIN`: syarat `ON`-nya harus ada, dan harus memasangkan foreign key dengan primary key yang benar.
+Tebak dulu berapa baris yang mestinya keluar dari join buatan agent. Kalau hasilnya mestinya satu baris per pesanan, bandingkan `SELECT count(*) FROM orders` (dengan `WHERE` yang sama) dengan `SELECT count(*) FROM (...)` yang membungkus query agent. Kalau angkanya beda, ada baris yang berlipat. Periksa tiap `JOIN`: syarat `ON`-nya harus ada, dan harus memasangkan foreign key dengan primary key yang benar.
 </Aside>
 
 ## Ringkasan
 
 - `JOIN ... ON` memasangkan baris dari dua tabel, dan INNER JOIN membuang baris yang nggak punya pasangan.
-- Alias kayak `ps` dan `pl` memendekkan query, dan nama kolom yang ada di dua tabel harus ditulis lengkap.
+- Alias kayak `o` dan `c` memendekkan query, dan nama kolom yang ada di dua tabel harus ditulis lengkap.
 - `LEFT JOIN` mempertahankan semua baris kiri. Syarat untuk tabel kanan ditaruh di `ON`, karena di `WHERE` syarat itu membuang baris yang isinya NULL.
 - Join ke tabel item melipatgandakan baris pesanan, jadi cocokkan `count(*)` dengan jumlah yang kamu harapkan.

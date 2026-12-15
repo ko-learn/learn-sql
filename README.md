@@ -1,6 +1,6 @@
-# Learn SQL
+﻿# Learn SQL
 
-A website for learning SQL in Indonesian, using SQLite. Each chapter provides a concise explanation, queries against a small store dataset (`public/toko.sql`) together with their expected results, and a summary.
+A website for learning SQL in Indonesian, using SQLite. Each chapter provides a concise explanation, queries against a small store dataset (`public/shop.sql`) together with their expected results, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-sql/.
 
@@ -35,7 +35,7 @@ The order of chapters in the sidebar is controlled by `sidebar.order` in each fi
 ## Deploying to GitHub Pages
 
 1. Push this repository to GitHub under the name **`learn-sql`**. The name must match `base` in `astro.config.mjs`.
-2. In the repository settings, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+2. In the repository settings, go to **Settings â†’ Pages â†’ Build and deployment** and set **Source** to **GitHub Actions**.
 3. Every push to the `main` branch runs `.github/workflows/deploy.yml`, and the site is published at `https://<owner>.github.io/learn-sql/`.
 
 If the repository is renamed, update `base` in `astro.config.mjs` accordingly.
