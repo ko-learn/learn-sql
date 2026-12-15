@@ -944,9 +944,11 @@ html:has(dialog[open]) {
 .sl-markdown-content img[src*='diagrams'],
 .sl-markdown-content img[src$='.svg'] {
   display: block;
-  width: 100%;
-  max-width: 46rem;
+  width: auto;
+  max-width: min(100%, 46rem);
   height: auto;
+  padding: 0.75rem;
+  box-sizing: border-box;
   margin: 1.5rem 0;
   border-radius: 0.75rem;
   background: #fff;
