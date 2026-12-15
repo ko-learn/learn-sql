@@ -5,7 +5,7 @@ template: splash
 hero:
   tagline: Belajar SQL dari nol dalam bahasa Indonesia. Semua contoh memakai satu dataset toko kecil, dan tiap query disertai hasil yang bisa kamu cocokkan.
   image:
-    html: "<div class=\"hero-term\" aria-hidden=\"true\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>query.sql</span></div><pre>SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY orders DESC;</pre></div>"
+    html: "<div class=\"hero-term\"><div class=\"hero-term__bar\"><i></i><i></i><i></i><span>sqlite</span></div><pre>INSERT INTO products (name, category, price, stock)\nVALUES ('Tea Rosella 50g', 'tea', 25000, 20),\n       ('Vanilla Syrup 250ml', 'extras', 45000, 10)\nRETURNING id, name;</pre><pre>+----+---------------------+\n| id |        name         |\n+----+---------------------+\n| 13 | Tea Rosella 50g     |\n| 14 | Vanilla Syrup 250ml |\n+----+---------------------+</pre><a class=\"hero-term__link\" href=\"data/insert-update-delete/\">Dari bab INSERT, UPDATE, DELETE</a></div>"
   actions:
     - text: Mulai belajar
       link: getting-started/introduction/
@@ -15,7 +15,7 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
 
 <div class="home-stats">
 	<div><strong>18</strong><span>bab pendek</span></div>
@@ -25,26 +25,38 @@ import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
 ## Isi materi
 
-<CardGrid>
-	<Card title="Mulai" icon="rocket">
-		Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.
-	</Card>
-	<Card title="Query" icon="magnifier">
-		Mengambil data dengan `SELECT`: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani `NULL`.
-	</Card>
-	<Card title="Mengubah Data" icon="pencil">
-		`INSERT`, `UPDATE`, dan `DELETE` yang aman, plus constraint yang menjaga data tetap masuk akal.
-	</Card>
-	<Card title="Relasi" icon="puzzle">
-		Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan `JOIN`.
-	</Card>
-	<Card title="Agregasi dan Lanjutan" icon="list-format">
-		`GROUP BY`, subquery, CTE, window function, index, dan transaksi.
-	</Card>
-	<Card title="Praktis" icon="laptop">
-		Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.
-	</Card>
-</CardGrid>
+<div class="topic-grid">
+<a class="topic" href="getting-started/introduction/" data-section="getting-started" data-total="3">
+<strong class="topic__title">Mulai</strong>
+<span class="topic__desc">Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.</span>
+<span class="topic__meta">3 bab · sekitar 10 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="query/select-where/" data-section="query" data-total="4">
+<strong class="topic__title">Query</strong>
+<span class="topic__desc">Mengambil data dengan <code>SELECT</code>: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani <code>NULL</code>.</span>
+<span class="topic__meta">4 bab · sekitar 10 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="data/insert-update-delete/" data-section="data" data-total="2">
+<strong class="topic__title">Mengubah Data</strong>
+<span class="topic__desc"><code>INSERT</code>, <code>UPDATE</code>, dan <code>DELETE</code> yang aman, plus constraint yang menjaga data tetap masuk akal.</span>
+<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="relations/table-design/" data-section="relations" data-total="2">
+<strong class="topic__title">Relasi</strong>
+<span class="topic__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan <code>JOIN</code>.</span>
+<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="aggregation/group-by/" data-section="aggregation" data-total="2">
+<strong class="topic__title">Agregasi dan Lanjutan</strong>
+<span class="topic__desc"><code>GROUP BY</code>, subquery, CTE, window function, index, dan transaksi.</span>
+<span class="topic__meta">2 bab · sekitar 5 menit<em data-progress></em></span>
+</a>
+<a class="topic" href="advanced/window-function/" data-section="advanced practical" data-total="5">
+<strong class="topic__title">Praktis</strong>
+<span class="topic__desc">Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.</span>
+<span class="topic__meta">5 bab · sekitar 15 menit<em data-progress></em></span>
+</a>
+</div>
 
 <div class="home-split">
 

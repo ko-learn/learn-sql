@@ -311,3 +311,107 @@
 .sl-markdown-content details p {
   color: var(--sl-color-gray-2);
 }
+
+/* ---------- Home: clickable topics, progress marks, hero link ---------- */
+
+.topic-grid {
+  display: grid;
+  gap: 2.5rem 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.sl-markdown-content .topic-grid > .topic {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--sl-color-accent);
+  text-decoration: none;
+  color: inherit;
+}
+
+.topic__title {
+  font-size: var(--sl-text-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+}
+
+.topic__title::after {
+  content: ' \2192';
+  color: var(--sl-color-accent);
+}
+
+.topic:hover .topic__title,
+.topic:focus-visible .topic__title {
+  color: var(--sl-color-accent-high);
+}
+
+.topic__desc {
+  line-height: 1.65;
+  color: var(--sl-color-gray-2);
+}
+
+.topic__meta {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+.topic__meta em {
+  font-style: normal;
+  color: var(--sl-color-accent-high);
+}
+
+.topic[data-done] .topic__title::before {
+  content: '\2713  ';
+  color: var(--sl-color-accent);
+}
+
+.sidebar-content a[data-done] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-content a[data-done]::after {
+  content: '\2713';
+  font-size: 0.8em;
+  color: var(--sl-color-accent-high);
+}
+
+.sl-markdown-content .home-chapters li a[data-done]::after {
+  content: ' \2713';
+  font-weight: 400;
+  color: var(--sl-color-accent-high);
+}
+
+.hero-term pre + pre {
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: #8b949e;
+}
+
+.hero-term__link {
+  display: block;
+  padding: 0.7rem 1.4rem;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+  color: hsl(var(--hue) 90% 80%);
+}
+
+.hero-term__link::after {
+  content: ' \2192';
+}
+
+.hero-term__link:hover,
+.hero-term__link:focus-visible {
+  background: hsl(var(--hue) 60% 50% / 0.14);
+}
+
+div.topic .topic__title::after {
+  content: none;
+}
+

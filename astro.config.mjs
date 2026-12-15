@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { readFileSync } from 'node:fs';
 
 const section = (label, directory) => ({ label, items: [{ autogenerate: { directory } }] });
 
@@ -18,6 +19,7 @@ export default defineConfig({
 			lastUpdated: false,
 			customCss: ['./src/styles/custom.css'],
 			components: { Footer: './src/components/Footer.astro' },
+				head: [{ tag: 'script', content: readFileSync(new URL('./src/progress.js', import.meta.url), 'utf8') }],
 			sidebar: [
 				section('Mulai', 'getting-started'),
 				section('Query', 'query'),
