@@ -18,3 +18,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 - SQL_Join_-_01_A_Left_Join_B.svg by GermanX, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:SQL_Join_-_01_A_Left_Join_B.svg. Used unmodified in the chapter relations/join.
 - Acid_transaction_properties.svg by FeedMeGrapes, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Acid_transaction_properties.svg. Used unmodified in the chapter advanced/transactions.
 - PostgreSQL_B-tree.svg by Kelti, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:PostgreSQL_B-tree.svg. Used unmodified in the chapter advanced/index-performance.
+
+## Flow diagrams
+
+The flow diagrams in `src/assets/diagrams/` are laid out and rendered by [Graphviz](https://graphviz.org/) (EPL-1.0) through [@viz-js/viz](https://github.com/mdaines/viz-js) (MIT). Only the accent colours and the node labels are our own.
