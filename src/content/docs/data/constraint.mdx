@@ -1,17 +1,17 @@
 ---
-title: Constraint
-description: PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.
+title: "Constraints"
+description: "PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, and FOREIGN KEY in SQLite, including PRAGMA foreign_keys and how ON DELETE CASCADE differs from the default behavior."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Toko mau membuka fitur ulasan produk: bintangnya 1 sampai 5, dan tiap pelanggan cuma boleh mengulas satu produk sekali. Aturan kayak gini bisa dicek di kode aplikasi, tapi lebih aman kalau ditulis sebagai constraint di tabel, karena database menolak baris yang melanggar dari mana pun datangnya.
+The shop wants to open a product review feature: 1 to 5 stars, and each customer may review a product only once. Rules like this can be checked in application code, but it is safer to write them as constraints on the table, because the database rejects any row that breaks them, no matter where it comes from.
 
-## Tabel dengan aturan
+## A table with rules
 
-Tabel `reviews` di bawah memakai hampir semua jenis constraint sekaligus. Dataset toko dimuat dulu karena ulasan merujuk ke tabel `products` dan `customers`:
+The `reviews` table below uses almost every kind of constraint at once. The shop dataset is loaded first because reviews refer to the `products` and `customers` tables:
 
 ```sql
 .read shop.sql
@@ -35,11 +35,11 @@ SELECT * FROM reviews;
 +----+------------+-------------+-------+---------+
 ```
 
-`PRIMARY KEY` menandai kolom identitas tiap baris. `NOT NULL` mewajibkan kolom diisi, `CHECK` memeriksa nilainya, dan `DEFAULT` mengisi kolom yang dilewati, seperti `status` yang otomatis jadi `pending`. `UNIQUE (product_id, customer_id)` melarang pasangan yang sama muncul dua kali. Arti `REFERENCES` dan `ON DELETE CASCADE` dibahas di dua bagian terakhir.
+`PRIMARY KEY` marks the column that identifies each row. `NOT NULL` requires the column to be filled, `CHECK` tests its value, and `DEFAULT` fills a column that was skipped, like `status`, which automatically becomes `pending`. `UNIQUE (product_id, customer_id)` forbids the same pair from appearing twice. What `REFERENCES` and `ON DELETE CASCADE` mean is covered in the last two sections.
 
-## NOT NULL dan CHECK
+## NOT NULL and CHECK
 
-Ulasan tanpa bintang ditolak oleh `NOT NULL`:
+A review with no stars is rejected by `NOT NULL`:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id) VALUES (2, 1);
@@ -49,7 +49,7 @@ INSERT INTO reviews (product_id, customer_id) VALUES (2, 1);
 Error: NOT NULL constraint failed: reviews.stars
 ```
 
-Bintang 6 ditolak oleh `CHECK`, dan pesannya menuliskan kondisi yang dilanggar:
+A star count of 6 is rejected by `CHECK`, and the message spells out the condition that was broken:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (2, 1, 6);
@@ -59,11 +59,11 @@ INSERT INTO reviews (product_id, customer_id, stars) VALUES (2, 1, 6);
 Error: CHECK constraint failed: stars BETWEEN 1 AND 5
 ```
 
-`shop.sql` juga memakai `CHECK`, misalnya `price > 0` di tabel `products` dan daftar status yang sah di tabel `orders`.
+`shop.sql` also uses `CHECK`, for example `price > 0` in the `products` table and the list of valid statuses in the `orders` table.
 
-## PRIMARY KEY dan UNIQUE
+## PRIMARY KEY and UNIQUE
 
-Andi mencoba mengulas Gayo Arabica untuk kedua kalinya:
+Andi tries to review Gayo Arabica for the second time:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (1, 1, 4);
@@ -73,7 +73,7 @@ INSERT INTO reviews (product_id, customer_id, stars) VALUES (1, 1, 4);
 Error: UNIQUE constraint failed: reviews.product_id, reviews.customer_id
 ```
 
-Pelanggaran primary key dilaporkan dengan pesan yang mirip, karena primary key juga harus unik:
+A primary key violation is reported with a similar message, because a primary key must be unique too:
 
 ```sql title="error"
 INSERT INTO reviews (id, product_id, customer_id, stars) VALUES (1, 2, 2, 4);
@@ -83,11 +83,11 @@ INSERT INTO reviews (id, product_id, customer_id, stars) VALUES (1, 2, 2, 4);
 Error: UNIQUE constraint failed: reviews.id
 ```
 
-Satu hal yang sering mengejutkan: `UNIQUE` mengizinkan NULL lebih dari sekali, karena dua NULL nggak dianggap sama. Kolom `email` di tabel `customers` bersifat `UNIQUE`, tapi beberapa pelanggan tetap boleh nggak punya email.
+One thing that often surprises people: `UNIQUE` allows NULL more than once, because two NULLs aren't considered equal. The `email` column in the `customers` table is `UNIQUE`, but some customers may still have no email.
 
 ## FOREIGN KEY
 
-`REFERENCES products (id)` berarti `product_id` harus menunjuk ke produk yang ada. Masalahnya, SQLite nggak memeriksa aturan ini secara bawaan:
+`REFERENCES products (id)` means `product_id` must point to a product that exists. The catch is that SQLite doesn't check this rule by default:
 
 ```sql
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (99, 2, 4);
@@ -102,7 +102,7 @@ SELECT id, product_id, customer_id FROM reviews WHERE product_id = 99;
 +----+------------+-------------+
 ```
 
-Ulasan untuk produk 99 diterima, padahal produk itu nggak ada. Pemeriksaan foreign key baru aktif setelah `PRAGMA foreign_keys = ON`. Baris yang terlanjur masuk sebelumnya nggak dicek ulang. Baris yatim seperti ini, yang induknya nggak ada, bisa ditemukan dengan `PRAGMA foreign_key_check`:
+The review for product 99 is accepted even though that product doesn't exist. Foreign key checking only turns on after `PRAGMA foreign_keys = ON`. Rows that got in before that aren't checked again. An orphan row like this, whose parent doesn't exist, can be found with `PRAGMA foreign_key_check`:
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -118,7 +118,7 @@ DELETE FROM reviews WHERE id = 2;
 +---------+-------+----------+------+
 ```
 
-Hasilnya menunjuk baris nomor 2 di `reviews`, yang induknya di `products` nggak ada, lalu baris itu dihapus. Sekarang ulasan yatim yang sama ditolak:
+The result points to row number 2 in `reviews`, whose parent in `products` doesn't exist, and then that row is deleted. Now the same orphan review is rejected:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (99, 2, 4);
@@ -128,15 +128,15 @@ INSERT INTO reviews (product_id, customer_id, stars) VALUES (99, 2, 4);
 Error: FOREIGN KEY constraint failed
 ```
 
-Pesannya nggak menyebut kolom mana yang bermasalah, jadi kamu perlu mengecek sendiri nilai yang dimasukkan.
+The message doesn't say which column is the problem, so you need to check the values you entered yourself.
 
 <Aside type="caution">
-`PRAGMA foreign_keys = ON` cuma berlaku untuk koneksi yang menjalankannya. Jalankan lagi tiap kali membuka sqlite3, atau tambahkan baris itu ke `~/.sqliterc`. Di aplikasi, jalankan pragma ini sesaat setelah koneksi ke database dibuka.
+`PRAGMA foreign_keys = ON` only applies to the connection that ran it. Run it again every time you open sqlite3, or add the line to `~/.sqliterc`. In an application, run this pragma right after the connection to the database is opened.
 </Aside>
 
-## ON DELETE: menolak atau ikut menghapus
+## ON DELETE: refuse or delete along with it
 
-Apa yang terjadi kalau baris induk yang masih dirujuk dihapus? Tanpa aturan tambahan, SQLite menolaknya. Andi punya beberapa pesanan, jadi datanya nggak bisa dihapus:
+What happens when a parent row that is still referenced is deleted? Without extra rules, SQLite refuses. Andi has several orders, so his record can't be deleted:
 
 ```sql title="error"
 DELETE FROM customers WHERE id = 1;
@@ -146,7 +146,7 @@ DELETE FROM customers WHERE id = 1;
 Error: FOREIGN KEY constraint failed
 ```
 
-Perilaku bawaan ini (`NO ACTION`) melindungi riwayat pesanan dari penghapusan yang nggak sengaja. Kolom `product_id` di `reviews` memakai `ON DELETE CASCADE`, jadi menghapus produk ikut menghapus ulasannya. Cocoa Powder belum pernah dipesan, jadi produk itu boleh dihapus:
+This default behavior (`NO ACTION`) protects order history from accidental deletion. The `product_id` column in `reviews` uses `ON DELETE CASCADE`, so deleting a product also deletes its reviews. Cocoa Powder has never been ordered, so that product may be deleted:
 
 ```sql
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (10, 4, 3);
@@ -169,11 +169,11 @@ SELECT count(*) AS cocoa_reviews FROM reviews WHERE product_id = 10;
 +---------------+
 ```
 
-Ulasan Dewi untuk Cocoa Powder hilang bersama produknya. Pakai `CASCADE` untuk data yang memang nggak berarti tanpa induknya, kayak ulasan ini. Untuk pesanan, penolakan bawaan jauh lebih aman.
+Dewi's review of Cocoa Powder disappears along with the product. Use `CASCADE` for data that means nothing without its parent, like this review. For orders, the default refusal is much safer.
 
-## Ringkasan
+## Summary
 
-- `NOT NULL`, `CHECK`, `UNIQUE`, dan `PRIMARY KEY` menolak baris yang melanggar, dan pesan error-nya menyebut kolom atau kondisi yang dilanggar.
-- `DEFAULT` mengisi kolom yang dilewati `INSERT`, dan `UNIQUE` tetap mengizinkan banyak NULL.
-- Foreign key baru diperiksa setelah `PRAGMA foreign_keys = ON`, dan pengaturan itu berlaku per koneksi. `PRAGMA foreign_key_check` menemukan baris yatim yang terlanjur masuk.
-- Secara bawaan, baris induk yang masih dirujuk nggak bisa dihapus, sementara `ON DELETE CASCADE` ikut menghapus baris anaknya.
+- `NOT NULL`, `CHECK`, `UNIQUE`, and `PRIMARY KEY` reject rows that break them, and the error message names the column or condition that was broken.
+- `DEFAULT` fills a column skipped by `INSERT`, and `UNIQUE` still allows many NULLs.
+- Foreign keys are only checked after `PRAGMA foreign_keys = ON`, and that setting applies per connection. `PRAGMA foreign_key_check` finds orphan rows that got in earlier.
+- By default, a parent row that is still referenced can't be deleted, while `ON DELETE CASCADE` deletes the child rows along with it.

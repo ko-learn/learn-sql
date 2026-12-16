@@ -1,17 +1,17 @@
 ---
-title: Migrasi
-description: Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.
+title: "Migrations"
+description: "Change a database schema step by step with numbered migration files, record the version with PRAGMA user_version, and know the limits of ALTER TABLE in SQLite."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tabel `products` di aplikasimu dibuat tiga bulan lalu, dan sekarang butuh kolom `stock`. Database di server sudah berisi pesanan sungguhan, jadi tabelnya nggak bisa dihapus lalu dibuat ulang. Perubahan kayak gini ditulis sebagai migrasi, yaitu file SQL kecil yang dijalankan berurutan dan dicatat sudah sampai mana.
+The `products` table in your application was created three months ago, and now it needs a `stock` column. The database on the server already holds real orders, so the table can't be dropped and created again. A change like this is written as a migration: a small SQL file that runs in order, with a record of how far it has got.
 
-## File migrasi bernomor
+## Numbered migration files
 
-Tiap perubahan skema masuk ke file sendiri di folder `migrations/`, dengan nomor di depan namanya. Nomor tiga digit menjaga urutan saat nama file diurutkan sebagai teks, jadi `010` tetap datang setelah `009`. Bab ini nggak memakai dataset toko. Simpan dua file berikut di folder `migrations/`, lalu buka database kosong dari folder induknya, misalnya `sqlite3 practice.db`.
+Each schema change goes into its own file in the `migrations/` folder, with a number at the front of its name. Three digits keep the order when file names are sorted as text, so `010` still comes after `009`. This chapter doesn't use the shop dataset. Save the two files below in the `migrations/` folder, then open an empty database from its parent folder, for example `sqlite3 practice.db`.
 
 ```sql title="migrations/001_create_products.sql"
 CREATE TABLE products (
@@ -28,11 +28,11 @@ ALTER TABLE products ADD COLUMN stock INTEGER NOT NULL DEFAULT 0;
 PRAGMA user_version = 2;
 ```
 
-Baris terakhir tiap file mencatat nomor migrasinya. Begitu sebuah file sudah dijalankan di server, isinya jangan diubah lagi. Kesalahan diperbaiki lewat file baru dengan nomor berikutnya.
+The last line of each file records its migration number. Once a file has run on a server, don't change it again. Mistakes are fixed with a new file with the next number.
 
-## Versi di PRAGMA user_version
+## The version in PRAGMA user_version
 
-`PRAGMA user_version` membaca bilangan bulat yang disimpan di header file database. SQLite sendiri nggak memakainya, jadi aplikasi bebas menjadikannya nomor versi skema. Di database baru nilainya 0:
+`PRAGMA user_version` reads an integer stored in the header of the database file. SQLite doesn't use it itself, so an application is free to make it the schema version number. In a new database its value is 0:
 
 ```sql
 PRAGMA user_version;
@@ -55,11 +55,11 @@ PRAGMA user_version;
 +--------------+
 ```
 
-Dua produk tadi berperan sebagai data asli yang masuk setelah aplikasi berjalan. Skrip migrasi di aplikasi bekerja dengan logika yang sama: baca `user_version`, lalu jalankan file yang nomornya lebih besar satu per satu, masing-masing di dalam transaksi. Kalau sebuah file gagal di tengah, `ROLLBACK` ikut membatalkan perubahan `user_version`-nya, jadi versinya nggak pernah maju untuk migrasi yang setengah jadi.
+The two products above stand in for real data that came in after the application started running. A migration script in an application works on the same logic: read `user_version`, then run the files with a higher number one by one, each inside a transaction. If a file fails halfway, the `ROLLBACK` also cancels the `user_version` change, so the version never moves forward for a half-finished migration.
 
-## ALTER TABLE dan batasnya
+## ALTER TABLE and its limits
 
-Migrasi 002 menambah kolom `stock`. Tanpa `DEFAULT 0`, SQLite menolaknya, karena baris yang sudah ada butuh nilai untuk kolom `NOT NULL` itu:
+Migration 002 adds the `stock` column. Without `DEFAULT 0`, SQLite refuses, because the existing rows need a value for that `NOT NULL` column:
 
 ```sql title="error"
 ALTER TABLE products ADD COLUMN stock INTEGER NOT NULL;
@@ -83,7 +83,7 @@ SELECT id, name, stock FROM products;
 +----+--------------------------+-------+
 ```
 
-Kolom baru dari `ADD COLUMN` juga nggak boleh `PRIMARY KEY` atau `UNIQUE`, dan kalau tabelnya sudah berisi, nilai `DEFAULT`-nya harus tetap, jadi `DEFAULT CURRENT_TIMESTAMP` ditolak. Migrasi ketiga memakai dua perintah yang lebih baru, `RENAME COLUMN` (SQLite 3.25 ke atas) dan `DROP COLUMN` (3.35 ke atas):
+A new column from `ADD COLUMN` also can't be `PRIMARY KEY` or `UNIQUE`, and if the table already has rows, its `DEFAULT` value must be constant, so `DEFAULT CURRENT_TIMESTAMP` is rejected. The third migration uses two newer commands, `RENAME COLUMN` (SQLite 3.25 and later) and `DROP COLUMN` (3.35 and later):
 
 ```sql title="migrations/003_tidy_products.sql"
 ALTER TABLE products RENAME COLUMN name TO product_name;
@@ -112,29 +112,29 @@ PRAGMA user_version;
 +--------------+
 ```
 
-`DROP COLUMN` menolak kolom yang jadi `PRIMARY KEY`, punya `UNIQUE`, dipakai index, atau disebut di `CHECK` milik kolom lain. Mengganti tipe kolom atau menambah constraint ke kolom lama juga nggak bisa lewat `ALTER TABLE`. Untuk perubahan kayak gitu, buat tabel baru dengan bentuk yang benar, salin isinya dengan `INSERT INTO ... SELECT`, hapus tabel lama, lalu ganti nama tabel baru, semuanya di dalam satu transaksi.
+`DROP COLUMN` refuses a column that is a `PRIMARY KEY`, has a `UNIQUE`, is used by an index, or is mentioned in another column's `CHECK`. Changing a column's type or adding a constraint to an old column also can't be done with `ALTER TABLE`. For a change like that, create a new table with the right shape, copy the contents over with `INSERT INTO ... SELECT`, drop the old table, then rename the new one, all inside one transaction.
 
-## Cadangkan dulu
+## Back up first
 
-Migrasi yang keliru bisa menghapus data. Sebelum menjalankannya di server, cadangkan database dengan `.backup` di sqlite3. Perintah ini aman dipakai walaupun ada program lain yang sedang membuka database itu:
+A wrong migration can destroy data. Before running it on a server, back up the database with `.backup` in sqlite3. This command is safe to use even while another program has the database open:
 
 ```text title="sqlite3"
 .backup shop-before-migration.db
 ```
 
-Kalau migrasinya berantakan, `.restore shop-before-migration.db` mengembalikan isi database ke kondisi saat dicadangkan.
+If the migration goes wrong, `.restore shop-before-migration.db` returns the database to how it was when it was backed up.
 
-## Maju terus atau bisa mundur
+## Forward only or reversible
 
-Sebagian framework memasangkan tiap migrasi dengan skrip down yang membatalkannya. Masalahnya, nggak semua migrasi bisa dibalik. Down untuk migrasi 003 bisa menambahkan lagi kolom `notes`, tapi isinya udah hilang dan nggak bakal kembali. Karena itu banyak tim memilih forward-only: migrasi yang salah diperbaiki dengan migrasi berikutnya, dan data yang rusak dipulihkan dari cadangan.
+Some frameworks pair every migration with a down script that undoes it. The problem is that not every migration can be reversed. The down for migration 003 can add the `notes` column back, but its contents are already gone and won't return. That is why many teams choose forward-only: a wrong migration is fixed with the next migration, and damaged data is restored from a backup.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Baris `DROP TABLE`, `DROP COLUMN`, atau `DELETE` di file migrasi buatan agent menghapus data, jadi alasannya harus kamu setujui dulu. Jalankan migrasinya di salinan, misalnya `cp practice.db trial.db` lalu `sqlite3 trial.db ".read migrations/004_tambah_diskon.sql"`, dan bandingkan `SELECT count(*)` tabel-tabel penting sebelum dan sesudahnya. Terakhir, `PRAGMA user_version;` harus menunjukkan nomor file migrasi terakhir.
+<Aside type="tip" title="If an AI agent does the work">
+A `DROP TABLE`, `DROP COLUMN`, or `DELETE` line in a migration file written by an agent destroys data, so you need to agree with the reason first. Run the migration on a copy, for example `cp practice.db trial.db` then `sqlite3 trial.db ".read migrations/004_add_discount.sql"`, and compare `SELECT count(*)` of the important tables before and after. Finally, `PRAGMA user_version;` should show the number of the last migration file.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Tiap perubahan skema ditulis sebagai file migrasi bernomor yang dijalankan berurutan dan nggak diubah lagi setelah dipakai.
-- `PRAGMA user_version` menyimpan nomor migrasi terakhir, jadi skrip migrasi tahu file mana yang belum dijalankan.
-- `ADD COLUMN`, `RENAME COLUMN` (3.25+), dan `DROP COLUMN` (3.35+) punya batas. Perubahan lain butuh tabel baru yang diisi salinan data lama.
-- Cadangkan database sebelum migrasi, dan perbaiki migrasi yang salah dengan migrasi baru.
+- Every schema change is written as a numbered migration file that runs in order and isn't changed once it has been used.
+- `PRAGMA user_version` stores the last migration number, so a migration script knows which files haven't run yet.
+- `ADD COLUMN`, `RENAME COLUMN` (3.25+), and `DROP COLUMN` (3.35+) have limits. Other changes need a new table filled with a copy of the old data.
+- Back up the database before a migration, and fix a wrong migration with a new one.

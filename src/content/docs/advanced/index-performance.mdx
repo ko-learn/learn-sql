@@ -1,17 +1,17 @@
 ---
-title: Index dan Performa
-description: Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.
+title: "Indexes and Performance"
+description: "How an index speeds up lookups, how to read EXPLAIN QUERY PLAN before and after CREATE INDEX, column order in a composite index, and what an index costs."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Dengan 12 pesanan, query apa pun selesai seketika. Lain ceritanya kalau `orders` sudah berisi dua juta baris dan halaman riwayat pesanan dibuka ribuan kali sehari. Tanpa index, tiap kali halaman itu dibuka, SQLite harus membaca semua baris untuk menemukan pesanan milik satu pelanggan.
+With 12 orders, any query finishes instantly. It's different once `orders` holds two million rows and the order history page is opened thousands of times a day. Without an index, every time that page opens, SQLite has to read every row to find the orders of one customer.
 
-## SCAN dan SEARCH
+## SCAN and SEARCH
 
-`EXPLAIN QUERY PLAN` di depan sebuah query menampilkan rencana SQLite untuk menjalankannya, tanpa menjalankan query itu sendiri:
+Putting `EXPLAIN QUERY PLAN` in front of a query shows SQLite's plan for running it, without running the query itself:
 
 ```sql
 .read shop.sql
@@ -29,17 +29,17 @@ QUERY PLAN
 `--SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)
 ```
 
-`SCAN orders` berarti seluruh tabel dibaca dari awal sampai akhir, dan tiap baris dicek satu per satu. Pencarian lewat `id` justru jadi `SEARCH`. SQLite menyimpan baris tabel dalam B-tree yang terurut menurut `rowid`, dan kolom `id INTEGER PRIMARY KEY` jadi nama lain untuk `rowid` itu. Karena terurut, SQLite bisa langsung melompat ke baris nomor 7, kayak membuka kamus di halaman yang tepat tanpa membaca dari halaman pertama.
+`SCAN orders` means the whole table is read from start to end, and each row is checked one by one. A lookup by `id` becomes a `SEARCH` instead. SQLite stores table rows in a B-tree sorted by `rowid`, and a column declared `id INTEGER PRIMARY KEY` is just another name for that `rowid`. Because it is sorted, SQLite can jump straight to row number 7, like opening a dictionary at the right page instead of reading from page one.
 
-## Membuat index
+## Creating an index
 
-Index menyimpan nilai satu kolom atau lebih dalam B-tree terpisah yang juga terurut, dan tiap entrinya menunjuk ke `rowid` barisnya. Buat index untuk `customer_id`, lalu periksa rencananya lagi:
+An index stores the values of one or more columns in a separate sorted B-tree, and each entry points to the `rowid` of its row. Create an index on `customer_id`, then check the plan again:
 
-Gambar berikut memperlihatkan bentuk sebuah B-tree: halaman internal di atas, halaman daun di bawah.
+The picture below shows the shape of a B-tree: internal pages on top, leaf pages at the bottom.
 
 ![B-tree index](../../../assets/diagrams/btree-index.svg)
 
-Gambar: [Kelti](https://commons.wikimedia.org/wiki/File:PostgreSQL_B-tree.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Image: [Kelti](https://commons.wikimedia.org/wiki/File:PostgreSQL_B-tree.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ```sql
 CREATE INDEX idx_orders_customer ON orders (customer_id);
@@ -52,11 +52,11 @@ QUERY PLAN
 `--SEARCH orders USING INDEX idx_orders_customer (customer_id=?)
 ```
 
-Sekarang SQLite mencari angka 1 di index, mendapat `rowid` ketiga pesanan Andi, lalu mengambil barisnya langsung. Versi SQLite yang lama menulis `SCAN TABLE orders` dan `SEARCH TABLE orders`, tapi artinya sama.
+Now SQLite looks up the number 1 in the index, gets the `rowid` of Andi's three orders, and fetches those rows directly. Older versions of SQLite write `SCAN TABLE orders` and `SEARCH TABLE orders`, but the meaning is the same.
 
-## Index komposit
+## Composite indexes
 
-Index juga bisa memuat beberapa kolom, dan urutannya menentukan query mana yang terbantu. Bayangkan daftar siswa yang diurutkan menurut kelas, lalu nama. Mencari Budi di kelas 7B itu cepat, tapi mencari semua siswa bernama Budi tetap harus membaca seluruh daftar.
+An index can also hold several columns, and their order decides which queries it helps. Picture a list of students sorted by class, then by name. Finding Budi in class 7B is quick, but finding every student named Budi still means reading the whole list.
 
 ```sql
 CREATE INDEX idx_orders_status_date ON orders (status, order_date);
@@ -79,11 +79,11 @@ QUERY PLAN
 `--SCAN orders
 ```
 
-Index ini terurut menurut `status` dulu, baru `order_date` di dalam tiap status. Query yang menyaring `status` bisa memakainya, dengan atau tanpa `order_date`. Query yang cuma menyaring `order_date` kembali ke `SCAN`, karena tanggal yang dicari tersebar di semua bagian index. Jadi taruh kolom yang biasa dibandingkan dengan `=` di depan.
+This index is sorted by `status` first, then by `order_date` inside each status. A query that filters on `status` can use it, with or without `order_date`. A query that only filters on `order_date` goes back to `SCAN`, because the dates it wants are scattered across every part of the index. So put the columns you usually compare with `=` first.
 
-## Saat index nggak terpakai
+## When an index isn't used
 
-Kolom `email` punya constraint `UNIQUE`, dan SQLite otomatis membuat index untuknya. Index itu cuma terpakai selama kolomnya dibandingkan apa adanya:
+The `email` column has a `UNIQUE` constraint, and SQLite creates an index for it automatically. That index is only used while the column is compared as it is:
 
 ```sql
 EXPLAIN QUERY PLAN
@@ -100,7 +100,7 @@ QUERY PLAN
 `--SCAN customers
 ```
 
-Index menyimpan nilai `email`, bukan hasil `lower(email)`, jadi begitu kolomnya dibungkus fungsi, SQLite harus menghitungnya untuk tiap baris. Pola `LIKE` yang diawali `%` bernasib sama. Index terurut dari huruf pertama, sementara `'%Powder%'` nggak punya huruf pertama yang pasti:
+The index stores the `email` values, not the results of `lower(email)`, so once the column is wrapped in a function, SQLite has to compute it for every row. A `LIKE` pattern that starts with `%` has the same problem. The index is sorted from the first letter, and `'%Powder%'` has no fixed first letter:
 
 ```sql
 CREATE INDEX idx_products_name ON products (name);
@@ -113,9 +113,9 @@ QUERY PLAN
 `--SCAN products
 ```
 
-## Ongkos sebuah index
+## What an index costs
 
-Tiap `INSERT`, `UPDATE`, dan `DELETE` harus ikut memperbarui semua index di tabelnya, dan tiap index memakan tempat sendiri di file database. Daftar index yang ada bisa dibaca dari `sqlite_schema`:
+Every `INSERT`, `UPDATE`, and `DELETE` has to update all the indexes on its table too, and each index takes up its own space in the database file. The list of existing indexes can be read from `sqlite_schema`:
 
 ```sql
 SELECT name, tbl_name FROM sqlite_schema WHERE type = 'index' ORDER BY tbl_name, name;
@@ -133,15 +133,15 @@ SELECT name, tbl_name FROM sqlite_schema WHERE type = 'index' ORDER BY tbl_name,
 +--------------------------------+-------------+
 ```
 
-Dua index berawalan `sqlite_autoindex_` dibuat SQLite untuk primary key gabungan di `order_items` dan kolom `UNIQUE` di `customers`. Sisanya dibuat di bab ini. Buat index untuk kolom yang sering muncul di `WHERE`, `JOIN ... ON`, atau `ORDER BY`, dan hapus index yang nggak pernah dipakai dengan `DROP INDEX`.
+The two indexes starting with `sqlite_autoindex_` were created by SQLite for the composite primary key in `order_items` and the `UNIQUE` column in `customers`. The rest were created in this chapter. Create indexes for columns that often appear in `WHERE`, `JOIN ... ON`, or `ORDER BY`, and remove indexes that are never used with `DROP INDEX`.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent bilang query-nya jadi lebih cepat, minta output `EXPLAIN QUERY PLAN` sebelum dan sesudah perubahan. Di baris untuk tabel yang besar, `SCAN` harus berganti jadi `SEARCH ... USING INDEX`, dan nama index-nya harus index yang baru dibuat agent. Kalau agent menambah beberapa index sekaligus, tanyakan query mana yang memakai masing-masing. Index yang nggak muncul di rencana query mana pun cuma memperlambat penulisan.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent says the query got faster, ask for the `EXPLAIN QUERY PLAN` output from before and after the change. On the line for the large table, `SCAN` should have turned into `SEARCH ... USING INDEX`, and the index name should be the one the agent just created. If the agent adds several indexes at once, ask which query uses each of them. An index that appears in no query plan only slows down writes.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Index menyimpan nilai kolom dalam B-tree yang terurut, jadi SQLite bisa `SEARCH` langsung ke baris yang cocok tanpa `SCAN` seluruh tabel.
-- `EXPLAIN QUERY PLAN` menunjukkan apakah sebuah query memakai index. Bandingkan rencananya sebelum dan sesudah index dibuat.
-- Index komposit terpakai mulai dari kolom paling kiri. Fungsi pada kolom dan `LIKE` yang diawali `%` nggak bisa memakai index biasa.
-- Tiap index memperlambat penulisan dan makan tempat, jadi buat seperlunya.
+- An index stores column values in a sorted B-tree, so SQLite can `SEARCH` straight to the matching rows without a `SCAN` of the whole table.
+- `EXPLAIN QUERY PLAN` shows whether a query uses an index. Compare the plan before and after you create the index.
+- A composite index is used starting from its leftmost column. A function on a column and a `LIKE` that starts with `%` can't use an ordinary index.
+- Every index slows down writes and takes up space, so create only the ones you need.

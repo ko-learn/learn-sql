@@ -1,17 +1,17 @@
 ---
-title: SQL di Kode Aplikasi
-description: Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.
+title: "SQL in Application Code"
+description: "Run queries from Node.js with the built-in node:sqlite module, pass values as parameters, the danger of joining SQL strings, and transactions in code."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Di aplikasi sungguhan, query dikirim oleh kode, nggak diketik di prompt `sqlite>`, dan nilainya sering datang dari pengguna: kata kunci pencarian, nomor produk di keranjang, alamat email di form pendaftaran.
+In a real application, queries are sent by code, not typed at the `sqlite>` prompt, and the values often come from users: a search keyword, a product number in a cart, an email address on a sign-up form.
 
-## Membuka database dari Node.js
+## Opening a database from Node.js
 
-Node.js 22.13 ke atas membawa modul `node:sqlite`, jadi kamu nggak perlu memasang paket apa pun. Program di bawah membuat database di memori, memuat `shop.sql`, lalu menjalankan dua query:
+Node.js 22.13 and later ships the `node:sqlite` module, so you don't need to install any package. The program below creates a database in memory, loads `shop.sql`, then runs two queries:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -35,11 +35,11 @@ Tea Kayu Aro Black 100g: 32000
 Dewi Anggraini lives in Bandung
 ```
 
-`exec` menjalankan banyak perintah sekaligus tanpa mengembalikan hasil, cocok untuk file kayak `shop.sql`. `prepare` mengubah satu perintah SQL jadi statement yang siap dipakai. Dari statement itu, `all()` mengembalikan semua baris sebagai array objek, sementara `get()` cuma baris pertama, atau `undefined` kalau nggak ada yang cocok. Untuk menyimpan ke file, ganti `':memory:'` dengan nama file seperti `'shop.db'`. Di sebagian versi Node.js, modul ini masih berlabel eksperimental dan bisa mencetak `ExperimentalWarning` saat dipakai.
+`exec` runs many commands at once without returning results, which suits a file like `shop.sql`. `prepare` turns one SQL command into a statement ready for use. From that statement, `all()` returns every row as an array of objects, while `get()` returns only the first row, or `undefined` if nothing matches. To save to a file, replace `':memory:'` with a file name like `'shop.db'`. In some Node.js versions this module is still labeled experimental and may print an `ExperimentalWarning` when used.
 
-## Parameter
+## Parameters
 
-Nilai yang berubah-ubah jangan ditulis langsung di teks SQL. Tulis `?` sebagai tempatnya, lalu kirim nilainya saat statement dijalankan:
+Don't write changing values straight into the SQL text. Write `?` as a placeholder, then pass the values when the statement runs:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -63,11 +63,11 @@ Fitri Handayani
 Sari Wulandari
 ```
 
-Statement `murah` dipakai dua kali dengan nilai berbeda. Parameter bernama kayak `:city` diisi lewat objek, dan lebih gampang dibaca kalau nilainya banyak. Bahasa lain punya driver dengan pola yang sama, misalnya modul `sqlite3` bawaan Python yang juga memakai `?`.
+The `cheap` statement is used twice with different values. Named parameters like `:city` are filled through an object, and are easier to read when there are many values. Other languages have drivers with the same pattern, for example Python's built-in `sqlite3` module, which also uses `?`.
 
-## Bahaya menyambung string
+## The danger of joining strings
 
-Misalkan ada fitur pencarian pelanggan per kota, dan nama kotanya diambil dari input pengguna. Kode yang menyambung input itu ke teks SQL bakal menjalankan apa pun yang diketik pengguna:
+Say there is a feature to search customers by city, and the city name comes from user input. Code that joins that input into the SQL text will run whatever the user types:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -92,11 +92,11 @@ concatenated: 8 rows
 parameter: 0 rows
 ```
 
-Tanda kutip di input menutup string lebih awal, dan sisanya, `OR '1'='1'`, jadi syarat yang selalu benar. Nama dan email semua pelanggan pun bocor. Serangan ini disebut SQL injection. Dengan parameter, input dikirim terpisah dari teks SQL dan dibandingkan apa adanya sebagai string, jadi nggak ada kota yang cocok.
+The quote in the input closes the string early, and the rest, `OR '1'='1'`, becomes a condition that is always true. The names and emails of every customer leak out. This attack is called SQL injection. With a parameter, the input is sent separately from the SQL text and compared as a plain string, so no city matches.
 
-## Transaksi di kode
+## Transactions in code
 
-Polanya sama dengan di bab [Transaksi](../../advanced/transactions/): `BEGIN`, jalankan semua langkah, lalu `COMMIT` kalau lancar. Bedanya, `ROLLBACK` ditaruh di blok `catch`, jadi error apa pun di tengah jalan membatalkan semuanya:
+The pattern is the same as in the chapter [Transactions](../../advanced/transactions/): `BEGIN`, run every step, then `COMMIT` if all goes well. The difference is that `ROLLBACK` goes in the `catch` block, so any error along the way cancels everything:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -145,15 +145,15 @@ order 14 cancelled: not enough stock for product 3
 grinder stock: 3, order count: 13
 ```
 
-Pesanan 14 sempat mengurangi stok Manual Grinder sebelum gagal di Coffee Toraja, yang stoknya 0. `ROLLBACK` mengembalikan stok itu, jadi Grinder tetap 3 dan jumlah pesanan berhenti di 13. Perintah yang nggak mengembalikan baris dijalankan dengan `run()`, dan hasilnya memuat `changes`, jumlah baris yang berubah. Syarat `stock >= ?` di `UPDATE` sekaligus mencegah stok minus: kalau stoknya kurang, nggak ada baris yang berubah, dan `changes` bernilai 0.
+Order 14 reduced the Manual Grinder stock for a moment before failing at Coffee Toraja, whose stock is 0. `ROLLBACK` brings that stock back, so the Grinder stays at 3 and the number of orders stops at 13. A command that returns no rows is run with `run()`, and its result holds `changes`, the number of rows that changed. The `stock >= ?` condition in the `UPDATE` also prevents negative stock: if the stock is too low, no row changes, and `changes` is 0.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari SQL yang dirakit dari template string di kode buatan agent, misalnya dengan `grep -rn '${' src/ | grep -iE 'select|insert|update|delete'`, lalu cari juga potongan SQL yang disambung dengan `+`. Di tiap temuan, nilai dari pengguna harus masuk lewat `?` atau parameter bernama, dan jumlah `?` harus sama dengan jumlah nilai yang dikirim. Parameter cuma bisa menggantikan nilai, bukan nama tabel atau kolom. Kalau ada `ORDER BY ${column}`, `column` harus dipilih dari daftar nama tetap di kode, bukan diteruskan mentah dari request.
+<Aside type="tip" title="If an AI agent does the work">
+Look for SQL assembled from template strings in the code an agent wrote, for example with `grep -rn '${' src/ | grep -iE 'select|insert|update|delete'`, then also look for SQL pieces joined with `+`. At every hit, values from the user must go in through `?` or a named parameter, and the number of `?` must equal the number of values passed. A parameter can only replace a value, not a table or column name. If there is an `ORDER BY ${column}`, `column` must be chosen from a fixed list of names in the code, not passed straight from the request.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `node:sqlite` (Node.js 22.13 ke atas) menyediakan `DatabaseSync`, `exec` untuk skrip, dan `prepare` dengan `all`, `get`, atau `run` untuk satu perintah.
-- Nilai dari luar dikirim lewat `?` atau parameter bernama, nggak pernah disambung ke teks SQL.
-- Menyambung input ke SQL membuka jalan buat SQL injection, kayak `x' OR '1'='1` yang membocorkan semua baris.
-- Di kode, `ROLLBACK` diletakkan di `catch`, jadi kegagalan di langkah mana pun membatalkan seluruh transaksi.
+- `node:sqlite` (Node.js 22.13 and later) provides `DatabaseSync`, `exec` for scripts, and `prepare` with `all`, `get`, or `run` for a single command.
+- Values from outside go in through `?` or named parameters, and are never joined into the SQL text.
+- Joining input into SQL opens the door to SQL injection, like `x' OR '1'='1` leaking every row.
+- In code, `ROLLBACK` goes in the `catch`, so a failure at any step cancels the whole transaction.

@@ -1,15 +1,15 @@
 ---
-title: Subquery dan CTE
-description: Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.
+title: "Subqueries and CTEs"
+description: "Use the result of one query inside another, check whether rows exist with EXISTS, and break a long query into named steps with WITH."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Pertanyaan "produk mana yang harganya di atas rata-rata?" sebenarnya dua langkah: hitung rata-ratanya, lalu cari produk yang melewatinya. Kamu bisa menjalankan dua query dan menyalin angkanya, atau menaruh query pertama di dalam query kedua.
+The question "which products cost more than average?" is really two steps: work out the average, then find the products above it. You could run two queries and copy the number across, or put the first query inside the second.
 
-## Subquery satu nilai
+## A single-value subquery
 
 ```sql
 .read shop.sql
@@ -30,10 +30,10 @@ ORDER BY price DESC;
 +--------------------------+--------+
 ```
 
-Query di dalam kurung disebut subquery. SQLite menghitungnya lebih dulu, mendapat 84200.0, lalu memakai angka itu di `WHERE`. Kalau besok ada produk baru, rata-ratanya ikut menyesuaikan tanpa ada angka yang perlu kamu ketik ulang.
+The query in parentheses is called a subquery. SQLite works it out first, gets 84200.0, then uses that number in the `WHERE`. If a new product is added tomorrow, the average adjusts with it, and there is no number for you to retype.
 
 <Aside type="caution">
-SQLite nggak protes kalau subquery yang dipakai sebagai satu nilai ternyata menghasilkan banyak baris. Yang dipakai cuma baris pertama:
+SQLite doesn't complain if a subquery used as a single value turns out to return many rows. It only uses the first row:
 
 ```sql
 SELECT (SELECT price FROM products WHERE category = 'coffee') AS coffee_price;
@@ -47,12 +47,12 @@ SELECT (SELECT price FROM products WHERE category = 'coffee') AS coffee_price;
 +--------------+
 ```
 
-Ada tiga produk kopi, tapi hasilnya diam-diam satu angka. PostgreSQL menolak query kayak gini, jadi di SQLite kamu sendiri yang harus menjaga agar subquery itu cuma menghasilkan satu nilai, misalnya lewat fungsi agregat.
+There are three coffee products, but the result quietly comes out as one number. PostgreSQL rejects a query like this, so in SQLite you have to make sure yourself that the subquery produces only one value, for example with an aggregate function.
 </Aside>
 
-## IN dan NOT EXISTS
+## IN and NOT EXISTS
 
-Subquery yang menghasilkan satu kolom berisi banyak baris cocok dipakai dengan `IN`. Siapa aja yang pesanannya sedang dikirim?
+A subquery that returns one column with many rows fits well with `IN`. Whose orders are currently being shipped?
 
 ```sql
 SELECT name, city
@@ -71,7 +71,7 @@ ORDER BY name;
 +-----------------+---------+
 ```
 
-Pertanyaan kebalikannya, "produk mana yang belum pernah dipesan?", lebih aman dijawab dengan `NOT EXISTS`. `EXISTS` bernilai benar kalau subquery-nya menghasilkan minimal satu baris, jadi isi `SELECT`-nya nggak penting dan biasanya cukup ditulis `SELECT 1`:
+The opposite question, "which products have never been ordered?", is answered more safely with `NOT EXISTS`. `EXISTS` is true when its subquery returns at least one row, so what is in its `SELECT` doesn't matter, and `SELECT 1` is usually enough:
 
 ```sql
 SELECT p.name
@@ -89,11 +89,11 @@ WHERE NOT EXISTS (
 +-------------------+
 ```
 
-`NOT IN` juga bisa menjawabnya, tapi hasilnya langsung kosong begitu subquery-nya mengandung satu NULL saja (lihat bab [NULL](../../query/null/)). `NOT EXISTS` nggak punya jebakan itu.
+`NOT IN` can answer it too, but the result becomes empty as soon as the subquery contains a single NULL (see the chapter [NULL](../../query/null/)). `NOT EXISTS` doesn't have that trap.
 
-## Subquery berkorelasi
+## Correlated subqueries
 
-Subquery `NOT EXISTS` tadi menyebut `p.id`, kolom milik query luar. Subquery kayak gini disebut berkorelasi, dan hasilnya bisa berbeda untuk tiap baris luar, karena nilainya bergantung pada baris itu. Pola ini bisa membandingkan tiap produk dengan rata-rata kategorinya sendiri:
+The `NOT EXISTS` subquery above mentions `p.id`, a column of the outer query. A subquery like this is called correlated, and its result can be different for each outer row, because its value depends on that row. This pattern can compare each product with the average of its own category:
 
 ```sql
 SELECT name, category, price
@@ -113,11 +113,11 @@ WHERE price > (SELECT avg(price) FROM products WHERE category = p.category);
 +--------------------------+-----------+--------+
 ```
 
-Untuk Coffee Toraja, subquery menghitung rata-rata kategori kopi, sekitar 77333. Untuk Tea Kayu Aro Black, yang dihitung rata-rata teh, yaitu 30000. Cocoa Powder ikut lolos karena 42000 di atas rata-rata pelengkap, walaupun jauh di bawah rata-rata seluruh toko.
+For Coffee Toraja, the subquery works out the average of the coffee category, about 77333. For Tea Kayu Aro Black, it works out the tea average, which is 30000. Cocoa Powder passes too because 42000 is above the average of the extras, even though it is far below the average of the whole shop.
 
-## WITH untuk menamai langkah
+## WITH to name the steps
 
-Subquery yang bersarang cepat susah dibaca. `WITH` memberi nama pada tiap langkah, dan nama itu bisa dipakai seperti tabel biasa di langkah berikutnya. Contoh ini mencari pesanan yang nilainya di atas rata-rata nilai pesanan:
+Nested subqueries get hard to read quickly. `WITH` gives each step a name, and that name can be used like an ordinary table in the next step. This example finds orders whose value is above the average order value:
 
 ```sql
 WITH active_orders AS (
@@ -148,11 +148,11 @@ ORDER BY total DESC;
 +----------+--------+
 ```
 
-Tiap langkah bernama ini disebut CTE (common table expression). `order_totals` memakai `active_orders`, lalu query utama memakai `order_totals` dua kali: sebagai sumber baris dan buat menghitung rata-ratanya, sekitar 188 ribu. CTE cuma hidup selama query berjalan, jadi nggak ada tabel yang tertinggal setelahnya.
+Each named step is called a CTE (common table expression). `order_totals` uses `active_orders`, then the main query uses `order_totals` twice: as the source of rows and to work out their average, about 188 thousand. A CTE only lives while the query runs, so no table is left behind afterward.
 
-## CTE rekursif
+## Recursive CTEs
 
-Laporan harian yang dibuat langsung dari `orders` bakal melompati hari tanpa pesanan. CTE rekursif bisa membuat deretan tanggalnya sendiri, lalu deretan itu di-join ke `orders`:
+A daily report built straight from `orders` will skip days with no orders. A recursive CTE can generate its own series of dates, which is then joined to `orders`:
 
 ```sql
 WITH RECURSIVE week(day) AS (
@@ -181,11 +181,11 @@ ORDER BY m.day;
 +------------+-------------+
 ```
 
-`SELECT '2026-02-09'` jadi titik awal. Bagian setelah `UNION ALL` mengambil baris yang baru dihasilkan, menambah satu hari, dan berhenti begitu syarat `day < '2026-02-15'` nggak terpenuhi lagi. Tanpa syarat itu, query-nya jalan terus sampai kamu menghentikannya. Hasilnya tujuh hari dari Senin sampai Minggu, lima di antaranya tanpa pesanan.
+`SELECT '2026-02-09'` is the starting point. The part after `UNION ALL` takes the row just produced, adds one day, and stops once the condition `day < '2026-02-15'` is no longer met. Without that condition, the query would run forever until you stopped it. The result is seven days from Monday to Sunday, five of them with no orders.
 
-## Ringkasan
+## Summary
 
-- Subquery bisa menghasilkan satu nilai untuk dibandingkan atau satu kolom untuk `IN`. Kalau subquery satu nilai ternyata menghasilkan banyak baris, SQLite diam-diam memakai baris pertama.
-- `NOT EXISTS` mencari baris yang nggak punya pasangan tanpa terjebak NULL seperti `NOT IN`.
-- Subquery berkorelasi menyebut kolom query luar dan dihitung ulang untuk tiap baris.
-- `WITH` memberi nama pada langkah-langkah query, dan `WITH RECURSIVE` bisa membuat deretan nilai kayak daftar tanggal.
+- A subquery can produce a single value to compare with or a single column for `IN`. If a single-value subquery turns out to return many rows, SQLite quietly uses the first one.
+- `NOT EXISTS` finds rows with no match without falling into the NULL trap that `NOT IN` has.
+- A correlated subquery mentions columns of the outer query and is worked out again for each row.
+- `WITH` names the steps of a query, and `WITH RECURSIVE` can generate a series of values like a list of dates.

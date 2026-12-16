@@ -1,17 +1,17 @@
 ---
-title: INSERT, UPDATE, DELETE
-description: Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.
+title: "INSERT, UPDATE, DELETE"
+description: "Add, change, and delete rows safely, use RETURNING, try commands inside a transaction, and upsert with ON CONFLICT."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kopi baru masuk katalog, harga teh naik, dan satu produk berhenti dijual. Tiga kejadian itu dicatat dengan `INSERT`, `UPDATE`, dan `DELETE`, dan beda dengan `SELECT`, ketiganya mengubah isi tabel, jadi salah sedikit bisa berakibat besar.
+A new coffee enters the catalog, tea prices go up, and one product stops being sold. Those three events are recorded with `INSERT`, `UPDATE`, and `DELETE`. Unlike `SELECT`, all three change what is in the table, so a small mistake can have big consequences.
 
-## Menambah baris dengan INSERT
+## Adding rows with INSERT
 
-Tulis daftar kolom setelah nama tabel, lalu nilainya dengan urutan yang sama. Kolom yang nggak disebut diisi nilai default-nya, atau NULL kalau nggak punya default:
+Write the list of columns after the table name, then the values in the same order. A column you don't mention gets its default value, or NULL if it has no default:
 
 ```sql
 .read shop.sql
@@ -33,9 +33,9 @@ SELECT id, name, price, stock FROM products WHERE id > 10;
 +----+-----------------------+--------+-------+
 ```
 
-Dripper V60 dapat stok 0 karena `shop.sql` mendefinisikan kolom `stock` dengan `DEFAULT 0`. Daftar kolom memang boleh dilewati, tapi query-mu jadi bergantung pada urutan kolom di tabel, dan bakal rusak begitu tabelnya diubah.
+The Dripper V60 gets a stock of 0 because `shop.sql` defines the `stock` column with `DEFAULT 0`. You may skip the column list, but then your query depends on the column order of the table, and it breaks as soon as the table changes.
 
-Beberapa baris bisa masuk lewat satu `INSERT`. Tambahan `RETURNING` mengembalikan baris yang baru dibuat, termasuk `id` yang diisi otomatis, jadi aplikasimu nggak perlu query kedua buat mencari tahu nomornya:
+Several rows can go in with one `INSERT`. Adding `RETURNING` gives back the newly created rows, including the automatically filled `id`, so your application doesn't need a second query to find out the number:
 
 ```sql
 INSERT INTO products (name, category, price, stock)
@@ -53,11 +53,11 @@ RETURNING id, name;
 +----+---------------------+
 ```
 
-`RETURNING` ada sejak SQLite 3.35 dan juga bisa dipakai di `UPDATE` dan `DELETE`.
+`RETURNING` has been in SQLite since 3.35 and can also be used with `UPDATE` and `DELETE`.
 
-## Mengubah baris dengan UPDATE
+## Changing rows with UPDATE
 
-Harga semua teh naik 10%. Sebelum mengubah apa pun, jalankan `SELECT` dengan `WHERE` yang sama, biar kamu tahu persis baris mana yang bakal kena:
+All teas go up 10%. Before changing anything, run a `SELECT` with the same `WHERE`, so you know exactly which rows will be affected:
 
 ```sql
 SELECT id, name, price FROM products WHERE category = 'tea';
@@ -73,7 +73,7 @@ SELECT id, name, price FROM products WHERE category = 'tea';
 +----+-------------------------+-------+
 ```
 
-Tiga baris, sesuai harapan. Baru setelah itu jalankan `UPDATE`. Nilai baru di `SET` boleh dihitung dari nilai lama:
+Three rows, as expected. Only then run the `UPDATE`. The new value in `SET` may be worked out from the old value:
 
 ```sql
 UPDATE products
@@ -92,11 +92,11 @@ RETURNING id, name, price;
 +----+-------------------------+-------+
 ```
 
-Perkaliannya ditulis sebelum pembagian dan memakai bilangan bulat, jadi harganya tetap berupa bilangan bulat. Kalau ada beberapa kolom yang berubah, pisahkan dengan koma: `SET price = 30000, stock = 40`.
+The multiplication is written before the division and uses whole numbers, so the prices stay whole numbers. If several columns change, separate them with commas: `SET price = 30000, stock = 40`.
 
-## Menghapus baris dengan DELETE
+## Deleting rows with DELETE
 
-Vanilla Syrup batal dijual. Hapus berdasarkan `id`, karena kolom itu pasti menunjuk tepat satu baris:
+Vanilla Syrup is no longer sold. Delete by `id`, because that column points to exactly one row:
 
 ```sql
 DELETE FROM products WHERE id = 14 RETURNING id, name;
@@ -110,9 +110,9 @@ DELETE FROM products WHERE id = 14 RETURNING id, name;
 +----+---------------------+
 ```
 
-## Kalau WHERE-nya lupa
+## When you forget the WHERE
 
-`UPDATE` dan `DELETE` tanpa `WHERE` berlaku untuk semua baris, dan SQLite nggak bertanya dulu. Cara aman mencobanya ada di dalam transaksi: `BEGIN` membuka transaksi, dan `ROLLBACK` membatalkan semua perubahan sejak `BEGIN`.
+An `UPDATE` or `DELETE` without `WHERE` applies to every row, and SQLite doesn't ask first. The safe way to try it is inside a transaction: `BEGIN` opens the transaction, and `ROLLBACK` cancels every change since `BEGIN`.
 
 ```sql
 BEGIN;
@@ -137,15 +137,15 @@ SELECT name, price FROM products WHERE id IN (1, 8);
 +--------------------------+--------+
 ```
 
-Fungsi `changes()` melaporkan 13 baris berubah, yaitu semua produk di tabel. Setelah `ROLLBACK`, harga Gayo Arabica dan Manual Grinder kembali seperti semula. Kalau tadi yang kamu ketik `COMMIT`, perubahannya permanen. Transaksi dibahas lebih dalam di bab [Transaksi](../../advanced/transactions/).
+The `changes()` function reports 13 rows changed, which is every product in the table. After the `ROLLBACK`, the prices of Gayo Arabica and Manual Grinder are back as they were. If you had typed `COMMIT`, the change would be permanent. Transactions are covered in more depth in the chapter [Transactions](../../advanced/transactions/).
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum menjalankan `UPDATE` atau `DELETE` buatan agent, salin bagian `WHERE`-nya ke `SELECT count(*) FROM nama_tabel WHERE ...` dan bandingkan angkanya dengan perkiraanmu. Lalu jalankan perintahnya di antara `BEGIN;` dan `ROLLBACK;` dengan tambahan `RETURNING *`, biar baris yang kena kelihatan semua. Ulangi dengan `COMMIT` cuma kalau hasilnya sesuai. Perintah tanpa `WHERE`, atau dengan `WHERE` selebar `LIKE '%kopi%'`, perlu dicurigai.
+<Aside type="tip" title="If an AI agent does the work">
+Before running an `UPDATE` or `DELETE` written by an agent, copy its `WHERE` into `SELECT count(*) FROM table_name WHERE ...` and compare the number with what you expected. Then run the command between `BEGIN;` and `ROLLBACK;` with `RETURNING *` added, so every affected row is visible. Repeat with `COMMIT` only if the result is right. A command with no `WHERE`, or with a `WHERE` as wide as `LIKE '%coffee%'`, deserves suspicion.
 </Aside>
 
-## Upsert dengan ON CONFLICT
+## Upsert with ON CONFLICT
 
-Formulir pendaftaran toko kadang diisi ulang oleh pelanggan lama. Kalau email-nya udah terdaftar, kamu cukup memperbarui kotanya. Kalau belum, tambahkan pelanggan baru. Pola ini disebut upsert, dan butuh kolom `UNIQUE` atau primary key sebagai patokan, di sini kolom `email`:
+The shop's sign-up form is sometimes filled in again by existing customers. If the email is already registered, you only need to update the city. If not, add a new customer. This pattern is called an upsert, and it needs a `UNIQUE` column or a primary key as its anchor, here the `email` column:
 
 ```sql
 INSERT INTO customers (name, city, email, signup_date)
@@ -173,11 +173,11 @@ RETURNING id, name, city;
 +----+---------------+--------+
 ```
 
-Hana tetap bernomor 8 dan kotanya jadi Solo, sementara Irfan masuk sebagai pelanggan baru nomor 9. `excluded` merujuk ke baris yang tadinya mau dimasukkan. Sintaks ini sama dengan PostgreSQL. MySQL memakai `ON DUPLICATE KEY UPDATE`.
+Hana stays number 8 and her city becomes Solo, while Irfan comes in as new customer number 9. `excluded` refers to the row that was about to be inserted. This syntax is the same as PostgreSQL. MySQL uses `ON DUPLICATE KEY UPDATE`.
 
-## Ringkasan
+## Summary
 
-- Selalu tulis daftar kolom di `INSERT`. Kolom yang dilewati diisi default atau NULL, dan `RETURNING` mengembalikan baris yang baru dibuat.
-- Jalankan `SELECT` dengan `WHERE` yang sama sebelum `UPDATE` atau `DELETE`, dan hapus berdasarkan kolom unik kayak `id`.
-- `UPDATE` atau `DELETE` tanpa `WHERE` mengenai semua baris. Coba dulu di antara `BEGIN` dan `ROLLBACK`.
-- `INSERT ... ON CONFLICT (kolom) DO UPDATE` memperbarui baris yang udah ada atau menambah yang baru dalam satu perintah.
+- Always write the column list in `INSERT`. A skipped column gets its default or NULL, and `RETURNING` gives back the newly created rows.
+- Run a `SELECT` with the same `WHERE` before an `UPDATE` or `DELETE`, and delete by a unique column like `id`.
+- An `UPDATE` or `DELETE` without `WHERE` hits every row. Try it between `BEGIN` and `ROLLBACK` first.
+- `INSERT ... ON CONFLICT (column) DO UPDATE` updates an existing row or adds a new one in a single command.

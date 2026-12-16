@@ -1,15 +1,15 @@
 ---
-title: 'NULL'
-description: Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.
+title: "NULL"
+description: "What NULL means in SQL, why = NULL never matches, three-valued logic in WHERE, COALESCE, count(*) vs count(column), and the NOT IN trap."
 sidebar:
   order: 4
 ---
 
-Dewi nggak pernah mengisi email, dan Gilang melewatkan kolom kota saat mendaftar. Sel-sel itu berisi NULL, penanda bahwa nilainya nggak diketahui, dan NULL punya aturan main sendiri yang sering bikin query salah tanpa pesan error apa pun.
+Dewi never filled in an email, and Gilang skipped the city field when signing up. Those cells hold NULL, a marker that the value isn't known, and NULL has rules of its own that often make a query wrong without any error message.
 
-## NULL bukan nilai biasa
+## NULL is not an ordinary value
 
-NULL berbeda dari teks kosong `''` atau angka 0. NULL berarti nilainya belum ada atau nggak diketahui:
+NULL is different from empty text `''` or the number 0. NULL means the value doesn't exist or isn't known:
 
 ```sql
 .read shop.sql
@@ -25,7 +25,7 @@ SELECT name, city, email FROM customers WHERE id IN (4, 7);
 +-----------------+---------+--------------------+
 ```
 
-Karena nilainya nggak diketahui, hampir semua operasi yang melibatkan NULL ikut menghasilkan NULL. Apakah dua nilai yang nggak diketahui itu sama? Jawabannya juga nggak diketahui:
+Because the value isn't known, almost every operation involving NULL gives NULL too. Are two unknown values equal? The answer is also unknown:
 
 ```sql
 SELECT NULL = NULL AS same, NULL + 1 AS added, 'City: ' || NULL AS joined;
@@ -39,7 +39,7 @@ SELECT NULL = NULL AS same, NULL + 1 AS added, 'City: ' || NULL AS joined;
 +------+-------+--------+
 ```
 
-Akibatnya, `= NULL` nggak pernah cocok dengan baris mana pun. Untuk mencari NULL, pakai `IS NULL`, atau `IS NOT NULL` untuk kebalikannya:
+As a result, `= NULL` never matches any row. To look for NULL, use `IS NULL`, or `IS NOT NULL` for the opposite:
 
 ```sql
 SELECT count(*) AS result FROM customers WHERE email = NULL;
@@ -60,11 +60,11 @@ SELECT name FROM customers WHERE email IS NULL;
 +----------------+
 ```
 
-Query pertama menghitung 0 baris, padahal Dewi jelas belum punya email.
+The first query counts 0 rows, even though Dewi clearly has no email.
 
-## Logika tiga nilai
+## Three-valued logic
 
-Kondisi di SQL punya tiga kemungkinan hasil: benar, salah, atau nggak diketahui. `WHERE` cuma meloloskan baris yang kondisinya benar. Coba cari pelanggan yang tinggal di luar Jakarta:
+A condition in SQL has three possible results: true, false, or unknown. `WHERE` only lets through rows whose condition is true. Try looking for customers who live outside Jakarta:
 
 ```sql
 SELECT name, city FROM customers WHERE city <> 'Jakarta';
@@ -82,9 +82,9 @@ SELECT name, city FROM customers WHERE city <> 'Jakarta';
 +----------------+------------+
 ```
 
-Gilang hilang dari hasil. Kotanya NULL, jadi `NULL <> 'Jakarta'` bernilai NULL, dan barisnya dibuang. Kalau Gilang mau diikutkan, tulis `city <> 'Jakarta' OR city IS NULL`. SQLite juga menerima `city IS NOT 'Jakarta'`, yang memperlakukan NULL seperti nilai biasa. Bentuk standarnya `IS DISTINCT FROM`, dan SQLite mendukungnya sejak versi 3.39.
+Gilang is missing from the result. His city is NULL, so `NULL <> 'Jakarta'` is NULL, and the row is dropped. If you want to include Gilang, write `city <> 'Jakarta' OR city IS NULL`. SQLite also accepts `city IS NOT 'Jakarta'`, which treats NULL like an ordinary value. The standard form is `IS DISTINCT FROM`, which SQLite supports since version 3.39.
 
-`AND` dan `OR` mengikuti logika yang sama. Hasilnya baru pasti kalau bagian yang diketahui udah cukup buat menentukan:
+`AND` and `OR` follow the same logic. The result is only certain when the known part is enough to decide:
 
 ```sql
 SELECT TRUE AND NULL AS true_and, FALSE AND NULL AS false_and,
@@ -99,11 +99,11 @@ SELECT TRUE AND NULL AS true_and, FALSE AND NULL AS false_and,
 +----------+-----------+---------+----------+
 ```
 
-`FALSE AND NULL` pasti salah dan `TRUE OR NULL` pasti benar, apa pun isi NULL-nya. SQLite nggak punya tipe boolean terpisah, jadi benar dan salah tampil sebagai 1 dan 0.
+`FALSE AND NULL` is definitely false and `TRUE OR NULL` is definitely true, whatever the NULL stands for. SQLite has no separate boolean type, so true and false show up as 1 and 0.
 
-## COALESCE dan IFNULL
+## COALESCE and IFNULL
 
-`COALESCE` mengembalikan argumen pertama yang bukan NULL, jadi cocok buat nilai pengganti:
+`COALESCE` returns the first argument that isn't NULL, so it works well as a replacement value:
 
 ```sql
 SELECT name,
@@ -122,11 +122,11 @@ WHERE email IS NULL OR city IS NULL;
 +-----------------+--------------------+--------------------------------+
 ```
 
-Tanpa `COALESCE`, label Gilang bakal NULL seluruhnya, karena teks yang disambung dengan NULL ikut jadi NULL. `IFNULL(x, y)` bekerja seperti `COALESCE` dengan dua argumen dan tersedia di SQLite dan MySQL. PostgreSQL cuma mengenal `COALESCE`, jadi kalau ragu, pakai yang itu.
+Without `COALESCE`, Gilang's whole label would be NULL, because text joined with NULL becomes NULL too. `IFNULL(x, y)` works like `COALESCE` with two arguments and is available in SQLite and MySQL. PostgreSQL only has `COALESCE`, so when in doubt, use that one.
 
-## count(*) dan count(kolom)
+## count(*) and count(column)
 
-Fungsi agregat melewati NULL. `count(*)` menghitung baris, sementara `count(kolom)` cuma menghitung baris yang kolomnya terisi:
+Aggregate functions skip NULL. `count(*)` counts rows, while `count(column)` only counts rows where that column is filled in:
 
 ```sql
 SELECT count(*) AS all_rows, count(email) AS has_email, count(city) AS has_city
@@ -141,11 +141,11 @@ FROM customers;
 +----------+-----------+----------+
 ```
 
-`sum`, `avg`, `min`, dan `max` juga mengabaikan NULL, jadi `avg` menghitung rata-rata dari baris yang terisi aja, bukan dari semua baris. Di `ORDER BY`, SQLite menaruh NULL paling awal pada urutan naik, seperti dibahas di bab [Mengurutkan dan Membatasi](../../query/order-limit/).
+`sum`, `avg`, `min`, and `max` also ignore NULL, so `avg` works out the average of the filled rows only, not of all rows. In `ORDER BY`, SQLite puts NULL first in ascending order, as covered in the chapter [Sorting and Limiting](../../query/order-limit/).
 
-## Jebakan NOT IN
+## The NOT IN trap
 
-Jebakan NULL yang paling licin muncul di `NOT IN`:
+The slipperiest NULL trap shows up in `NOT IN`:
 
 ```sql
 SELECT count(*) AS row_count FROM customers
@@ -169,12 +169,12 @@ WHERE city NOT IN ('Jakarta', 'Bandung', NULL);
 +-----------+
 ```
 
-Query pertama menghasilkan 3, yaitu Budi, Eko, dan Hana, karena Gilang terbuang oleh kotanya yang NULL. Begitu daftarnya memuat NULL, hasilnya jadi 0. `city NOT IN ('Jakarta', 'Bandung', NULL)` sama dengan `city <> 'Jakarta' AND city <> 'Bandung' AND city <> NULL`, dan bagian terakhir nggak pernah benar. Di query sungguhan, NULL itu biasanya datang dari subquery, misalnya `NOT IN (SELECT city FROM ...)`. Saring NULL di subquery-nya dengan `WHERE city IS NOT NULL`, atau pakai `NOT EXISTS` yang dibahas di bab [Subquery dan CTE](../../aggregation/subquery-cte/).
+The first query gives 3, which is Budi, Eko, and Hana, because Gilang is dropped by his NULL city. As soon as the list contains NULL, the result becomes 0. `city NOT IN ('Jakarta', 'Bandung', NULL)` is the same as `city <> 'Jakarta' AND city <> 'Bandung' AND city <> NULL`, and the last part is never true. In real queries, that NULL usually comes from a subquery, for example `NOT IN (SELECT city FROM ...)`. Filter the NULLs out in the subquery with `WHERE city IS NOT NULL`, or use `NOT EXISTS`, covered in the chapter [Subqueries and CTEs](../../aggregation/subquery-cte/).
 
-## Ringkasan
+## Summary
 
-- NULL berarti nilainya nggak diketahui, dan hampir semua operasi dengan NULL ikut menghasilkan NULL, termasuk `NULL = NULL`.
-- Cari NULL dengan `IS NULL` atau `IS NOT NULL`, karena `= NULL` nggak pernah cocok.
-- `WHERE` cuma meloloskan kondisi yang benar, jadi baris yang kolomnya NULL ikut terbuang dari `city <> 'Jakarta'`.
-- `COALESCE` mengganti NULL dengan nilai cadangan, dan `count(kolom)` melewati NULL, beda dengan `count(*)`.
-- Satu NULL di daftar `NOT IN` bikin query nggak menghasilkan baris sama sekali.
+- NULL means the value isn't known, and almost every operation with NULL gives NULL too, including `NULL = NULL`.
+- Look for NULL with `IS NULL` or `IS NOT NULL`, because `= NULL` never matches.
+- `WHERE` only lets through true conditions, so rows whose column is NULL are dropped by `city <> 'Jakarta'` too.
+- `COALESCE` replaces NULL with a fallback value, and `count(column)` skips NULL, unlike `count(*)`.
+- A single NULL in a `NOT IN` list makes the query return no rows at all.

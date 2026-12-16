@@ -6,27 +6,27 @@ const repo = base.replace(/^\//, '');
 const org = 'ko-learn';
 
 const sites = [
-	['learn-rust', 'Rust', 'Bahasa sistem yang aman', 22],
+	['learn-rust', 'Rust', 'Safe systems programming', 22],
 	['learn-git', 'Git', 'Version control', 9],
-	['learn-sql', 'SQL', 'Query dan database', 203],
-	['learn-http', 'HTTP', 'Protokol web dan API', 160],
-	['learn-nginx', 'Nginx', 'Web server dan proxy', 144],
-	['learn-llm', 'LLM', 'Model dan agent', 268],
-	['learn-basic-security', 'Basic Security', 'Keamanan aplikasi', 40],
-	['learn-network', 'Network', 'Jaringan komputer', 178],
-	['learn-k8s', 'Kubernetes', 'Orkestrasi container', 219],
-	['learn-linux', 'Linux', 'Terminal dan shell', 85],
-	['learn-docker', 'Docker', 'Container dan Compose', 207],
-	['learn-javascript', 'JavaScript', 'Membaca kode JS', 54],
-	['learn-testing', 'Testing', 'Tes otomatis', 112],
-	['learn-debugging', 'Debugging', 'Mencari bug', 350],
-	['learn-agent', 'AI Agent', 'Rekayasa AI agent', 320],
-	['learn-algoritma', 'Algoritma', 'Algoritma dan struktur data', 240],
-	['learn-refactoring', 'Refactoring', 'Merapikan kode', 300],
-	['learn-api-design', 'API Design', 'Merancang API', 30],
-	['learn-system-design', 'System Design', 'Merancang sistem', 190],
-	['learn-observability', 'Observability', 'Memantau sistem', 75],
-	['learn-engineering-judgment', 'Eng. Judgment', 'Keputusan dan kerja tim', 130],
+	['learn-sql', 'SQL', 'Queries and databases', 203],
+	['learn-http', 'HTTP', 'The web protocol and APIs', 160],
+	['learn-nginx', 'Nginx', 'Web server and proxy', 144],
+	['learn-llm', 'LLM', 'Models and agents', 268],
+	['learn-basic-security', 'Basic Security', 'Application security', 40],
+	['learn-network', 'Network', 'Computer networking', 178],
+	['learn-k8s', 'Kubernetes', 'Container orchestration', 219],
+	['learn-linux', 'Linux', 'Terminal and shell', 85],
+	['learn-docker', 'Docker', 'Containers and Compose', 207],
+	['learn-javascript', 'JavaScript', 'Reading JS code', 54],
+	['learn-testing', 'Testing', 'Automated tests', 112],
+	['learn-debugging', 'Debugging', 'Finding bugs', 350],
+	['learn-agent', 'AI Agent', 'AI agent engineering', 320],
+	['learn-algoritma', 'Algorithms', 'Algorithms and data structures', 240],
+	['learn-refactoring', 'Refactoring', 'Cleaning up code', 300],
+	['learn-api-design', 'API Design', 'Designing APIs', 30],
+	['learn-system-design', 'System Design', 'Designing systems', 190],
+	['learn-observability', 'Observability', 'Monitoring systems', 75],
+	['learn-engineering-judgment', 'Eng. Judgment', 'Decisions and teamwork', 130],
 ];
 const others = sites.filter(([name]) => name !== repo);
 
@@ -42,16 +42,16 @@ const years = now > since ? since + '-' + now : String(since);
 	<div class="site-footer__top">
 		<div>
 			<p class="site-footer__title">{siteTitle}</p>
-			<p class="site-footer__lead">Materi gratis berbahasa Indonesia. Bab pendek, contoh bisa dijalankan.</p>
+			<p class="site-footer__lead">Free tutorials in English. Short chapters, runnable examples.</p>
 		</div>
 		<div class="site-footer__actions">
-			<a class="site-footer__btn" href={`https://github.com/${org}/${repo}`}>Kode sumber</a>
-			<a class="site-footer__btn" href={`https://github.com/${org}/${repo}/issues`}>Laporkan masalah</a>
+			<a class="site-footer__btn" href={`https://github.com/${org}/${repo}`}>Source code</a>
+			<a class="site-footer__btn" href={`https://github.com/${org}/${repo}/issues`}>Report a problem</a>
 		</div>
 	</div>
 
-	<nav class="site-footer__more" aria-label="Materi Learn lainnya">
-		<p class="site-footer__heading">Materi lainnya</p>
+	<nav class="site-footer__more" aria-label="More Learn guides">
+		<p class="site-footer__heading">More guides</p>
 		<ul>
 			{
 				others.map(([name, label, desc, hue]) => (
@@ -67,10 +67,10 @@ const years = now > since ? since + '-' + now : String(since);
 	</nav>
 
 	<p class="site-footer__legal">
-		<span>&copy; <span data-years data-since={since}>{years}</span> ko-learn. Dibuat dengan Astro dan Starlight.</span>
+		<span>&copy; <span data-years data-since={since}>{years}</span> ko-learn. Built with Astro and Starlight.</span>
 		<span class="site-footer__tools">
-			<button type="button" class="reset-progress" hidden>Reset progres baca</button>
-			<a href="#_top">Kembali ke atas</a>
+			<button type="button" class="reset-progress" hidden>Reset reading progress</button>
+			<a href="#_top">Back to top</a>
 		</span>
 	</p>
 </footer>

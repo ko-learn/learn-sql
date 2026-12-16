@@ -1,75 +1,75 @@
 ---
-title: Persiapan
-description: Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.
+title: "Setup"
+description: "Install sqlite3 on Linux, macOS, or Windows, get to know dot-commands and the .sqliterc file, then download and load the shop.sql dataset."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Semua contoh di situs ini dijalankan di `sqlite3`, program command line resmi dari SQLite. Bab ini menyiapkan programnya, dataset `shop.sql`, dan dua pengaturan kecil biar hasil query di terminalmu sama dengan yang tertulis di sini.
+Every example on this site runs in `sqlite3`, the official command line program from SQLite. This chapter gets the program ready, along with the `shop.sql` dataset and two small settings so the query results in your terminal look the same as what is written here.
 
-## Memasang sqlite3
+## Installing sqlite3
 
-Di Ubuntu dan Debian, sqlite3 tersedia di repositori bawaan:
+On Ubuntu and Debian, sqlite3 is available in the default repositories:
 
-```bash title="Ubuntu dan Debian"
+```bash title="Ubuntu and Debian"
 sudo apt update
 sudo apt install sqlite3
 ```
 
-macOS udah membawa sqlite3 sendiri. Kalau mau versi yang lebih baru, pasang lewat Homebrew. Homebrew nggak menaruh versinya di depan versi bawaan macOS, jadi ikuti petunjuk soal `PATH` yang dicetak di akhir instalasi.
+macOS already ships with its own sqlite3. If you want a newer version, install it through Homebrew. Homebrew doesn't put its version ahead of the one that comes with macOS, so follow the instructions about `PATH` printed at the end of the installation.
 
 ```bash title="macOS"
 brew install sqlite
 ```
 
-Di Windows, pasang lewat winget, atau unduh paket sqlite-tools untuk Windows dari [halaman unduhan SQLite](https://sqlite.org/download.html), ekstrak, lalu tambahkan foldernya ke `PATH`. Setelah itu buka terminal baru.
+On Windows, install through winget, or download the sqlite-tools package for Windows from the [SQLite download page](https://sqlite.org/download.html), extract it, then add its folder to your `PATH`. After that, open a new terminal.
 
 ```powershell title="Windows"
 winget install SQLite.SQLite
 ```
 
-Cek hasilnya dengan `sqlite3 --version`. Materi ini butuh versi 3.35 atau yang lebih baru. Ubuntu 24.04, misalnya, membawa versi 3.45.
+Check the result with `sqlite3 --version`. This course needs version 3.35 or newer. Ubuntu 24.04, for example, ships version 3.45.
 
-## Membuka database
+## Opening a database
 
-Buka terminal di folder tempat kamu mau menyimpan database, lalu jalankan:
+Open a terminal in the folder where you want to keep the database, then run:
 
 ```bash title="Terminal"
 sqlite3 shop.db
 ```
 
-Perintah ini membuka database di file `shop.db`. Kalau file itu belum ada, sqlite3 membuatnya begitu ada data yang ditulis. Setelah itu muncul prompt `sqlite>`, tempat kamu mengetik SQL. Tiap perintah SQL diakhiri titik koma. Kalau titik komanya lupa, prompt berganti jadi `...>` karena sqlite3 masih menunggu lanjutannya. Ketik aja `;` lalu tekan Enter.
+This command opens the database in the file `shop.db`. If the file doesn't exist yet, sqlite3 creates it as soon as some data is written. After that the `sqlite>` prompt appears, where you type SQL. Every SQL command ends with a semicolon. If you forget the semicolon, the prompt changes to `...>` because sqlite3 is still waiting for the rest. Just type `;` and press Enter.
 
-## Dot-command dan .sqliterc
+## Dot-commands and .sqliterc
 
-Selain SQL, sqlite3 punya perintah sendiri yang diawali titik. Perintah ini diproses oleh program sqlite3, nggak dikirim ke database, dan ditulis tanpa titik koma. Yang bakal sering kamu pakai:
+Besides SQL, sqlite3 has commands of its own that start with a dot. These are handled by the sqlite3 program, aren't sent to the database, and are written without a semicolon. The ones you will use often:
 
-- `.mode table` menampilkan hasil sebagai tabel bergaris, sama kayak di situs ini.
-- `.nullvalue NULL` menulis `NULL` di sel yang nilainya NULL. Tanpa ini, sel itu tampil kosong dan susah dibedakan dari teks kosong.
-- `.tables` menampilkan daftar tabel, dan `.schema products` menampilkan perintah `CREATE TABLE` milik tabel `products`.
-- `.read shop.sql` menjalankan semua perintah di file `shop.sql`.
-- `.quit` keluar dari sqlite3.
+- `.mode table` shows results as a table with borders, the same as on this site.
+- `.nullvalue NULL` writes `NULL` in cells whose value is NULL. Without it, those cells show up empty and are hard to tell apart from empty text.
+- `.tables` lists the tables, and `.schema products` shows the `CREATE TABLE` command of the `products` table.
+- `.read shop.sql` runs all the commands in the file `shop.sql`.
+- `.quit` leaves sqlite3.
 
-Biar nggak perlu mengetik dua pengaturan pertama tiap kali membuka sqlite3, simpan keduanya di file `.sqliterc` di folder home-mu. sqlite3 membaca file itu setiap kali dijalankan.
+So that you don't have to type the first two settings every time you open sqlite3, save both in a `.sqliterc` file in your home folder. sqlite3 reads that file each time it starts.
 
 ```text title="~/.sqliterc"
 .mode table
 .nullvalue NULL
 ```
 
-Tampilan tabel dan pesan error bisa sedikit berbeda antarversi sqlite3. Situs ini menulis error sebagai `Error: ...`, sementara versi yang lebih baru biasanya mengawalinya dengan `Parse error` atau `Runtime error`, kadang ditambah nomor baris atau kode angka seperti `(19)` di belakangnya. Inti pesannya tetap sama.
+The table display and error messages can differ a little between sqlite3 versions. This site writes errors as `Error: ...`, while newer versions usually start them with `Parse error` or `Runtime error`, sometimes with a line number or a numeric code like `(19)` after it. The core of the message stays the same.
 
-## Memuat dataset toko
+## Loading the shop dataset
 
-Dataset latihan ada di file [shop.sql](../../shop.sql). Simpan file itu di folder tempat kamu menjalankan `sqlite3`, atau unduh langsung dari terminal:
+The practice dataset is in the file [shop.sql](../../shop.sql). Save that file in the folder where you run `sqlite3`, or download it directly from the terminal:
 
 ```bash title="Terminal"
 curl -O https://ko-learn.github.io/learn-sql/shop.sql
 ```
 
-Setelah itu, muat isinya dan cek tabel apa aja yang terbentuk. Tabel bawaan `sqlite_schema` mencatat semua tabel dan index di database, jadi kamu bisa membacanya pakai `SELECT` biasa:
+After that, load its contents and check which tables were created. The built-in table `sqlite_schema` records every table and index in the database, so you can read it with an ordinary `SELECT`:
 
 ```sql
 .read shop.sql
@@ -94,19 +94,19 @@ SELECT count(*) AS product_count FROM products;
 +---------------+
 ```
 
-Kalau yang muncul empat tabel dan 10 produk, datanya siap. File ini diawali `DROP TABLE IF EXISTS`, jadi menjalankan `.read shop.sql` lagi bakal mengembalikan data ke kondisi awal. Ini berguna setelah kamu bereksperimen dengan `UPDATE` atau `DELETE` di bab-bab berikutnya.
+If you see four tables and 10 products, the data is ready. The file starts with `DROP TABLE IF EXISTS`, so running `.read shop.sql` again returns the data to its original state. That is useful after you experiment with `UPDATE` or `DELETE` in later chapters.
 
 <Aside type="caution">
-Kalau sqlite3 menjawab `Error: cannot open "shop.sql"`, file itu nggak ada di folder tempat sqlite3 dijalankan. Keluar dengan `.quit`, pindah ke folder unduhanmu pakai `cd`, lalu buka sqlite3 lagi.
+If sqlite3 answers `Error: cannot open "shop.sql"`, the file isn't in the folder where sqlite3 was started. Leave with `.quit`, move to your download folder with `cd`, then open sqlite3 again.
 </Aside>
 
 <Aside type="danger">
-Jalankan `.read shop.sql` hanya di database latihan. Baris `DROP TABLE IF EXISTS` di awal file menghapus tabel `customers`, `products`, `orders`, dan `order_items` beserta isinya kalau tabel bernama sama sudah ada di database itu.
+Run `.read shop.sql` only in a practice database. The `DROP TABLE IF EXISTS` lines at the start of the file delete the `customers`, `products`, `orders`, and `order_items` tables along with their contents if tables with the same names already exist in that database.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Pasang sqlite3 lewat `apt`, Homebrew, winget, atau paket sqlite-tools, lalu pastikan versinya minimal 3.35.
-- `sqlite3 shop.db` membuka database. Perintah SQL diakhiri titik koma, sementara dot-command kayak `.tables` dan `.read` ditulis tanpa titik koma.
-- Simpan `.mode table` dan `.nullvalue NULL` di `~/.sqliterc` biar tampilan hasilmu sama dengan situs ini.
-- `.read shop.sql` memuat dataset, dan menjalankannya lagi mengembalikan data ke kondisi awal.
+- Install sqlite3 through `apt`, Homebrew, winget, or the sqlite-tools package, then make sure the version is at least 3.35.
+- `sqlite3 shop.db` opens a database. SQL commands end with a semicolon, while dot-commands like `.tables` and `.read` are written without one.
+- Save `.mode table` and `.nullvalue NULL` in `~/.sqliterc` so your output looks the same as this site.
+- `.read shop.sql` loads the dataset, and running it again returns the data to its original state.

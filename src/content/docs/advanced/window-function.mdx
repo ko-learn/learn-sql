@@ -1,17 +1,17 @@
 ---
-title: Window Function
-description: Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.
+title: "Window Functions"
+description: "Work out rankings, running totals, and gaps between orders with window functions, without collapsing rows the way GROUP BY does."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-`GROUP BY` bisa menjawab berapa pesanan milik tiap pelanggan, tapi baris pesanannya ikut dilebur. Laporan sering butuh dua-duanya: tiap pesanan tetap tampil, dan di sebelahnya ada angka yang dihitung dari pesanan lain, kayak peringkat atau total sejauh ini.
+`GROUP BY` can answer how many orders each customer has, but the order rows get collapsed along the way. Reports often need both: every order still shown, with a number next to it that is worked out from other orders, like a rank or the total so far.
 
-## Baris tetap utuh
+## Rows stay whole
 
-Fungsi agregat yang diberi `OVER` berubah jadi window function. Nilainya dihitung dari sekelompok baris, lalu ditempelkan ke tiap baris tanpa meleburnya:
+An aggregate function given `OVER` becomes a window function. Its value is worked out from a group of rows, then attached to each row without collapsing it:
 
 ```sql
 .read shop.sql
@@ -34,11 +34,11 @@ ORDER BY category, price DESC;
 +-----------------------------+----------+-------+-----------------------+
 ```
 
-`PARTITION BY category` membagi baris ke beberapa kelompok seperti `GROUP BY`, tapi kelima produk tetap muncul, masing-masing ditemani harga termahal di kategorinya. Dengan `GROUP BY category`, hasilnya cuma dua baris. Window function tersedia di SQLite sejak versi 3.25.
+`PARTITION BY category` splits the rows into groups like `GROUP BY` does, but all five products still appear, each next to the highest price in its category. With `GROUP BY category`, the result would be only two rows. Window functions have been available in SQLite since version 3.25.
 
-## ROW_NUMBER dan RANK
+## ROW_NUMBER and RANK
 
-Peringkat dibuat dengan `ROW_NUMBER()` atau `RANK()`, dan keduanya butuh `ORDER BY` di dalam `OVER`. Query ini memeringkat pelanggan berdasarkan jumlah pesanannya:
+Rankings are made with `ROW_NUMBER()` or `RANK()`, and both need an `ORDER BY` inside `OVER`. This query ranks customers by their number of orders:
 
 ```sql
 SELECT customer_id, count(*) AS order_count,
@@ -63,11 +63,11 @@ ORDER BY row_num;
 +-------------+-------------+---------+-----+
 ```
 
-Window function dihitung setelah `GROUP BY`, jadi `count(*)` boleh dipakai di dalam `OVER`. Bedanya kelihatan di nilai yang kembar. Pelanggan 2, 3, dan 6 sama-sama punya dua pesanan. `ROW_NUMBER` tetap memberi mereka nomor 2, 3, dan 4 (urutannya ditentukan `customer_id`), sementara `RANK` memberi ketiganya peringkat 2, lalu melompat ke 5. Kalau mau peringkat tanpa lompatan, pakai `DENSE_RANK()`.
+Window functions are computed after `GROUP BY`, so `count(*)` can be used inside `OVER`. The difference shows up in tied values. Customers 2, 3, and 6 each have two orders. `ROW_NUMBER` still gives them the numbers 2, 3, and 4 (the order is decided by `customer_id`), while `RANK` gives all three rank 2, then jumps to 5. If you want ranks with no jump, use `DENSE_RANK()`.
 
-## Total berjalan
+## Running totals
 
-Dengan `ORDER BY` di dalam `OVER`, `sum()` menjumlahkan dari baris pertama sampai baris yang sedang dihitung. Hasilnya total berjalan, misalnya omzet Februari dari pesanan ke pesanan:
+With an `ORDER BY` inside `OVER`, `sum()` adds up from the first row to the row being worked out. The result is a running total, for example the February revenue from order to order:
 
 ```sql
 WITH order_values AS (
@@ -95,15 +95,15 @@ ORDER BY o.order_date;
 +----+------------+--------+---------------+
 ```
 
-Angka terakhir, 1285000, sama dengan omzet Februari di bab [GROUP BY](../../aggregation/group-by/). Nggak ada pesanan batal di bulan itu, jadi semua pesanan boleh ikut dijumlahkan.
+The last number, 1285000, equals the February revenue in the chapter [GROUP BY](../../aggregation/group-by/). There were no cancelled orders that month, so every order can be included in the sum.
 
 <Aside type="caution">
-Baris yang nilai `ORDER BY`-nya sama dianggap setara. Kalau ada dua pesanan bertanggal sama, keduanya langsung mendapat angka kumulatif yang sama. Tulis `OVER (ORDER BY o.order_date, o.id)` kalau kamu mau totalnya naik baris demi baris.
+Rows with the same `ORDER BY` value are treated as equal. If two orders have the same date, both immediately get the same cumulative number. Write `OVER (ORDER BY o.order_date, o.id)` if you want the total to grow row by row.
 </Aside>
 
-## PARTITION BY dan LAG
+## PARTITION BY and LAG
 
-Berapa hari jarak antara dua pesanan berturut-turut dari pelanggan yang sama? `LAG` mengambil nilai dari baris sebelumnya, dan `PARTITION BY customer_id` menjaga agar baris sebelumnya itu milik pelanggan yang sama:
+How many days are there between two consecutive orders from the same customer? `LAG` takes the value from the previous row, and `PARTITION BY customer_id` makes sure that previous row belongs to the same customer:
 
 ```sql
 SELECT customer_id, id, order_date,
@@ -129,11 +129,11 @@ ORDER BY customer_id, order_date;
 +-------------+----+------------+------------+----------+
 ```
 
-Pesanan pertama tiap pelanggan nggak punya pendahulu, jadi kolom `previous` dan `days_gap` di baris itu bernilai NULL. Andi menunggu 16 hari sebelum memesan lagi, lalu 37 hari. Angka itu berasal dari selisih dua `julianday`, yang mengubah tanggal jadi hitungan hari. `WINDOW w AS (...)` memberi nama pada definisi window, jadi isinya nggak perlu ditulis dua kali.
+The first order of each customer has no predecessor, so the `previous` and `days_gap` columns on that row are NULL. Andi waited 16 days before ordering again, then 37 days. Those numbers come from the difference of two `julianday` values, which turn a date into a count of days. `WINDOW w AS (...)` gives the window definition a name, so its contents don't have to be written twice.
 
-## Menyaring hasil window function
+## Filtering window function results
 
-Window function dihitung setelah `WHERE`, jadi hasilnya belum ada saat `WHERE` dijalankan:
+Window functions are computed after `WHERE`, so their result doesn't exist yet when `WHERE` runs:
 
 ```sql title="error"
 SELECT category, name, price,
@@ -146,7 +146,7 @@ WHERE position = 1;
 Error: misuse of aliased window function position
 ```
 
-Bungkus dulu dengan CTE, lalu saring di query luarnya. Hasilnya produk termahal di tiap kategori, dan cara ini juga jalan di PostgreSQL maupun MySQL 8:
+Wrap it in a CTE first, then filter in the outer query. The result is the most expensive product in each category, and this approach also works in PostgreSQL and MySQL 8:
 
 ```sql
 WITH ranked AS (
@@ -171,10 +171,10 @@ ORDER BY category;
 +-----------+-------------------------+--------+
 ```
 
-## Ringkasan
+## Summary
 
-- Window function (`... OVER (...)`) menghitung dari sekelompok baris tanpa melebur baris-baris itu.
-- `ROW_NUMBER` selalu memberi nomor berbeda, sementara `RANK` memberi nilai kembar peringkat yang sama lalu melompat.
-- `SUM(...) OVER (ORDER BY ...)` menghasilkan total berjalan, dan `PARTITION BY` mengulang hitungan untuk tiap kelompok.
-- `LAG` membaca baris sebelumnya, misalnya buat menghitung jeda antarpesanan.
-- Hasil window function disaring lewat CTE atau subquery, karena `WHERE` dijalankan lebih dulu.
+- A window function (`... OVER (...)`) computes from a group of rows without collapsing them.
+- `ROW_NUMBER` always gives different numbers, while `RANK` gives tied values the same rank, then jumps.
+- `SUM(...) OVER (ORDER BY ...)` gives a running total, and `PARTITION BY` restarts the count for each group.
+- `LAG` reads the previous row, for example to work out the gap between orders.
+- Filter window function results through a CTE or subquery, because `WHERE` runs first.

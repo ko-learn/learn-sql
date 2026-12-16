@@ -1,17 +1,17 @@
 ---
-title: Mengurutkan dan Membatasi
-description: Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.
+title: "Sorting and Limiting"
+description: "Sort results with ORDER BY, split results into pages with LIMIT and OFFSET, remove duplicates with DISTINCT, and see where NULL lands when sorting."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Halaman depan toko kopi menampilkan produk termahal, dan katalognya dibagi per halaman berisi empat produk. Dua-duanya butuh hasil query yang urutannya jelas dan jumlah barisnya dibatasi.
+The front page of the coffee shop shows the most expensive products, and the catalog is split into pages of four products. Both need a query result with a clear order and a limited number of rows.
 
 ## ORDER BY
 
-`ORDER BY` ditulis setelah `WHERE` dan menentukan urutan baris di hasil. Urutan bawaannya naik (`ASC`), dari kecil ke besar atau dari A ke Z, dan `DESC` membaliknya:
+`ORDER BY` is written after `WHERE` and decides the order of the rows in the result. The default order is ascending (`ASC`), from small to large or from A to Z, and `DESC` reverses it:
 
 ```sql
 .read shop.sql
@@ -30,11 +30,11 @@ ORDER BY price DESC;
 +-----------------------------+-------+
 ```
 
-Kolom yang dipakai buat mengurutkan nggak harus ikut ditampilkan. `ORDER BY stock` tetap jalan walaupun `stock` nggak ada di daftar `SELECT`.
+The column used for sorting doesn't have to be shown. `ORDER BY stock` still works even if `stock` isn't in the `SELECT` list.
 
-## Beberapa kolom sekaligus
+## Several columns at once
 
-Kalau beberapa baris punya nilai yang sama di kolom pertama, kolom kedua yang menentukan urutannya. Tiap kolom boleh punya arah sendiri:
+When several rows have the same value in the first column, the second column decides their order. Each column may have its own direction:
 
 ```sql
 SELECT name, category, price FROM products
@@ -53,11 +53,11 @@ ORDER BY category, price DESC;
 +-------------------------+----------+-------+
 ```
 
-Kategori diurutkan naik, jadi `extras` muncul sebelum `tea`. Di dalam kategori yang sama, harga diurutkan turun, jadi Cocoa Powder (42000) ada di atas Palm Sugar (38000).
+Categories are sorted ascending, so `extras` comes before `tea`. Within the same category, prices are sorted descending, so Cocoa Powder (42000) is above Palm Sugar (38000).
 
-## NULL ikut diurutkan
+## NULL gets sorted too
 
-Gilang nggak mengisi kota saat mendaftar, jadi kolom `city`-nya NULL. Lihat posisinya di antara pelanggan yang mendaftar sejak 2026:
+Gilang didn't fill in a city when signing up, so his `city` column is NULL. See where he lands among the customers who signed up since 2026:
 
 ```sql
 SELECT name, city FROM customers
@@ -89,11 +89,11 @@ ORDER BY city NULLS LAST;
 +-----------------+------------+
 ```
 
-SQLite menganggap NULL lebih kecil dari nilai apa pun, jadi NULL muncul paling atas di urutan naik dan paling bawah di urutan turun. PostgreSQL justru menaruh NULL di akhir urutan naik, jadi query yang sama bisa menghasilkan urutan berbeda di sana. Kalau posisinya penting, tulis `NULLS FIRST` atau `NULLS LAST` secara eksplisit. SQLite mendukung keduanya sejak versi 3.30.
+SQLite treats NULL as smaller than any value, so NULL comes first in ascending order and last in descending order. PostgreSQL does the opposite and puts NULL at the end of ascending order, so the same query can give a different order there. If the position matters, write `NULLS FIRST` or `NULLS LAST` explicitly. SQLite supports both since version 3.30.
 
-## LIMIT dan OFFSET
+## LIMIT and OFFSET
 
-`LIMIT` membatasi jumlah baris, dan `OFFSET` melompati sejumlah baris di awal. Katalog dengan empat produk per halaman jadi begini:
+`LIMIT` caps the number of rows, and `OFFSET` skips a number of rows at the start. A catalog with four products per page looks like this:
 
 ```sql
 SELECT name, price FROM products ORDER BY price, id LIMIT 4;
@@ -120,11 +120,11 @@ SELECT name, price FROM products ORDER BY price, id LIMIT 4 OFFSET 4;
 +-----------------------------+-------+
 ```
 
-Rumusnya `OFFSET = (halaman - 1) * 4`. Coba ganti jadi `LIMIT 4 OFFSET 8`, dan halaman ketiga cuma berisi French Press dan Manual Grinder. Kolom `id` di akhir `ORDER BY` menjaga urutan tetap pasti kalau suatu hari ada dua produk berharga sama. Tanpa itu, produk yang harganya kembar bisa pindah-pindah halaman, atau muncul di dua halaman sekaligus. SQL Server memakai `TOP` dan `OFFSET ... FETCH` untuk hal yang sama.
+The formula is `OFFSET = (page - 1) * 4`. Try changing it to `LIMIT 4 OFFSET 8`, and the third page holds only French Press and Manual Grinder. The `id` column at the end of `ORDER BY` keeps the order certain if one day two products have the same price. Without it, products with tied prices can move between pages, or show up on two pages at once. SQL Server uses `TOP` and `OFFSET ... FETCH` for the same thing.
 
-## DISTINCT dan urutan tanpa ORDER BY
+## DISTINCT and order without ORDER BY
 
-`DISTINCT` membuang baris kembar dari hasil. Kalau kolomnya lebih dari satu, yang dibandingkan kombinasi semua kolom itu.
+`DISTINCT` removes duplicate rows from the result. If there is more than one column, the combination of all those columns is what gets compared.
 
 ```sql
 SELECT DISTINCT category FROM products;
@@ -141,7 +141,7 @@ SELECT DISTINCT category FROM products;
 +-----------+
 ```
 
-Urutannya kebetulan mengikuti kemunculan pertama di tabel. Sekarang buat sebuah index di kolom `category` (dibahas di bab [Index dan Performa](../../advanced/index-performance/)), lalu jalankan query yang persis sama:
+The order happens to follow the first appearance in the table. Now create an index on the `category` column (covered in the chapter [Indexes and Performance](../../advanced/index-performance/)), then run exactly the same query:
 
 ```sql
 CREATE INDEX idx_products_category ON products (category);
@@ -159,15 +159,15 @@ SELECT DISTINCT category FROM products;
 +-----------+
 ```
 
-Isinya sama, urutannya berubah. Tanpa `ORDER BY`, SQLite mengembalikan baris dalam urutan apa pun yang paling gampang dihasilkan rencana query-nya, dan rencana itu bisa berubah karena index baru, data yang bertambah, atau versi SQLite yang berbeda.
+The contents are the same, but the order changed. Without `ORDER BY`, SQLite returns rows in whatever order its query plan finds easiest to produce, and that plan can change because of a new index, more data, or a different SQLite version.
 
 <Aside type="caution">
-Kalau tampilan atau kode aplikasimu bergantung pada urutan baris, tulis `ORDER BY`, walaupun hasilnya di laptopmu kelihatan udah urut. `LIMIT` tanpa `ORDER BY` juga berarti "ambil sembarang beberapa baris", dan baris yang terambil bisa berbeda di lain waktu.
+If your display or application code depends on the order of rows, write `ORDER BY`, even if the result on your laptop already looks sorted. A `LIMIT` without `ORDER BY` also means "take any few rows", and the rows taken can be different next time.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `ORDER BY` mengurutkan naik secara bawaan. Tambahkan `DESC` untuk urutan turun, dan kolom berikutnya untuk memecah nilai yang sama.
-- SQLite menaruh NULL di awal urutan naik. Pakai `NULLS LAST` atau `NULLS FIRST` kalau posisinya penting.
-- `LIMIT` dan `OFFSET` membagi hasil per halaman. Akhiri `ORDER BY` dengan kolom unik kayak `id` biar halamannya stabil.
-- `DISTINCT` membuang baris kembar, dan tanpa `ORDER BY` urutan hasil bisa berubah kapan aja.
+- `ORDER BY` sorts ascending by default. Add `DESC` for descending order, and further columns to break ties.
+- SQLite puts NULL at the start of ascending order. Use `NULLS LAST` or `NULLS FIRST` if the position matters.
+- `LIMIT` and `OFFSET` split results into pages. End `ORDER BY` with a unique column like `id` so the pages stay stable.
+- `DISTINCT` removes duplicate rows, and without `ORDER BY` the order of the result can change at any time.

@@ -1,4 +1,4 @@
-// Lints lesson files for the learn-* sites: structure, word count, register and links.
+// Lints lesson files for the learn-* sites: structure, word count, register, links, and leftover Indonesian.
 // Usage: node lint-lesson.mjs <repoDir> [file.mdx ...]   (files relative to repoDir or absolute)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve, isAbsolute } from 'node:path';
@@ -11,10 +11,9 @@ if (!files.length) {
 	walk(docs);
 }
 
-const FORBIDDEN = ['tidak', 'adalah', 'merupakan', 'tersebut', 'apabila', 'namun', 'sedangkan', 'pas', 'sih', 'deh', 'dong', 'tuh', 'lho', 'gw', 'gue', 'lu', 'lo', 'coy', 'bro', 'yuk', 'banget', 'gimana', 'kenapa sih',
-	'ngecek', 'ngatur', 'ngubah', 'nyalin', 'nyimpen', 'nyimpan', 'nyari', 'ngasih', 'ngirim', 'ngambil', 'nunggu', 'minjem', 'nyoba', 'ngerti', 'ngomong', 'ngetik', 'ngejalanin', 'ngerjain', 'nulis', 'nambah', 'ngapus', 'ngehapus', 'nyambung', 'ngebaca', 'baca-baca',
-	'jalanin', 'balikin', 'pakein', 'bikinin', 'benerin', 'masukin', 'keluarin', 'tambahin', 'hapusin', 'cobain', 'kasih tau', 'ngasih tau', 'dibikinin', 'dijalanin', 'dibalikin', 'dimasukin', 'ditambahin', 'diubahin'];
-const PARTICLES = /\b(kan|nah|kok)\b/gi;
+// Words that give away untranslated Indonesian. None of them is an English word.
+const INDONESIAN = ['yang', 'dan', 'untuk', 'dengan', 'nggak', 'tidak', 'adalah', 'kamu', 'kalau', 'supaya', 'karena', 'sudah', 'belum', 'juga', 'bisa', 'akan', 'dari', 'pada', 'dalam', 'ini', 'itu', 'atau', 'tapi', 'cuma', 'jadi', 'saja', 'aja', 'udah', 'bikin', 'pakai', 'biar', 'kayak', 'sebuah', 'setiap', 'semua', 'seperti', 'bagian', 'langkah', 'contoh', 'bab', 'ringkasan', 'siapkan', 'hasil', 'berikut', 'kita', 'saya', 'mereka', 'kami', 'tentang', 'sebelum', 'sesudah', 'lagi', 'masih', 'harus', 'perlu', 'boleh', 'mau', 'lebih', 'paling', 'sangat', 'banyak', 'sedikit', 'baru', 'lama', 'cara', 'bukan', 'ada', 'apa', 'siapa', 'mana', 'bagaimana', 'kenapa', 'ketika', 'saat', 'waktu', 'hanya', 'sekarang', 'nanti', 'tadi', 'lalu', 'kemudian', 'sehingga', 'maka', 'oleh', 'agar', 'bahwa', 'yaitu', 'ialah', 'misalnya'];
+const BANNED_STYLE = ['delve', 'leverage', 'utilize', 'seamless', 'robust', 'tapestry', 'game-changer', 'in conclusion', "let's dive", 'dive into', 'it is important to note', 'unlock the power', 'a testament to'];
 const COMPONENTS = ['Aside', 'Card', 'CardGrid', 'LinkCard', 'Steps', 'Tabs', 'TabItem', 'FileTree', 'Badge', 'Icon'];
 
 function stripCode(src) {
@@ -32,6 +31,7 @@ function proseOf(body) {
 function wordCount(text) {
 	return text.replace(/^#+\s.*$/gm, (h) => h.replace(/^#+/, '')).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
+const wordRe = (w) => new RegExp(`(^|[^\\p{L}])${w.replace(/ /g, '\\s+')}(?=$|[^\\p{L}])`, 'iu');
 
 let errors = 0;
 for (const file of files) {
@@ -49,29 +49,30 @@ for (const file of files) {
 
 	const prose = proseOf(body);
 	const words = wordCount(prose);
-	if (!isIndex && (words < 300 || words > 600)) issues.push(`prose has ${words} words (needs 300-600)`);
+	if (!isIndex && (words < 300 || words > 800)) issues.push(`prose has ${words} words (needs 300-800)`);
 
 	if (!isIndex) {
-		const m = body.match(/^## Ringkasan\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
-		if (!m) issues.push('missing "## Ringkasan"');
+		const m = body.match(/^## Summary\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
+		if (!m) issues.push('missing "## Summary"');
 		else {
 			const bullets = m[1].split('\n').filter((l) => /^- /.test(l)).length;
-			if (bullets < 3 || bullets > 5) issues.push(`Ringkasan has ${bullets} bullets (needs 3-5)`);
+			if (bullets < 3 || bullets > 5) issues.push(`Summary has ${bullets} bullets (needs 3-5)`);
 		}
 	}
 
-	// Lint prose text with inline code removed entirely.
-	const lintText = stripCode(body).replace(/`[^`\n]*`/g, ' ').replace(/^import\s.*$/gm, '').replace(/\]\([^)]*\)/g, ']').replace(/(href|link)="[^"]*"/g, '');
-	const lines = lintText.split('\n');
-	lines.forEach((line, i) => {
+	// Lint prose text (frontmatter included) with inline code removed entirely.
+	const lintText = (front + '\n' + stripCode(body)).replace(/`[^`\n]*`/g, ' ').replace(/^import\s.*$/gm, '').replace(/\]\([^)]*\)/g, ']').replace(/(href|link)="[^"]*"/g, '');
+	lintText.split('\n').forEach((line) => {
 		if (/[—–]/.test(line)) issues.push(`dash (—/–) in prose: "${line.trim().slice(0, 80)}"`);
-		for (const w of FORBIDDEN) {
-			const re = new RegExp(`(^|[^\\p{L}])${w.replace(/ /g, '\\s+')}(?=$|[^\\p{L}])`, 'iu');
-			if (re.test(line)) issues.push(`forbidden word "${w}": "${line.trim().slice(0, 90)}"`);
-		}
+		for (const w of INDONESIAN) if (wordRe(w).test(line)) issues.push(`Indonesian word "${w}": "${line.trim().slice(0, 90)}"`);
+		for (const w of BANNED_STYLE) if (wordRe(w).test(line)) issues.push(`style: avoid "${w}": "${line.trim().slice(0, 90)}"`);
 	});
-	const particles = (lintText.match(PARTICLES) || []).length;
-	if (particles > 2) warns.push(`${particles} particles (kan/nah/kok); keep it to 1-2`);
+	// Code blocks: comments, strings and output must be English as well.
+	for (const block of body.matchAll(/^```[^\n]*\n([\s\S]*?)^```[ \t]*$/gm)) {
+		for (const line of block[1].split('\n')) {
+			for (const w of INDONESIAN) if (wordRe(w).test(line)) { issues.push(`Indonesian word "${w}" in code: "${line.trim().slice(0, 90)}"`); break; }
+		}
+	}
 	const bolds = (lintText.match(/\*\*[^*\n]+\*\*/g) || []).length;
 	if (bolds > 4) warns.push(`${bolds} bold spans; bold is only for newly defined terms`);
 
@@ -81,7 +82,6 @@ for (const file of files) {
 
 	// Links: relative to the page URL, and the target page must exist.
 	const pageUrl = isIndex ? '/' : '/' + rel.replace(/(index)?\.mdx$/, '').replace(/\/?$/, '/');
-	// Code blocks and inline code are examples, not links of the page.
 	const linkText = stripCode(body).replace(/`[^`\n]*`/g, ' ');
 	const targets = [...linkText.matchAll(/\]\(([^)\s]+)\)/g), ...linkText.matchAll(/(?:href|link)[=:]\s*"?([^"\s]+)"?/g)].map((m) => m[1]);
 	for (const t of targets) {

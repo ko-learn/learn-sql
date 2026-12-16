@@ -1,17 +1,17 @@
 ---
-title: Merancang Tabel
-description: Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.
+title: "Designing Tables"
+description: "Why shop data is split across several tables, how tables connect through primary keys and foreign keys, and when a copy of data is deliberate."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Banyak toko kecil mulai mencatat pesanan di satu spreadsheet: tiap baris berisi tanggal, nama pelanggan, email, produk, harga, dan jumlah. Cara ini praktis di minggu pertama, lalu mulai merepotkan setelah datanya menumpuk.
+Many small shops start by recording orders in one spreadsheet: each row holds the date, customer name, email, product, price, and quantity. This is practical in the first week, then gets awkward once the data piles up.
 
-## Satu tabel untuk semua
+## One table for everything
 
-Bagian ini belum memakai dataset. Berikut dua pesanan Andi dalam bentuk satu tabel besar:
+This section doesn't use the dataset yet. Here are two of Andi's orders as one big table:
 
 ```sql
 CREATE TABLE order_log (
@@ -42,7 +42,7 @@ SELECT order_no, customer, email, product FROM order_log;
 +----------+--------------+------------------+-----------------------------+
 ```
 
-Nama dan email Andi tertulis empat kali, sekali per produk. Begitu Andi ganti email dan yang diperbarui cuma baris pesanan nomor 3, datanya mulai bertentangan:
+Andi's name and email are written four times, once per product. As soon as Andi changes his email and only the row of order number 3 gets updated, the data starts to contradict itself:
 
 ```sql
 UPDATE order_log SET email = 'andi.p@example.com' WHERE order_no = 3;
@@ -58,11 +58,11 @@ SELECT DISTINCT customer, email FROM order_log;
 +--------------+--------------------+
 ```
 
-Sekarang ada dua jawaban untuk pertanyaan "apa email Andi?", dan nggak ada cara untuk tahu mana yang benar. Pelanggan yang belum pernah memesan juga nggak punya tempat di tabel ini.
+Now there are two answers to the question "what is Andi's email?", and no way to tell which one is right. A customer who has never ordered has no place in this table either.
 
-## Satu pelanggan, banyak pesanan
+## One customer, many orders
 
-Dataset `shop.sql` memecah data itu ke beberapa tabel. Andi cukup ditulis sekali di `customers`, dan tiap baris `orders` cuma menyimpan nomornya:
+The `shop.sql` dataset splits that data across several tables. Andi is written once in `customers`, and each `orders` row only holds his number:
 
 ```sql
 .read shop.sql
@@ -79,13 +79,13 @@ SELECT id, order_date, status FROM orders WHERE customer_id = 1;
 +----+------------+-----------+
 ```
 
-Kolom `id` di `customers` berperan sebagai **primary key**. Nilainya unik, jadi angka 1 selalu berarti Andi. Kolom `customer_id` di `orders` disebut **foreign key** karena isinya merujuk ke primary key tabel lain.
+The `id` column in `customers` acts as the **primary key**. Its value is unique, so the number 1 always means Andi. The `customer_id` column in `orders` is called a **foreign key** because its contents refer to the primary key of another table.
 
-Hubungan ini disebut one-to-many. Satu pelanggan bisa punya banyak pesanan (Andi punya tiga), tiap pesanan cuma punya satu pelanggan, dan foreign key-nya diletakkan di sisi "banyak". Kalau Andi ganti email, yang diubah cukup satu baris di `customers`.
+This relationship is called one-to-many. One customer can have many orders (Andi has three), each order has only one customer, and the foreign key sits on the "many" side. If Andi changes his email, only one row in `customers` needs to change.
 
-## Pesanan dan produk
+## Orders and products
 
-Satu pesanan bisa berisi beberapa produk, dan satu produk bisa muncul di banyak pesanan. Hubungan many-to-many ini nggak muat di satu kolom foreign key, jadi dibuatlah tabel penghubung `order_items`. Tiap barisnya berbunyi "pesanan X berisi produk Y sebanyak sekian":
+One order can hold several products, and one product can appear in many orders. This many-to-many relationship doesn't fit in a single foreign key column, so a linking table, `order_items`, is created. Each of its rows reads "order X holds product Y in this quantity":
 
 ```sql
 SELECT * FROM order_items WHERE order_id = 8;
@@ -109,7 +109,7 @@ SELECT order_id, quantity FROM order_items WHERE product_id = 7;
 +----------+----------+
 ```
 
-Pesanan nomor 8 berisi tiga produk, dan dari arah sebaliknya, French Press (produk 7) muncul di pesanan 3 dan 8. Primary key tabel ini gabungan dua kolom, `(order_id, product_id)`, jadi satu produk cuma boleh muncul sekali per pesanan. Kalau Fitri menambah satu Teh Hijau lagi, yang dinaikkan kolom `quantity`. Baris kedua untuk pasangan yang sama ditolak:
+Order number 8 holds three products, and from the other direction, French Press (product 7) appears in orders 3 and 8. The primary key of this table combines two columns, `(order_id, product_id)`, so one product may appear only once per order. If Fitri adds one more Green Tea, the `quantity` column is what goes up. A second row for the same pair is rejected:
 
 ```sql title="error"
 INSERT INTO order_items (order_id, product_id, quantity, unit_price)
@@ -120,9 +120,9 @@ VALUES (8, 4, 1, 28000);
 Error: UNIQUE constraint failed: order_items.order_id, order_items.product_id
 ```
 
-## Salinan yang disengaja
+## A deliberate copy
 
-Prinsip menaruh tiap fakta di satu tempat, di tabel yang memang mengurusnya, disebut **normalisasi**. Anehnya, `order_items` menyimpan `unit_price`, padahal harga sudah ada di `products`. Bandingkan untuk Gayo Arabica:
+The principle of putting each fact in one place, in the table that owns it, is called **normalization**. Oddly, `order_items` stores `unit_price`, even though the price is already in `products`. Compare for Gayo Arabica:
 
 ```sql
 SELECT order_id, unit_price FROM order_items WHERE product_id = 1;
@@ -145,17 +145,17 @@ SELECT name, price FROM products WHERE id = 1;
 +--------------------------+-------+
 ```
 
-Harga hari ini 85000, tapi Andi membelinya seharga 80000 di pesanan nomor 1. Kalau item pesanan cuma merujuk ke `products.price`, total pesanan Januari ikut berubah tiap kali harga naik, dan nota Andi nggak lagi cocok dengan database. Jadi `unit_price` mencatat fakta yang lain, yaitu harga saat pesanan dibuat. Salinan kayak gini wajar untuk data yang harus membeku pada satu waktu.
+Today's price is 85000, but Andi bought it for 80000 in order number 1. If an order item only referred to `products.price`, the January order total would change every time a price went up, and Andi's receipt would no longer match the database. So `unit_price` records a different fact, the price at the time the order was made. A copy like this is reasonable for data that has to be frozen at one moment.
 
-## Membaca skema
+## Reading a schema
 
-Di database yang belum kamu kenal, baca dulu perintah `CREATE TABLE`-nya. SQLite menyimpan teks perintah itu di kolom `sql` milik tabel `sqlite_schema`:
+In a database you don't know yet, read its `CREATE TABLE` commands first. SQLite keeps the text of those commands in the `sql` column of the `sqlite_schema` table:
 
 ```sql
 SELECT sql FROM sqlite_schema WHERE name = 'order_items';
 ```
 
-Teksnya tersimpan persis seperti di `shop.sql`, termasuk pindah barisnya. sqlite3 versi baru dengan `.mode table` menampilkannya kurang lebih begini:
+The text is stored exactly as in `shop.sql`, line breaks included. A newer sqlite3 with `.mode table` shows it roughly like this:
 
 ```text
 +--------------------------------------------------------+
@@ -171,19 +171,19 @@ Teksnya tersimpan persis seperti di `shop.sql`, termasuk pindah barisnya. sqlite
 +--------------------------------------------------------+
 ```
 
-Kata `REFERENCES` menandai foreign key, dan baris terakhir menetapkan primary key gabungan tadi. Dot-command `.schema order_items` menampilkan teks yang sama tanpa bingkai.
+The word `REFERENCES` marks a foreign key, and the last line sets the composite primary key from earlier. The dot-command `.schema order_items` shows the same text without the frame.
 
 <Aside type="caution">
-SQLite baru mengecek `REFERENCES` kalau `PRAGMA foreign_keys = ON;` dijalankan di koneksi itu. Tanpa pragma itu, pesanan untuk pelanggan nomor 99 yang nggak ada pun tetap diterima. Detailnya ada di bab [Constraint](../../data/constraint/).
+SQLite only checks `REFERENCES` if `PRAGMA foreign_keys = ON;` has been run on that connection. Without that pragma, an order for customer number 99, who doesn't exist, is still accepted. The details are in the chapter [Constraints](../../data/constraint/).
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Jalankan `.schema` pada tabel buatan agent. Tiap kolom berakhiran `_id` harus punya `REFERENCES` ke tabel yang benar, dan tabel penghubung butuh primary key gabungan. Kolom yang muncul di dua tabel, misalnya `email` di `customers` dan `orders`, harus punya alasan sekuat `unit_price`. Tanpa alasan itu, simpan di satu tabel aja.
+<Aside type="tip" title="If an AI agent does the work">
+Run `.schema` on the tables an agent made. Every column ending in `_id` should have a `REFERENCES` to the right table, and a linking table needs a composite primary key. A column that shows up in two tables, such as `email` in both `customers` and `orders`, must have a reason as strong as `unit_price` does. Without such a reason, keep it in one table only.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Satu tabel besar mengulang data, dan data yang berulang cepat saling bertentangan.
-- Primary key memberi tiap baris identitas unik, dan foreign key di sisi "banyak" merujuk ke identitas itu. Hubungan many-to-many butuh tabel penghubung.
-- Normalisasi menaruh tiap fakta di satu tempat, kecuali salinan yang disengaja seperti `unit_price`.
-- `.schema` atau kolom `sql` di `sqlite_schema` menampilkan `CREATE TABLE` lengkap dengan key-nya.
+- One big table repeats data, and repeated data quickly starts to contradict itself.
+- A primary key gives each row a unique identity, and a foreign key on the "many" side refers to that identity. A many-to-many relationship needs a linking table.
+- Normalization puts each fact in one place, except deliberate copies like `unit_price`.
+- `.schema` or the `sql` column in `sqlite_schema` shows the full `CREATE TABLE` with its keys.

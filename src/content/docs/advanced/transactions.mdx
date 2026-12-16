@@ -1,17 +1,17 @@
 ---
-title: Transaksi
-description: Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.
+title: "Transactions"
+description: "Group several changes together with BEGIN, COMMIT, and ROLLBACK, understand autocommit and ACID, use SAVEPOINT, and know the one-writer limit in SQLite."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Hana akhirnya memesan satu Manual Grinder. Buat mencatatnya, toko harus menambah baris di `orders` dan `order_items`, lalu mengurangi stok di `products`. Kalau server mati setelah langkah kedua, stok di database nggak lagi cocok dengan barang di gudang.
+Hana finally orders one Manual Grinder. To record it, the shop has to add rows to `orders` and `order_items`, then reduce the stock in `products`. If the server dies after the second step, the stock in the database no longer matches the goods in the warehouse.
 
-## BEGIN dan COMMIT
+## BEGIN and COMMIT
 
-Transaksi mengikat beberapa perintah jadi satu paket: semuanya tersimpan, atau nggak ada yang tersimpan sama sekali. Kamu udah memakai `BEGIN` dan `ROLLBACK` di bab [INSERT, UPDATE, DELETE](../../data/insert-update-delete/) buat mencoba `UPDATE` tanpa `WHERE`. Kali ini paketnya ditutup dengan `COMMIT`:
+A transaction ties several commands into one package: either all of them are saved, or none of them is. You already used `BEGIN` and `ROLLBACK` in the chapter [INSERT, UPDATE, DELETE](../../data/insert-update-delete/) to try out an `UPDATE` with no `WHERE`. This time the package is closed with `COMMIT`:
 
 ```sql
 .read shop.sql
@@ -31,11 +31,11 @@ SELECT name, stock FROM products WHERE id = 8;
 +----------------+-------+
 ```
 
-Sebelum `COMMIT`, perubahannya belum permanen dan belum kelihatan dari koneksi lain. Setelah `COMMIT`, ketiganya tersimpan bersamaan, dan stok Manual Grinder turun dari 4 jadi 3.
+Before `COMMIT`, the changes aren't permanent yet and can't be seen from other connections. After `COMMIT`, all three are saved together, and the Manual Grinder stock drops from 4 to 3.
 
-## ROLLBACK saat ada yang gagal
+## ROLLBACK when something fails
 
-Pesanan berikutnya datang dari Eko: dua bungkus Robusta. Kali ini `INSERT` item-nya keliru menulis jumlah 0, dan `CHECK (quantity > 0)` menolaknya:
+The next order comes from Eko: two packs of Robusta. This time the item `INSERT` mistakenly has a quantity of 0, and `CHECK (quantity > 0)` rejects it:
 
 ```sql title="error"
 BEGIN;
@@ -48,7 +48,7 @@ INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (14,
 Error: CHECK constraint failed: quantity > 0
 ```
 
-SQLite cuma membatalkan perintah yang gagal. Transaksinya masih terbuka, dan dua perubahan sebelumnya masih menunggu:
+SQLite only cancels the command that failed. The transaction is still open, and the two earlier changes are still waiting:
 
 ```sql
 SELECT id, status FROM orders WHERE id = 14;
@@ -69,7 +69,7 @@ SELECT stock FROM products WHERE id = 2;
 +-------+
 ```
 
-Kalau sesi ini lanjut ke `COMMIT`, pesanan 14 tersimpan tanpa item, dan stok Robusta berkurang dua tanpa ada yang membeli. `ROLLBACK` membatalkan semua yang terjadi sejak `BEGIN`:
+If this session went on to `COMMIT`, order 14 would be saved with no items, and the Robusta stock would drop by two with nobody buying anything. `ROLLBACK` cancels everything that happened since `BEGIN`:
 
 ```sql
 ROLLBACK;
@@ -85,11 +85,11 @@ SELECT stock FROM products WHERE id = 2;
 +-------+
 ```
 
-Query pertama nggak mencetak apa pun karena pesanan 14 udah lenyap, dan stok Robusta kembali ke 40.
+The first query prints nothing because order 14 is gone, and the Robusta stock is back to 40.
 
 ## Autocommit
 
-Tanpa `BEGIN`, SQLite berjalan dalam mode autocommit: tiap perintah jadi transaksi kecil yang langsung di-commit begitu selesai. Satu perintah tetap berlaku utuh atau nggak sama sekali. `UPDATE` di bawah mencoba memotong semua harga 30000, padahal Teh Hijau cuma 28000, dan `CHECK (price > 0)` menolak harga minus:
+Without `BEGIN`, SQLite runs in autocommit mode: every command is a small transaction that is committed as soon as it finishes. A single command still applies fully or not at all. The `UPDATE` below tries to cut every price by 30000, but Green Tea costs only 28000, and `CHECK (price > 0)` rejects a negative price:
 
 ```sql title="error"
 UPDATE products SET price = price - 30000;
@@ -114,30 +114,30 @@ SELECT id, name, price FROM products WHERE id <= 4;
 +----+-----------------------------+-------+
 ```
 
-Produk 1 sampai 3 mungkin sempat diubah sebelum SQLite sampai di Tea Jasmine Green, tapi semuanya kembali ke harga awal. Autocommit nggak melindungi hubungan antarperintah. Kalau tiga perintah pesanan Hana tadi dijalankan tanpa `BEGIN` dan yang ketiga gagal, dua yang pertama udah telanjur permanen.
+Products 1 to 3 may have been changed before SQLite reached the Jasmine Green Tea, but all of them return to their original price. Autocommit doesn't protect the relationship between commands. If Hana's three order commands from earlier ran without `BEGIN` and the third one failed, the first two would already be permanent.
 
 ## ACID
 
-Gambar berikut merangkum keempat jaminan itu.
+The picture below sums up the four guarantees.
 
-![Empat jaminan ACID](../../../assets/diagrams/acid-properties.svg)
+![The four ACID guarantees](../../../assets/diagrams/acid-properties.svg)
 
-Gambar: [FeedMeGrapes](https://commons.wikimedia.org/wiki/File:Acid_transaction_properties.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Image: [FeedMeGrapes](https://commons.wikimedia.org/wiki/File:Acid_transaction_properties.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Jaminan sebuah transaksi biasa diringkas dengan singkatan ACID:
+The guarantees of a transaction are usually summed up with the acronym ACID:
 
-- Atomicity: perintah di dalam transaksi berhasil bersama atau batal bersama.
-- Consistency: setelah transaksi selesai, semua constraint tetap terpenuhi.
-- Isolation: perubahan yang belum di-commit nggak kelihatan dari koneksi lain. SQLite mencapainya dengan cara sederhana, yaitu cuma satu koneksi yang boleh menulis dalam satu waktu.
-- Durability: data yang udah di-commit tetap ada walaupun listrik padam sedetik kemudian.
+- Atomicity: the commands in a transaction succeed together or are cancelled together.
+- Consistency: after the transaction finishes, every constraint is still satisfied.
+- Isolation: changes that haven't been committed can't be seen from other connections. SQLite does this in a simple way: only one connection may write at a time.
+- Durability: data that has been committed is still there even if the power goes out a second later.
 
-<Aside type="note" title="Satu penulis dalam satu waktu">
-Buka `shop.db` di dua terminal. Di terminal pertama, jalankan `BEGIN;` dan sebuah `UPDATE`, lalu biarkan tanpa `COMMIT`. `UPDATE` di terminal kedua bakal gagal dengan pesan `database is locked`, walaupun membaca tetap boleh. Aplikasi biasanya memasang busy timeout supaya penulis kedua menunggu sebentar sebelum menyerah.
+<Aside type="note" title="One writer at a time">
+Open `shop.db` in two terminals. In the first terminal, run `BEGIN;` and an `UPDATE`, then leave it without a `COMMIT`. An `UPDATE` in the second terminal will fail with the message `database is locked`, although reading is still allowed. Applications usually set a busy timeout so the second writer waits a short while before giving up.
 </Aside>
 
 ## SAVEPOINT
 
-Di dalam transaksi, `SAVEPOINT` menandai titik yang bisa dituju `ROLLBACK TO` tanpa membatalkan semuanya. Misalnya stok Toraja diisi ulang, lalu rencana menurunkan harganya batal di tengah jalan:
+Inside a transaction, a `SAVEPOINT` marks a point that `ROLLBACK TO` can go back to without cancelling everything. For example, the Toraja stock is refilled, then a plan to lower its price is dropped halfway:
 
 ```sql
 BEGIN;
@@ -157,11 +157,11 @@ SELECT name, stock, price FROM products WHERE id = 3;
 +--------------------+-------+-------+
 ```
 
-Stok tambahannya tersimpan, sementara harganya tetap 92000.
+The extra stock is saved, while the price stays at 92000.
 
-## Ringkasan
+## Summary
 
-- `BEGIN` ... `COMMIT` menyimpan beberapa perubahan sekaligus, dan `ROLLBACK` membatalkan semuanya.
-- Error di tengah transaksi cuma membatalkan perintah yang gagal. Transaksinya tetap terbuka sampai kamu memilih `COMMIT` atau `ROLLBACK`.
-- Tanpa `BEGIN`, tiap perintah di-commit sendiri-sendiri, jadi perubahan yang saling bergantung harus dibungkus transaksi.
-- `SAVEPOINT` dan `ROLLBACK TO` membatalkan sebagian transaksi. SQLite cuma menerima satu penulis dalam satu waktu.
+- `BEGIN` ... `COMMIT` saves several changes at once, and `ROLLBACK` cancels all of them.
+- An error in the middle of a transaction only cancels the command that failed. The transaction stays open until you choose `COMMIT` or `ROLLBACK`.
+- Without `BEGIN`, every command is committed on its own, so changes that depend on each other must be wrapped in a transaction.
+- `SAVEPOINT` and `ROLLBACK TO` cancel part of a transaction. SQLite accepts only one writer at a time.

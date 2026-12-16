@@ -22,7 +22,7 @@
       const n = done.filter((p) => prefixes.some((x) => p.startsWith(x))).length;
       const total = Number(card.dataset.total);
       const label = card.querySelector('[data-progress]');
-      if (label) label.textContent = n ? ` · ${n}/${total} selesai` : '';
+      if (label) label.textContent = n ? ` · ${n}/${total} done` : '';
       if (n >= total) card.setAttribute('data-done', '');
       else card.removeAttribute('data-done');
     });
@@ -32,7 +32,7 @@
       const text = button && [...button.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim());
       if (next && text) {
         button.href = next.href;
-        text.nodeValue = 'Lanjut: ' + next.textContent.replace(/\s*✓\s*$/, '').trim() + ' ';
+        text.nodeValue = 'Continue: ' + next.textContent.replace(/\s*✓\s*$/, '').trim() + ' ';
       }
     }
     const stats = document.querySelector('.home-stats');
@@ -48,7 +48,7 @@
         stats.after(bar);
       }
       bar.hidden = !n;
-      bar.querySelector('.overall__text').textContent = 'Progres kamu: ' + n + ' dari ' + total + ' bab selesai';
+      bar.querySelector('.overall__text').textContent = 'Your progress: ' + n + ' of ' + total + ' chapters done';
       bar.querySelector('.overall__fill').style.width = (total ? Math.round((n / total) * 100) : 0) + '%';
     }
   };
@@ -68,7 +68,7 @@
     const reset = document.querySelector('.reset-progress');
     if (reset) {
       reset.addEventListener('click', () => {
-        if (!confirm('Hapus tanda bab yang sudah selesai di browser ini?')) return;
+        if (!confirm('Clear the completed-chapter marks in this browser?')) return;
         try {
           localStorage.removeItem(KEY);
         } catch {}

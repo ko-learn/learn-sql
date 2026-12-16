@@ -1,17 +1,17 @@
 ---
-title: SELECT dan WHERE
-description: Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.
+title: "SELECT and WHERE"
+description: "Pick columns, give them aliases, calculate inside SELECT, then filter rows with WHERE, AND, OR, BETWEEN, IN, and LIKE."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Admin toko kopi sering dapat pertanyaan kayak "kopi apa yang harganya di bawah 60 ribu?" atau "pelanggan mana aja yang tinggal di Jakarta?". Dua-duanya dijawab dengan pola yang sama: `SELECT` memilih kolom, dan `WHERE` memilih baris.
+The admin of a coffee shop often gets questions like "which coffees cost under 60 thousand?" or "which customers live in Jakarta?". Both are answered with the same pattern: `SELECT` picks the columns, and `WHERE` picks the rows.
 
-## Memilih kolom dan alias
+## Picking columns and aliases
 
-Setelah `SELECT`, tulis kolom yang kamu butuhkan, dipisah koma, lalu nama tabelnya setelah `FROM`. Ini daftar semua produk yang dipakai di sepanjang bab:
+After `SELECT`, write the columns you need, separated by commas, then the table name after `FROM`. This is the list of all the products used throughout the chapter:
 
 ```sql
 .read shop.sql
@@ -35,7 +35,7 @@ SELECT name, category, price FROM products;
 +-----------------------------+-----------+--------+
 ```
 
-Isi `SELECT` nggak harus kolom mentah. Kamu bisa menghitung di situ, dan `AS` memberi nama ke kolom hasil hitungannya. Query berikut menghitung nilai stok tiap alat seduh. Baris `WHERE` di akhir membatasi hasilnya ke kategori `equipment`, dan cara kerjanya dibahas di bagian berikut.
+What goes in `SELECT` doesn't have to be a raw column. You can calculate there, and `AS` names the column holding the result. The query below works out the stock value of each piece of brewing equipment. The `WHERE` line at the end limits the result to the `equipment` category, and how it works is covered in the next section.
 
 ```sql
 SELECT name, stock, price, stock * price AS stock_value
@@ -53,11 +53,11 @@ WHERE category = 'equipment';
 +--------------------+-------+--------+-------------+
 ```
 
-Tanpa `AS stock_value`, judul kolom terakhir bakal ditulis apa adanya, yaitu `stock * price`. Alias juga berguna saat hasil query dibaca kode aplikasi, karena nama kolomnya jadi jelas.
+Without `AS stock_value`, the title of the last column would be written as it is, `stock * price`. Aliases are also useful when the query result is read by application code, because the column name becomes clear.
 
-## Menyaring baris dengan WHERE
+## Filtering rows with WHERE
 
-`WHERE` berisi kondisi, dan cuma baris yang memenuhi kondisi itu yang ikut ke hasil. Operator perbandingannya `=`, `<>` (nggak sama dengan), `<`, `<=`, `>`, dan `>=`:
+`WHERE` holds a condition, and only rows that meet it go into the result. The comparison operators are `=`, `<>` (not equal to), `<`, `<=`, `>`, and `>=`:
 
 ```sql
 SELECT name, price FROM products WHERE price < 40000;
@@ -83,11 +83,11 @@ SELECT name, stock FROM products WHERE stock >= 30;
 +-----------------------------+-------+
 ```
 
-Palm Sugar ikut di hasil kedua karena stoknya tepat 30, dan `>=` mengizinkan nilai yang sama. Teks dibandingkan huruf demi huruf, jadi `category = 'Coffee'` nggak menemukan apa-apa, sebab semua kategori di tabel ditulis huruf kecil.
+Palm Sugar is in the second result because its stock is exactly 30, and `>=` allows the same value. Text is compared letter by letter, so `category = 'Coffee'` finds nothing, because every category in the table is written in lowercase.
 
-## AND, OR, dan tanda kurung
+## AND, OR, and parentheses
 
-Pelanggan menanyakan kopi atau teh yang stoknya masih ada. Terjemahan langsungnya kelihatan benar:
+A customer asks for coffee or tea that is still in stock. The direct translation looks right:
 
 ```sql
 SELECT name, category, stock
@@ -107,7 +107,7 @@ WHERE category = 'coffee' OR category = 'tea' AND stock > 0;
 +-----------------------------+----------+-------+
 ```
 
-Coffee Toraja ikut muncul padahal stoknya 0. Penyebabnya urutan prioritas: `AND` dihitung lebih dulu daripada `OR`, jadi kondisinya terbaca sebagai `category = 'coffee' OR (category = 'tea' AND stock > 0)`. Syarat stok cuma berlaku untuk teh. Tanda kurung membereskannya:
+Coffee Toraja shows up even though its stock is 0. The cause is operator precedence: `AND` is worked out before `OR`, so the condition reads as `category = 'coffee' OR (category = 'tea' AND stock > 0)`. The stock condition only applies to tea. Parentheses fix it:
 
 ```sql
 SELECT name, category, stock
@@ -126,15 +126,15 @@ WHERE (category = 'coffee' OR category = 'tea') AND stock > 0;
 +-----------------------------+----------+-------+
 ```
 
-`NOT` membalik sebuah kondisi. `NOT (category = 'coffee' OR category = 'tea')`, misalnya, mengambil semua produk selain kopi dan teh.
+`NOT` flips a condition. `NOT (category = 'coffee' OR category = 'tea')`, for example, takes every product except coffee and tea.
 
 <Aside type="caution">
-Tiap kali `AND` dan `OR` muncul di satu `WHERE`, pasang tanda kurung walaupun kamu yakin urutannya udah benar. Orang yang membaca query-mu nanti nggak perlu menghafal aturan prioritas.
+Whenever `AND` and `OR` appear in the same `WHERE`, add parentheses even if you are sure the order is already right. Whoever reads your query later doesn't have to memorize the precedence rules.
 </Aside>
 
-## BETWEEN dan IN
+## BETWEEN and IN
 
-`BETWEEN` memeriksa rentang, dan kedua batasnya ikut dihitung. `IN` memeriksa apakah nilai ada di sebuah daftar, sebagai pengganti `OR` yang berderet:
+`BETWEEN` checks a range, and both of its limits are included. `IN` checks whether a value is in a list, as a replacement for a string of `OR`s:
 
 ```sql
 SELECT name, price FROM products WHERE price BETWEEN 45000 AND 85000;
@@ -160,11 +160,11 @@ SELECT name, city FROM customers WHERE city IN ('Jakarta', 'Bandung');
 +-----------------+---------+
 ```
 
-V60 Paper Filter (45000) dan Coffee Gayo Arabica (85000) ada tepat di batas, dan keduanya ikut. `BETWEEN` juga cocok untuk tanggal berformat `YYYY-MM-DD` kayak di tabel `orders`, karena urutan teksnya sama dengan urutan tanggalnya.
+The V60 Paper Filter (45000) and Coffee Gayo Arabica (85000) sit exactly on the limits, and both are included. `BETWEEN` also suits dates in the `YYYY-MM-DD` format like in the `orders` table, because the text order is the same as the date order.
 
-## Mencari pola dengan LIKE
+## Searching for patterns with LIKE
 
-Kalau yang kamu tahu cuma sebagian teks, pakai `LIKE`. Tanda `%` cocok dengan teks apa pun sepanjang berapa pun, termasuk kosong, sementara `_` cocok dengan tepat satu karakter:
+When all you know is part of the text, use `LIKE`. The `%` sign matches any text of any length, including none, while `_` matches exactly one character:
 
 ```sql
 SELECT name FROM products WHERE name LIKE 'coffee%';
@@ -190,12 +190,12 @@ SELECT name FROM products WHERE name LIKE '%2_0g';
 +-----------------------------+
 ```
 
-Pola `'coffee%'` menemukan "Coffee Gayo Arabica 250g" walaupun huruf awalnya beda. Di SQLite, `LIKE` nggak membedakan huruf besar dan kecil untuk huruf A sampai Z, beda dengan `=`. Pola kedua menangkap kemasan 250g dan 200g, karena posisi `_` boleh diisi karakter apa aja. Di PostgreSQL, `LIKE` membedakan huruf besar dan kecil, dan versi yang mengabaikannya bernama `ILIKE`.
+The pattern `'coffee%'` finds "Coffee Gayo Arabica 250g" even though the first letter differs in case. In SQLite, `LIKE` doesn't tell upper and lower case apart for the letters A to Z, unlike `=`. The second pattern catches both the 250g and 200g packs, because the `_` position may be filled with any character. In PostgreSQL, `LIKE` is case sensitive, and the version that ignores case is called `ILIKE`.
 
-## Ringkasan
+## Summary
 
-- `SELECT` memilih kolom atau menghitung nilai baru, dan `AS` memberi nama ke kolom hasilnya.
-- `WHERE` menyaring baris dengan `=`, `<>`, `<`, `>=`, dan kawan-kawannya. Perbandingan teks dengan `=` membedakan huruf besar dan kecil.
-- `AND` dihitung sebelum `OR`, jadi pakai tanda kurung setiap kali keduanya bercampur.
-- `BETWEEN` mengikutkan kedua batasnya, dan `IN` menggantikan deretan `OR`.
-- `LIKE` memakai `%` untuk teks sepanjang apa pun dan `_` untuk satu karakter. Di SQLite, `LIKE` mengabaikan besar-kecil huruf A sampai Z.
+- `SELECT` picks columns or works out new values, and `AS` names the result column.
+- `WHERE` filters rows with `=`, `<>`, `<`, `>=`, and friends. Comparing text with `=` is case sensitive.
+- `AND` is worked out before `OR`, so use parentheses whenever the two are mixed.
+- `BETWEEN` includes both limits, and `IN` replaces a string of `OR`s.
+- `LIKE` uses `%` for text of any length and `_` for one character. In SQLite, `LIKE` ignores case for the letters A to Z.

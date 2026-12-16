@@ -12,13 +12,13 @@
 //   ```sql title="error"       must fail; its ```text block holds "Error: <message>"
 //   ```js                      a complete Node.js program (ES module), run with `node`
 //   ```<lang> title="<file>"   a file written into the sandbox. A file title starts with / or ~/, or its last
-//                              segment contains a dot (server.js, .gitignore, /etc/nginx/conf.d/toko.conf).
+//                              segment contains a dot (server.js, .gitignore, /etc/nginx/conf.d/shop.conf).
 //                              server.js and *-server.js files are also started in the background.
 //   ```<lang> title="<label>"  any other title (title="Ubuntu", title="Docker") is shown but never run
 //   A ```text block right after a runnable block holds its expected output. When the output cannot be
 //   reproduced (progress lines, random values), put a sentence between the two blocks to skip the comparison.
 //
-// Every chapter gets a fresh sandbox. Absolute paths such as /etc/nginx, /var/www and /home/kamu are mapped
+// Every chapter gets a fresh sandbox. Absolute paths such as /etc/nginx, /var/www and /home/you are mapped
 // into the sandbox, and the reverse mapping is applied to the output.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, statSync, rmSync, existsSync, realpathSync, openSync, closeSync, copyFileSync, utimesSync } from 'node:fs';
 import { join, relative, dirname, resolve, basename } from 'node:path';
@@ -348,7 +348,7 @@ class Chapter {
 	constructor(nginxBin, bashBin) {
 		this.root = mkdtempSync(join(SANDBOX_BASE, 'ch-'));
 		this.fs = join(this.root, 'fs');
-		this.home = join(this.fs, 'home', 'kamu');
+		this.home = join(this.fs, 'home', 'you');
 		this.state = join(this.root, 'state');
 		this.prefix = join(this.root, 'prefix');
 		for (const d of [this.home, this.state, join(this.prefix, 'temp'), join(this.fs, 'var', 'www'), join(this.fs, 'var', 'log', 'nginx'), join(this.fs, 'run'), join(this.fs, 'tmp')]) mkdirSync(d, { recursive: true });
@@ -383,7 +383,7 @@ class Chapter {
 		return t;
 	}
 	mapPathsInText(text) {
-		return text.replace(/(^|[\s'"=(])(\/(?:etc|var|usr\/share|srv|opt|run|home\/kamu)(?=[/\s'";)]|$)[^\s'";)]*)/gm, (m, pre, p) => pre + this.physical(p));
+		return text.replace(/(^|[\s'"=(])(\/(?:etc|var|usr\/share|srv|opt|run|home\/you)(?=[/\s'";)]|$)[^\s'";)]*)/gm, (m, pre, p) => pre + this.physical(p));
 	}
 	mapNginxConf(text, isMain) {
 		let lines = text.split('\n').map((l) => {

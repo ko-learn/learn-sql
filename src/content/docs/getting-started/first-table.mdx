@@ -1,17 +1,17 @@
 ---
-title: Tabel Pertama
-description: Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.
+title: "Your First Table"
+description: "Create your own table with CREATE TABLE, fill it with INSERT, get to know SQLite's loose data types, STRICT tables, and DROP TABLE."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tabel-tabel di `shop.sql` dibuat oleh orang lain. Di bab ini kamu membuat tabel sendiri buat mencatat tiap kali menyeduh kopi di rumah: metodenya, takaran kopi dan air, lalu nilai rasanya.
+The tables in `shop.sql` were made by someone else. In this chapter you make your own table to record each time you brew coffee at home: the method, the amounts of coffee and water, and a taste rating.
 
 ## CREATE TABLE
 
-Bab ini nggak memakai dataset toko, jadi kamu bisa mencobanya di database kosong, misalnya `sqlite3 brew.db`. Tabel dibuat dengan `CREATE TABLE`, diikuti daftar kolom beserta tipenya:
+This chapter doesn't use the shop dataset, so you can try it in an empty database, for example `sqlite3 brew.db`. A table is created with `CREATE TABLE`, followed by a list of columns and their types:
 
 ```sql
 CREATE TABLE brew_log (
@@ -23,11 +23,11 @@ CREATE TABLE brew_log (
 );
 ```
 
-Perintah ini nggak mencetak apa pun kalau berhasil. Ada empat tipe dasar yang perlu kamu kenal dulu: `INTEGER` buat bilangan bulat, `REAL` buat bilangan desimal, `TEXT` buat teks, dan `BLOB` buat data biner kayak gambar. Kolom `id INTEGER PRIMARY KEY` punya perlakuan khusus. Nilainya unik untuk tiap baris dan diisi otomatis kalau kamu nggak menyebutkannya.
+This command prints nothing when it succeeds. There are four basic types to know first: `INTEGER` for whole numbers, `REAL` for decimal numbers, `TEXT` for text, and `BLOB` for binary data like images. The column `id INTEGER PRIMARY KEY` is treated specially. Its value is unique for each row and is filled in automatically if you don't give one.
 
-## Mengisi dan membaca tabel
+## Filling and reading the table
 
-Baris baru dimasukkan dengan `INSERT INTO`, diikuti nama kolom yang mau diisi dan nilainya. Satu `INSERT` boleh membawa beberapa baris sekaligus, dipisah koma:
+New rows are inserted with `INSERT INTO`, followed by the names of the columns to fill and their values. One `INSERT` can carry several rows at once, separated by commas:
 
 ```sql
 INSERT INTO brew_log (method, coffee_grams, water_ml, rating)
@@ -47,11 +47,11 @@ SELECT * FROM brew_log;
 +----+--------------+--------------+----------+--------+
 ```
 
-Kolom `id` nggak disebut di `INSERT`, tapi tiap baris tetap dapat nomor 1, 2, dan 3. Rating French press yang ditulis `4` tampil sebagai `4.0`, karena kolom `REAL` menyimpan angka bulat sebagai desimal. Tanda `*` di `SELECT *` berarti semua kolom.
+The `id` column isn't mentioned in the `INSERT`, but each row still gets the numbers 1, 2, and 3. The French press rating written as `4` shows up as `4.0`, because a `REAL` column stores whole numbers as decimals. The `*` in `SELECT *` means all columns.
 
-## Tipe yang longgar
+## Loose types
 
-Di kebanyakan database, tipe kolom itu aturan mutlak. Di SQLite, tipe kolom lebih mirip saran. Coba isi `coffee_grams` dengan teks:
+In most databases, a column type is an absolute rule. In SQLite, a column type is closer to a suggestion. Try putting text in `coffee_grams`:
 
 ```sql
 INSERT INTO brew_log (method, coffee_grams, water_ml, rating)
@@ -70,11 +70,11 @@ WHERE id = 4;
 +----+--------------+------------+----------+------------+
 ```
 
-Baris itu diterima tanpa protes. Fungsi `typeof()` menunjukkan tipe nilai yang benar-benar tersimpan: `'plenty'` tetap jadi teks, sementara `'220'` diubah jadi angka karena bentuknya memang angka. SQLite menyebut perilaku ini *type affinity*: kolom punya tipe yang disukai, dan nilai diubah ke tipe itu kalau bisa. PostgreSQL, sebagai perbandingan, langsung menolak `'plenty'` di kolom bilangan bulat.
+The row is accepted without complaint. The `typeof()` function shows the type of the value that was actually stored: `'plenty'` stays as text, while `'220'` is turned into a number because it looks like one. SQLite calls this behavior *type affinity*: a column has a preferred type, and values are converted to it when possible. PostgreSQL, by comparison, rejects `'plenty'` in an integer column right away.
 
-## Tabel STRICT
+## STRICT tables
 
-Kalau kamu mau SQLite seketat database lain, tambahkan `STRICT` setelah kurung tutup. Fitur ini ada sejak SQLite 3.37.
+If you want SQLite to be as strict as other databases, add `STRICT` after the closing parenthesis. This feature has been available since SQLite 3.37.
 
 ```sql
 CREATE TABLE strict_log (
@@ -95,11 +95,11 @@ VALUES ('Aeropress', 'plenty', 220, 4);
 Error: cannot store TEXT value in INTEGER column strict_log.coffee_grams
 ```
 
-Kali ini `INSERT` ditolak, dan pesannya menyebut kolom yang bermasalah. Teks yang bisa diubah jadi angka tanpa ada yang hilang, kayak `'220'`, tetap diterima dan disimpan sebagai angka. Tabel `STRICT` cuma menerima tipe `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB`, dan `ANY`.
+This time the `INSERT` is rejected, and the message names the column that has the problem. Text that can be turned into a number without losing anything, like `'220'`, is still accepted and stored as a number. A `STRICT` table accepts only the types `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB`, and `ANY`.
 
-## Menghapus tabel
+## Dropping a table
 
-Tabel yang udah nggak dipakai dihapus dengan `DROP TABLE`. Tabelnya hilang bersama semua isinya:
+A table that is no longer used is removed with `DROP TABLE`. The table disappears along with everything in it:
 
 ```sql
 DROP TABLE strict_log;
@@ -122,20 +122,20 @@ SELECT * FROM strict_log;
 Error: no such table: strict_log
 ```
 
-Di skrip yang mungkin dijalankan berulang kali, kayak `shop.sql`, tulis `DROP TABLE IF EXISTS` biar perintahnya nggak gagal saat tabelnya belum ada.
+In a script that may run many times, like `shop.sql`, write `DROP TABLE IF EXISTS` so the command doesn't fail when the table isn't there yet.
 
 <Aside type="caution">
-`DROP TABLE` nggak minta konfirmasi dan nggak bisa dibatalkan, kecuali kamu menjalankannya di dalam transaksi yang belum di-commit. Cadangkan file database-nya dulu kalau isinya penting.
+`DROP TABLE` doesn't ask for confirmation and can't be undone, unless you run it inside a transaction that hasn't been committed. Back up the database file first if its contents are important.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Sebelum ada data yang masuk, baca `CREATE TABLE` buatan agent kolom demi kolom. Harga dalam rupiah cocok disimpan sebagai `INTEGER`, bukan `REAL` atau `TEXT`, dan kolom yang wajib diisi perlu `NOT NULL` (dibahas di bab [Constraint](../../data/constraint/)). Setelah tabelnya dibuat, jalankan `.schema nama_tabel` dan cocokkan hasilnya dengan yang kamu baca. Lalu coba satu `INSERT` berisi teks di kolom angka. Kalau baris itu diterima padahal kamu butuh tipe yang ketat, minta agent menambahkan `STRICT`.
+<Aside type="tip" title="If an AI agent does the work">
+Before any data goes in, read the `CREATE TABLE` written by the agent column by column. A price in rupiah is best stored as `INTEGER`, not `REAL` or `TEXT`, and a column that must be filled needs `NOT NULL` (covered in the chapter [Constraints](../../data/constraint/)). After the table is created, run `.schema table_name` and match the result with what you read. Then try one `INSERT` with text in a number column. If that row is accepted when you need strict types, ask the agent to add `STRICT`.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `CREATE TABLE` mendefinisikan kolom dan tipenya, dan `id INTEGER PRIMARY KEY` terisi nomor otomatis.
-- `INSERT INTO ... VALUES` menambah satu atau beberapa baris, dan `SELECT *` menampilkan semua kolom.
-- Tipe kolom di SQLite cuma preferensi: teks bisa masuk ke kolom `INTEGER`. Cek isinya dengan `typeof()`.
-- Tabel `STRICT` (SQLite 3.37 ke atas) menolak nilai yang tipenya nggak cocok.
-- `DROP TABLE` langsung membuang tabel dan seluruh barisnya tanpa konfirmasi, jadi cadangkan dulu database yang isinya penting.
+- `CREATE TABLE` defines columns and their types, and `id INTEGER PRIMARY KEY` is filled with a number automatically.
+- `INSERT INTO ... VALUES` adds one or several rows, and `SELECT *` shows all columns.
+- Column types in SQLite are only a preference: text can go into an `INTEGER` column. Check the contents with `typeof()`.
+- A `STRICT` table (SQLite 3.37 and later) rejects values of the wrong type.
+- `DROP TABLE` removes the table and all its rows at once with no confirmation, so back up first if the database matters.

@@ -1,17 +1,17 @@
 ---
-title: GROUP BY
-description: Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.
+title: "GROUP BY"
+description: "Count, sum, and average with aggregate functions, group rows with GROUP BY, and filter groups with HAVING."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Pemilik toko jarang butuh daftar 22 baris item pesanan. Yang dia tanyakan biasanya angka: berapa omzet bulan lalu, berapa produk di tiap kategori, siapa pelanggan yang paling sering belanja.
+A shop owner rarely needs a list of 22 order item rows. What they usually ask for are numbers: how much revenue last month, how many products in each category, which customer shops the most.
 
-## Fungsi agregat
+## Aggregate functions
 
-Query berikut merangkum seluruh tabel `products` jadi satu baris:
+The query below sums up the whole `products` table into one row:
 
 ```sql
 .read shop.sql
@@ -28,11 +28,11 @@ FROM products;
 +---------------+-------------+----------+----------+---------+
 ```
 
-Sepuluh baris produk dilebur jadi satu. `avg` selalu menghasilkan bilangan desimal, makanya rata-ratanya tampil 84200.0 walaupun semua harga bilangan bulat. Seperti yang kamu lihat di bab [NULL](../../query/null/), fungsi agregat melewati NULL, kecuali `count(*)` yang menghitung semua baris.
+Ten product rows are collapsed into one. `avg` always returns a decimal number, which is why the average shows as 84200.0 even though every price is a whole number. As you saw in the chapter [NULL](../../query/null/), aggregate functions skip NULL, except `count(*)`, which counts every row.
 
-## Mengelompokkan dengan GROUP BY
+## Grouping with GROUP BY
 
-Buat rangkuman per kategori, tambahkan `GROUP BY`. Baris dengan nilai `category` yang sama dikumpulkan jadi satu kelompok, lalu fungsi agregat dihitung per kelompok:
+For a summary per category, add `GROUP BY`. Rows with the same `category` value are gathered into one group, then the aggregate functions are computed per group:
 
 ```sql
 SELECT category, count(*) AS row_count, min(price) AS cheapest, max(price) AS priciest
@@ -52,7 +52,7 @@ ORDER BY category;
 +-----------+-----------+----------+----------+
 ```
 
-Kolom di `SELECT` yang nggak dibungkus fungsi agregat, kayak `category` di sini, juga ditulis di `GROUP BY`. Kalau kolom pengelompoknya berisi NULL, semua NULL dikumpulkan jadi satu kelompok sendiri. Gilang, yang kotanya kosong, tetap terhitung:
+A column in `SELECT` that isn't wrapped in an aggregate function, like `category` here, is also written in `GROUP BY`. If the grouping column contains NULL, all the NULLs are gathered into a group of their own. Gilang, whose city is empty, is still counted:
 
 ```sql
 SELECT city, count(*) AS row_count
@@ -74,9 +74,9 @@ ORDER BY row_count DESC, city;
 +------------+-----------+
 ```
 
-## Menghitung omzet
+## Working out revenue
 
-Fungsi agregat juga menerima ekspresi. Nilai sebuah pesanan didapat dengan menjumlahkan `quantity * unit_price` dari semua itemnya:
+Aggregate functions also accept expressions. The value of an order is found by adding up `quantity * unit_price` from all its items:
 
 ```sql
 SELECT order_id, sum(quantity * unit_price) AS total
@@ -97,7 +97,7 @@ ORDER BY order_id;
 +----------+--------+
 ```
 
-Pesanan nomor 4 dibatalkan, jadi 275000 itu nggak boleh masuk omzet. Statusnya ada di tabel `orders`, jadi item perlu di-join dulu, dan pesanan batal dibuang sebelum baris dikelompokkan per bulan:
+Order number 4 was cancelled, so its 275000 shouldn't count toward revenue. The status is in the `orders` table, so the items need to be joined first, and cancelled orders are dropped before the rows are grouped by month:
 
 ```sql
 SELECT substr(o.order_date, 1, 7) AS month,
@@ -120,11 +120,11 @@ ORDER BY month;
 +---------+--------+---------+
 ```
 
-`substr(o.order_date, 1, 7)` mengambil tahun dan bulan dari tanggal berformat ISO. Januari tinggal punya tiga pesanan karena pesanan 4 sudah tersaring. Jumlah pesanan dihitung dengan `count(DISTINCT o.id)` karena hasil join berisi satu baris per item, seperti yang dibahas di bab [JOIN](../../relations/join/).
+`substr(o.order_date, 1, 7)` takes the year and month from an ISO-format date. January is down to three orders because order 4 has been filtered out. The number of orders is counted with `count(DISTINCT o.id)` because a join result has one row per item, as covered in the chapter [JOIN](../../relations/join/).
 
-## WHERE dan HAVING
+## WHERE and HAVING
 
-Pelanggan mana yang sudah memesan minimal dua kali? Godaan pertama biasanya menaruh `count(*)` di `WHERE`:
+Which customers have ordered at least twice? The first temptation is usually to put `count(*)` in `WHERE`:
 
 ```sql title="error"
 SELECT customer_id, count(*) AS order_count
@@ -137,7 +137,7 @@ GROUP BY customer_id;
 Error: misuse of aggregate: count()
 ```
 
-`WHERE` memeriksa baris satu per satu sebelum pengelompokan, jadi di tahap itu belum ada hitungan apa pun. Syarat untuk hasil agregat ditulis di `HAVING`, yang dijalankan setelah kelompok terbentuk:
+`WHERE` checks rows one by one before grouping, so at that stage there is no count yet. A condition on an aggregate result is written in `HAVING`, which runs after the groups are formed:
 
 ```sql
 SELECT customer_id, count(*) AS order_count
@@ -158,10 +158,10 @@ ORDER BY customer_id;
 +-------------+-------------+
 ```
 
-Query ini memakai keduanya. `WHERE` membuang pesanan batal lebih dulu, lalu `HAVING` menyaring kelompok yang tersisa. Coba hapus baris `WHERE`, dan Budi (pelanggan 3) ikut muncul karena pesanan batalnya ikut terhitung.
+This query uses both. `WHERE` drops cancelled orders first, then `HAVING` filters the groups that remain. Try deleting the `WHERE` line, and Budi (customer 3) shows up too, because his cancelled order gets counted.
 
-<Aside type="caution" title="Kolom di luar GROUP BY">
-SQLite menerima kolom yang nggak ada di `GROUP BY` dan nggak dibungkus agregat:
+<Aside type="caution" title="Columns outside GROUP BY">
+SQLite accepts a column that isn't in `GROUP BY` and isn't wrapped in an aggregate:
 
 ```sql
 SELECT category, name, max(price) AS price
@@ -181,16 +181,16 @@ ORDER BY category;
 +-----------+-------------------------+--------+
 ```
 
-Kalau agregatnya satu `max()` atau `min()`, nilai `name` diambil dari baris yang harganya paling tinggi atau paling rendah. Dengan agregat lain, nilainya diambil dari baris mana aja di kelompok itu. PostgreSQL menolak query ini, begitu juga MySQL 5.7 ke atas selama mode `ONLY_FULL_GROUP_BY` bawaannya nggak dimatikan.
+If the aggregate is a single `max()` or `min()`, the value of `name` is taken from the row with the highest or lowest price. With any other aggregate, the value is taken from some row in that group. PostgreSQL rejects this query, and so does MySQL 5.7 and later, as long as the default `ONLY_FULL_GROUP_BY` mode isn't turned off.
 </Aside>
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent membuat laporan omzet, cari `status <> 'cancelled'` (atau syarat serupa) di `WHERE`-nya, dan pastikan jumlah pesanan setelah join dihitung dengan `count(DISTINCT ...)`. Lalu jumlahkan semua angka di hasilnya dan bandingkan dengan satu query tanpa `GROUP BY`, misalnya `sum(oi.quantity * oi.unit_price)` dengan join dan `WHERE` yang sama. Kedua total harus persis sama.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent builds a revenue report, look for `status <> 'cancelled'` (or a similar condition) in its `WHERE`, and make sure the number of orders after a join is counted with `count(DISTINCT ...)`. Then add up all the numbers in the result and compare them with one query that has no `GROUP BY`, for example `sum(oi.quantity * oi.unit_price)` with the same join and `WHERE`. The two totals must match exactly.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `count`, `sum`, `avg`, `min`, dan `max` meringkas banyak baris jadi satu nilai, dan semuanya melewati NULL kecuali `count(*)`.
-- `GROUP BY` membagi baris ke beberapa kelompok dan menghitung agregat per kelompok. NULL membentuk kelompok sendiri.
-- `WHERE` menyaring baris sebelum dikelompokkan, `HAVING` menyaring kelompok sesudahnya.
-- Omzet dihitung dari `sum(quantity * unit_price)` dengan pesanan batal dibuang di `WHERE`.
+- `count`, `sum`, `avg`, `min`, and `max` boil many rows down to one value, and all of them skip NULL except `count(*)`.
+- `GROUP BY` splits rows into groups and computes the aggregates per group. NULL forms a group of its own.
+- `WHERE` filters rows before they are grouped, and `HAVING` filters the groups afterward.
+- Revenue is worked out with `sum(quantity * unit_price)`, with cancelled orders dropped in `WHERE`.

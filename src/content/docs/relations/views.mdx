@@ -1,19 +1,19 @@
 ---
-title: View
-description: Menyimpan query yang sering dipakai sebagai tabel virtual, menyederhanakan laporan yang rumit, dan memahami bahwa view menyimpan definisi query, bukan datanya.
+title: "Views"
+description: "Save a frequently used query as a virtual table, simplify complicated reports, and understand that a view stores the query definition, not the data."
 sidebar:
   order: 8
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Query laporan penjualan yang menggabungkan empat tabel, dipakai oleh lima orang di lima tempat berbeda, lalu salah satunya menyalin dengan versi yang sedikit berbeda. Hasilnya angka yang nggak cocok antar-laporan. View menyelesaikannya dengan menyimpan query itu satu kali dengan sebuah nama.
+A sales report query joins four tables and is used by five people in five different places, then one of them copies it with a slightly different version. The result is numbers that don't match between reports. A view fixes that by saving the query once under a name.
 
-## Membuat view
+## Creating a view
 
-View ialah query yang diberi nama dan bisa dipakai seperti tabel. Ia nggak menyimpan salinan data. Setiap kali dipakai, query di baliknya dijalankan ulang terhadap data terbaru.
+A view is a query with a name that can be used like a table. It doesn't keep a copy of the data. Each time it is used, the query behind it is run again against the latest data.
 
-![Cara kerja view](../../../assets/diagrams/view-flow.svg)
+![How a view works](../../../assets/diagrams/view-flow.svg)
 
 ```sql
 .read shop.sql
@@ -39,11 +39,11 @@ SELECT * FROM order_totals ORDER BY order_id LIMIT 4;
 +----------+----------------+-----------+--------+
 ```
 
-Tiga tabel digabung dan dijumlahkan di balik satu nama `order_totals`. Orang yang memakainya nggak perlu tahu cara menggabungnya.
+Three tables are joined and summed up behind one name, `order_totals`. Whoever uses it doesn't need to know how it was joined.
 
-## Memakai view seperti tabel
+## Using a view like a table
 
-Setelah dibuat, view bisa disaring, diurutkan, dan digabung dengan tabel lain.
+Once created, a view can be filtered, sorted, and joined with other tables.
 
 ```sql
 SELECT customer, SUM(total) AS spent
@@ -64,11 +64,11 @@ LIMIT 3;
 +-----------------+--------+
 ```
 
-Laporan pelanggan teratas jadi pendek karena logika rumitnya ada di view. Kalau definisi total berubah, kamu memperbaikinya di satu tempat dan semua laporan ikut benar.
+The top customers report gets short because the complicated logic lives in the view. If the definition of the total changes, you fix it in one place and every report is right again.
 
-## View berubah mengikuti data
+## A view follows the data
 
-Karena view menjalankan ulang query-nya, data baru langsung terlihat.
+Because a view runs its query again, new data shows up right away.
 
 ```sql
 INSERT INTO orders (id, customer_id, order_date, status) VALUES (900, 1, '2026-03-01', 'new');
@@ -84,11 +84,11 @@ SELECT order_id, customer, total FROM order_totals WHERE order_id = 900;
 +----------+--------------+-------+
 ```
 
-Pesanan yang baru dimasukkan langsung muncul di view tanpa ada langkah penyegaran.
+An order that was just inserted appears in the view at once, with no refresh step.
 
-## Menghapus view
+## Dropping a view
 
-`DROP VIEW` menghapus definisi, dan data di tabel asli tetap utuh karena view nggak menyimpan data.
+`DROP VIEW` removes the definition, and the data in the original tables stays intact because a view doesn't store data.
 
 ```sql
 DROP VIEW order_totals;
@@ -99,19 +99,19 @@ SELECT name FROM sqlite_master WHERE type = 'view';
 
 ```
 
-Hasil kosong menandakan nggak ada view yang tersisa.
+An empty result means no view is left.
 
-## Batasannya
+## Its limits
 
-View menyembunyikan kerumitan, bukan menghilangkannya. View yang menumpuk di atas view lain bisa membuat query yang tampak sederhana ternyata mahal. Kalau sebuah view lambat, periksa query di baliknya. Beberapa database juga punya materialized view yang benar-benar menyimpan hasil, dengan konsekuensi data bisa basi sampai disegarkan.
+A view hides complexity, it doesn't remove it. A view stacked on top of other views can make a query that looks simple turn out to be expensive. If a view is slow, look at the query behind it. Some databases also have materialized views that really do store the result, with the cost that the data can go stale until it is refreshed.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Minta agent menaruh logika laporan yang dipakai berulang ke dalam view, dan periksa definisinya dengan `SELECT sql FROM sqlite_master WHERE name = 'nama_view'`. Pastikan view nggak menyembunyikan filter yang membuat angka berbeda dari harapan.
+<Aside type="tip" title="If an AI agent does the work">
+Ask the agent to put report logic that is used repeatedly into a view, and check its definition with `SELECT sql FROM sqlite_master WHERE name = 'view_name'`. Make sure the view doesn't hide a filter that makes the numbers differ from what you expect.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- View ialah query bernama yang dipakai seperti tabel, tanpa menyimpan salinan data.
-- Menyimpan logika rumit di satu view mencegah versi laporan yang berbeda-beda.
-- Data baru langsung terlihat lewat view karena query dijalankan ulang.
-- View yang bertumpuk bisa mahal, dan materialized view menyimpan hasil dengan risiko data basi.
+- A view is a named query used like a table, with no copy of the data stored.
+- Keeping complicated logic in one view stops reports from drifting into different versions.
+- New data shows up through a view right away because the query is run again.
+- Stacked views can be expensive, and a materialized view stores its result at the risk of stale data.

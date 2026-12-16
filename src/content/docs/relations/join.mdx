@@ -1,21 +1,21 @@
 ---
-title: JOIN
-description: Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.
+title: "JOIN"
+description: "Combine rows from several tables with INNER JOIN and LEFT JOIN, use table aliases, and watch out for rows that multiply."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tabel `orders` cuma tahu bahwa pesanan nomor 10 milik pelanggan 7. Buat mencetak nama pelanggannya di samping tanggal pesanan, baris dari dua tabel itu perlu digabung dengan `JOIN`.
+The `orders` table only knows that order number 10 belongs to customer 7. To print the customer's name next to the order date, the rows from those two tables need to be combined with a `JOIN`.
 
 ## INNER JOIN
 
-INNER JOIN cuma menyimpan baris yang punya pasangan di kedua tabel, yaitu bagian yang beririsan pada gambar berikut.
+INNER JOIN only keeps rows that have a match in both tables, which is the overlapping part in the picture below.
 
 ![INNER JOIN](../../../assets/diagrams/sql-inner-join.svg)
 
-Gambar: [GermanX](https://commons.wikimedia.org/wiki/File:SQL_Join_-_07_A_Inner_Join_B.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Image: [GermanX](https://commons.wikimedia.org/wiki/File:SQL_Join_-_07_A_Inner_Join_B.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ```sql
 .read shop.sql
@@ -36,9 +36,9 @@ ORDER BY orders.order_date;
 +----+------------+-----------------+
 ```
 
-Untuk tiap baris `orders`, SQLite mencari baris `customers` yang memenuhi syarat di `ON`, yaitu `id` pelanggan sama dengan `customer_id` pesanan. Tiap pasangan yang cocok jadi satu baris hasil. `JOIN` tanpa keterangan sama dengan `INNER JOIN`, yang membuang baris tanpa pasangan.
+For each row of `orders`, SQLite looks for a `customers` row that meets the condition in `ON`, which is that the customer's `id` equals the order's `customer_id`. Each matching pair becomes one result row. A plain `JOIN` is the same as `INNER JOIN`, which drops rows with no match.
 
-Nama kolom di contoh tadi ditulis lengkap dengan nama tabelnya karena `id` ada di kedua tabel. Kalau ditulis polos, SQLite nggak tahu `id` milik tabel mana yang kamu maksud:
+The column names in the example above were written in full with their table names because `id` exists in both tables. Written plainly, SQLite doesn't know which table's `id` you mean:
 
 ```sql title="error"
 SELECT id, name FROM orders JOIN customers ON customers.id = orders.customer_id;
@@ -48,9 +48,9 @@ SELECT id, name FROM orders JOIN customers ON customers.id = orders.customer_id;
 Error: ambiguous column name: id
 ```
 
-## Alias dan empat tabel
+## Aliases and four tables
 
-Menulis `orders.` dan `customers.` berulang kali bikin query cepat melebar. Alias memberi tiap tabel nama pendek. Query berikut mengambil isi pesanan nomor 8 dari empat tabel sekaligus:
+Writing `orders.` and `customers.` over and over makes a query sprawl fast. An alias gives each table a short name. The query below fetches the contents of order number 8 from four tables at once:
 
 ```sql
 SELECT o.id, c.name AS customer, p.name AS product, oi.quantity, oi.unit_price
@@ -72,17 +72,17 @@ ORDER BY oi.product_id;
 +----+-----------------+-------------------------+----------+------------+
 ```
 
-Tiap `JOIN` menambah satu tabel beserta syarat `ON`-nya sendiri, dan jalurnya mengikuti foreign key dari bab [Merancang Tabel](../../relations/table-design/): pesanan ke pelanggan, pesanan ke item, lalu item ke produk. Kata `AS` untuk alias tabel boleh dihilangkan, jadi `FROM orders o` juga sah.
+Each `JOIN` adds one table with its own `ON` condition, and the path follows the foreign keys from the chapter [Designing Tables](../../relations/table-design/): order to customer, order to items, then item to product. The word `AS` for a table alias may be left out, so `FROM orders o` is valid too.
 
 ## LEFT JOIN
 
-LEFT JOIN mempertahankan semua baris tabel kiri, termasuk yang nggak punya pasangan, seperti pada gambar berikut.
+LEFT JOIN keeps every row of the left table, including those with no match, as in the picture below.
 
 ![LEFT JOIN](../../../assets/diagrams/sql-left-join.svg)
 
-Gambar: [GermanX](https://commons.wikimedia.org/wiki/File:SQL_Join_-_01_A_Left_Join_B.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Image: [GermanX](https://commons.wikimedia.org/wiki/File:SQL_Join_-_01_A_Left_Join_B.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Hana belum pernah memesan, jadi INNER JOIN selalu membuangnya. `LEFT JOIN` mempertahankan semua baris dari tabel di sebelah kiri, dan kalau pasangannya nggak ada, kolom dari tabel kanan diisi NULL:
+Hana has never ordered, so INNER JOIN always drops her. `LEFT JOIN` keeps every row of the table on the left, and when there is no match, the columns from the right table are filled with NULL:
 
 ```sql
 SELECT c.name, o.id AS order_id
@@ -103,7 +103,7 @@ ORDER BY c.id, o.id;
 +-----------------+----------+
 ```
 
-NULL di baris Hana itu bisa dimanfaatkan buat mencari semua pelanggan yang belum pernah memesan:
+The NULL on Hana's row can be used to find every customer who has never ordered:
 
 ```sql
 SELECT c.name
@@ -120,11 +120,11 @@ WHERE o.id IS NULL;
 +------------+
 ```
 
-SQLite 3.39 ke atas juga mengenal `RIGHT JOIN`, yang hasilnya sama dengan LEFT JOIN dengan urutan tabel dibalik.
+SQLite 3.39 and later also has `RIGHT JOIN`, which gives the same result as a LEFT JOIN with the tables swapped.
 
-## Syarat di ON atau di WHERE
+## A condition in ON or in WHERE
 
-Misalnya kamu mau daftar semua pelanggan, lengkap dengan pesanan berstatus `new` kalau ada. Syarat status yang ditaruh di `WHERE` diam-diam mengubah LEFT JOIN jadi INNER JOIN:
+Say you want a list of all customers, with their orders that have the status `new` if there are any. A status condition placed in `WHERE` quietly turns the LEFT JOIN into an INNER JOIN:
 
 ```sql
 SELECT c.name, o.id AS new_order
@@ -143,7 +143,7 @@ ORDER BY c.id;
 +-----------------+-----------+
 ```
 
-`WHERE` dijalankan setelah join selesai dan membuang semua baris yang statusnya bukan `new`. Baris Hana, yang statusnya NULL, ikut terbuang. Kalau syaratnya dipindah ke `ON`, syarat itu cuma menentukan pesanan mana yang boleh menempel, dan semua pelanggan tetap muncul:
+`WHERE` runs after the join is done and drops every row whose status isn't `new`. Hana's row, whose status is NULL, gets dropped too. If the condition is moved into `ON`, it only decides which orders may attach, and every customer still shows up:
 
 ```sql
 SELECT c.name, o.id AS new_order
@@ -167,9 +167,9 @@ ORDER BY c.id;
 +-----------------+-----------+
 ```
 
-## Baris yang berlipat
+## Rows that multiply
 
-Andi punya tiga pesanan. Setelah `orders` di-join dengan `order_items`, tiap pesanan muncul sekali untuk tiap item di dalamnya:
+Andi has three orders. After `orders` is joined with `order_items`, each order appears once for each item in it:
 
 ```sql
 SELECT o.id, o.order_date, oi.product_id
@@ -192,7 +192,7 @@ ORDER BY o.id, oi.product_id;
 +----+------------+------------+
 ```
 
-Tiap baris di sini mewakili satu item, jadi hasilnya benar. Masalahnya muncul kalau kamu menghitung pesanan dari hasil join ini. `count(*)` menjawab 6, padahal Andi cuma memesan tiga kali, dan nggak ada error yang memperingatkanmu. `count(DISTINCT o.id)` menghitung tiap pesanan sekali:
+Each row here stands for one item, so the result is right. The problem shows up when you count orders from this join result. `count(*)` answers 6, even though Andi only ordered three times, and no error warns you. `count(DISTINCT o.id)` counts each order once:
 
 ```sql
 SELECT count(*) AS row_count, count(DISTINCT o.id) AS orders
@@ -209,7 +209,7 @@ WHERE o.customer_id = 1;
 +-----------+--------+
 ```
 
-JOIN yang lupa diberi `ON` lebih parah lagi. SQLite nggak menolaknya, dan hasilnya semua kombinasi baris dari kedua tabel:
+A JOIN that was left without an `ON` is even worse. SQLite doesn't refuse it, and the result is every combination of rows from the two tables:
 
 ```sql
 SELECT count(*) FROM orders JOIN customers;
@@ -223,15 +223,15 @@ SELECT count(*) FROM orders JOIN customers;
 +----------+
 ```
 
-Angka 96 itu 12 pesanan dikali 8 pelanggan.
+That 96 is 12 orders times 8 customers.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Tebak dulu berapa baris yang mestinya keluar dari join buatan agent. Kalau hasilnya mestinya satu baris per pesanan, bandingkan `SELECT count(*) FROM orders` (dengan `WHERE` yang sama) dengan `SELECT count(*) FROM (...)` yang membungkus query agent. Kalau angkanya beda, ada baris yang berlipat. Periksa tiap `JOIN`: syarat `ON`-nya harus ada, dan harus memasangkan foreign key dengan primary key yang benar.
+<Aside type="tip" title="If an AI agent does the work">
+First guess how many rows should come out of the agent's join. If the result should be one row per order, compare `SELECT count(*) FROM orders` (with the same `WHERE`) against `SELECT count(*) FROM (...)` wrapped around the agent's query. If the numbers differ, some rows are multiplying. Check every `JOIN`: its `ON` condition must be there, and must pair the right foreign key with the right primary key.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `JOIN ... ON` memasangkan baris dari dua tabel, dan INNER JOIN membuang baris yang nggak punya pasangan.
-- Alias kayak `o` dan `c` memendekkan query, dan nama kolom yang ada di dua tabel harus ditulis lengkap.
-- `LEFT JOIN` mempertahankan semua baris kiri. Syarat untuk tabel kanan ditaruh di `ON`, karena di `WHERE` syarat itu membuang baris yang isinya NULL.
-- Join ke tabel item melipatgandakan baris pesanan, jadi cocokkan `count(*)` dengan jumlah yang kamu harapkan.
+- `JOIN ... ON` pairs rows from two tables, and INNER JOIN drops rows that have no match.
+- Aliases like `o` and `c` shorten queries, and a column name that exists in two tables must be written in full.
+- `LEFT JOIN` keeps every left row. Put conditions on the right table in `ON`, because in `WHERE` they drop the rows that hold NULL.
+- A join to the items table multiplies the order rows, so match `count(*)` against the number you expect.

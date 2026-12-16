@@ -1,17 +1,17 @@
 ---
 title: Learn SQL
-description: Materi SQL dalam bahasa Indonesia dengan SQLite, dari SELECT pertama sampai JOIN, agregasi, index, dan transaksi, memakai dataset toko yang bisa kamu unduh.
+description: Learn SQL with SQLite, from your first SELECT to JOINs, aggregation, indexes, and transactions, using a shop dataset you can download.
 template: splash
 hero:
-  tagline: Belajar SQL dari nol dalam bahasa Indonesia. Semua contoh memakai satu dataset toko kecil, dan tiap query disertai hasil yang bisa kamu cocokkan.
+  tagline: Learn SQL from zero. Every example uses one small shop dataset, and every query comes with a result you can compare against.
   image:
     file: ../../assets/hero.svg
     alt: ""
   actions:
-    - text: Mulai belajar
+    - text: Start learning
       link: getting-started/introduction/
       icon: right-arrow
-    - text: Langsung ke JOIN
+    - text: Jump to JOIN
       link: relations/join/
       variant: minimal
 ---
@@ -19,32 +19,32 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>20</strong><span>bab pendek</span></div>
-	<div><strong>7</strong><span>bagian materi</span></div>
-	<div><strong>124</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>20</strong><span>short chapters</span></div>
+	<div><strong>7</strong><span>sections</span></div>
+	<div><strong>124</strong><span>code blocks to try</span></div>
 </div>
 
-## Isi materi
+## What is inside
 
 <div class="home-chapters">
 
 <section class="chap" data-section="getting-started" data-total="3">
 <img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Mulai
+### Getting started
 
-<p class="chap__desc">Apa itu database relasional, cara memasang SQLite dan memuat dataset latihan, lalu tabel pertamamu.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">What a relational database is, how to install SQLite and load the practice dataset, then your first table.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
-<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Getting started chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Getting started</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="getting-started/introduction/" title="Data dalam tabel, database relasional dan DBMS, SQL sebagai bahasa deklaratif, dialek SQL, dan alasan materi ini memakai SQLite.">Pengenalan SQL</a><small>3 mnt</small></li>
-<li><a href="getting-started/setup/" title="Memasang sqlite3 di Linux, macOS, atau Windows, mengenal dot-command dan file .sqliterc, lalu mengunduh dan memuat dataset shop.sql.">Persiapan</a><small>3 mnt</small></li>
-<li><a href="getting-started/first-table/" title="Membuat tabel sendiri dengan CREATE TABLE, mengisinya dengan INSERT, mengenal tipe data SQLite yang longgar, tabel STRICT, dan DROP TABLE.">Tabel Pertama</a><small>3 mnt</small></li>
+<li><a href="getting-started/introduction/" title="Data in tables, relational databases and DBMSs, SQL as a declarative language, SQL dialects, and why this course uses SQLite.">Introduction to SQL</a><small>3 min</small></li>
+<li><a href="getting-started/setup/" title="Install sqlite3 on Linux, macOS, or Windows, get to know dot-commands and the .sqliterc file, then download and load the shop.sql dataset.">Setup</a><small>3 min</small></li>
+<li><a href="getting-started/first-table/" title="Create your own table with CREATE TABLE, fill it with INSERT, get to know SQLite's loose data types, STRICT tables, and DROP TABLE.">Your First Table</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -54,22 +54,22 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="query" data-total="5">
 <img class="chap__art" src="sections/query.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Query
+### Queries
 
-<p class="chap__desc">Mengambil data dengan SELECT: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani NULL.</p>
-<p class="chap__meta">5 bab · sekitar 13 menit<em data-progress></em></p>
+<p class="chap__desc">Fetch data with SELECT: filter rows, sort, limit results, use functions, and handle NULL.</p>
+<p class="chap__meta">5 chapters · about 13 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 5 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Query">
-<form method="dialog" class="chap__dialog-head"><strong>Query</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Queries chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Queries</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="query/select-where/" title="Memilih kolom, memberi alias, menghitung di dalam SELECT, lalu menyaring baris dengan WHERE, AND, OR, BETWEEN, IN, dan LIKE.">SELECT dan WHERE</a><small>3 mnt</small></li>
-<li><a href="query/order-limit/" title="Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.">Mengurutkan dan Membatasi</a><small>3 mnt</small></li>
-<li><a href="query/functions-expressions/" title="Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.">Fungsi dan Ekspresi</a><small>3 mnt</small></li>
-<li><a href="query/null/" title="Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.">NULL</a><small>3 mnt</small></li>
-<li><a href="query/case-when/" title="Membuat kolom turunan dengan logika kondisi langsung di SQL, mengelompokkan nilai ke kategori, dan menghitung bersyarat tanpa query terpisah.">CASE WHEN</a><small>3 mnt</small></li>
+<li><a href="query/select-where/" title="Pick columns, give them aliases, calculate inside SELECT, then filter rows with WHERE, AND, OR, BETWEEN, IN, and LIKE.">SELECT and WHERE</a><small>3 min</small></li>
+<li><a href="query/order-limit/" title="Sort results with ORDER BY, split results into pages with LIMIT and OFFSET, remove duplicates with DISTINCT, and see where NULL lands when sorting.">Sorting and Limiting</a><small>3 min</small></li>
+<li><a href="query/functions-expressions/" title="Arithmetic and the integer division trap, ROUND and CAST, text functions, SQLite date functions, and CASE WHEN for making labels.">Functions and Expressions</a><small>3 min</small></li>
+<li><a href="query/null/" title="What NULL means in SQL, why = NULL never matches, three-valued logic in WHERE, COALESCE, count(*) vs count(column), and the NOT IN trap.">NULL</a><small>3 min</small></li>
+<li><a href="query/case-when/" title="Build derived columns with conditional logic right in SQL, sort values into categories, and count conditionally without separate queries.">CASE WHEN</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -79,19 +79,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="data" data-total="2">
 <img class="chap__art" src="sections/data.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Mengubah Data
+### Changing data
 
-<p class="chap__desc">INSERT, UPDATE, dan DELETE yang aman, plus constraint yang menjaga data tetap masuk akal.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">Safe INSERT, UPDATE, and DELETE, plus constraints that keep the data sensible.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Mengubah Data">
-<form method="dialog" class="chap__dialog-head"><strong>Mengubah Data</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Changing data chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Changing data</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="data/insert-update-delete/" title="Menambah, mengubah, dan menghapus baris dengan aman, memakai RETURNING, mencoba perintah di dalam transaksi, dan upsert dengan ON CONFLICT.">INSERT, UPDATE, DELETE</a><small>3 mnt</small></li>
-<li><a href="data/constraint/" title="PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY di SQLite, termasuk PRAGMA foreign_keys dan beda ON DELETE CASCADE dengan perilaku bawaan.">Constraint</a><small>3 mnt</small></li>
+<li><a href="data/insert-update-delete/" title="Add, change, and delete rows safely, use RETURNING, try commands inside a transaction, and upsert with ON CONFLICT.">INSERT, UPDATE, DELETE</a><small>3 min</small></li>
+<li><a href="data/constraint/" title="PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, and FOREIGN KEY in SQLite, including PRAGMA foreign_keys and how ON DELETE CASCADE differs from the default behavior.">Constraints</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -101,20 +101,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="relations" data-total="3">
 <img class="chap__art" src="sections/relations.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Relasi
+### Relations
 
-<p class="chap__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan JOIN.</p>
-<p class="chap__meta">3 bab · sekitar 8 menit<em data-progress></em></p>
+<p class="chap__desc">Design tables that connect to each other, then combine them again with JOIN.</p>
+<p class="chap__meta">3 chapters · about 8 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Relasi">
-<form method="dialog" class="chap__dialog-head"><strong>Relasi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Relations chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Relations</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="relations/table-design/" title="Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.">Merancang Tabel</a><small>4 mnt</small></li>
-<li><a href="relations/join/" title="Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.">JOIN</a><small>3 mnt</small></li>
-<li><a href="relations/views/" title="Menyimpan query yang sering dipakai sebagai tabel virtual, menyederhanakan laporan yang rumit, dan memahami bahwa view menyimpan definisi query, bukan datanya.">View</a><small>3 mnt</small></li>
+<li><a href="relations/table-design/" title="Why shop data is split across several tables, how tables connect through primary keys and foreign keys, and when a copy of data is deliberate.">Designing Tables</a><small>4 min</small></li>
+<li><a href="relations/join/" title="Combine rows from several tables with INNER JOIN and LEFT JOIN, use table aliases, and watch out for rows that multiply.">JOIN</a><small>3 min</small></li>
+<li><a href="relations/views/" title="Save a frequently used query as a virtual table, simplify complicated reports, and understand that a view stores the query definition, not the data.">Views</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -124,19 +124,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="aggregation" data-total="2">
 <img class="chap__art" src="sections/aggregation.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Agregasi
+### Aggregation
 
-<p class="chap__desc">GROUP BY, HAVING, subquery, dan CTE untuk meringkas data dan memecah query panjang.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">GROUP BY, HAVING, subqueries, and CTEs to summarize data and break up long queries.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Agregasi">
-<form method="dialog" class="chap__dialog-head"><strong>Agregasi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Aggregation chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Aggregation</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="aggregation/group-by/" title="Menghitung jumlah, total, dan rata-rata dengan fungsi agregat, mengelompokkan baris dengan GROUP BY, dan menyaring kelompok dengan HAVING.">GROUP BY</a><small>3 mnt</small></li>
-<li><a href="aggregation/subquery-cte/" title="Memakai hasil satu query di dalam query lain, mengecek keberadaan baris dengan EXISTS, dan memecah query panjang jadi langkah bernama dengan WITH.">Subquery dan CTE</a><small>3 mnt</small></li>
+<li><a href="aggregation/group-by/" title="Count, sum, and average with aggregate functions, group rows with GROUP BY, and filter groups with HAVING.">GROUP BY</a><small>3 min</small></li>
+<li><a href="aggregation/subquery-cte/" title="Use the result of one query inside another, check whether rows exist with EXISTS, and break a long query into named steps with WITH.">Subqueries and CTEs</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -146,20 +146,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="advanced" data-total="3">
 <img class="chap__art" src="sections/advanced.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Lanjutan
+### Advanced
 
-<p class="chap__desc">Window function, index, dan transaksi.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Window functions, indexes, and transactions.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Lanjutan">
-<form method="dialog" class="chap__dialog-head"><strong>Lanjutan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Advanced chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Advanced</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="advanced/window-function/" title="Menghitung peringkat, total berjalan, dan jarak antarpesanan dengan window function, tanpa melebur baris seperti GROUP BY.">Window Function</a><small>3 mnt</small></li>
-<li><a href="advanced/index-performance/" title="Cara index mempercepat pencarian, membaca EXPLAIN QUERY PLAN sebelum dan sesudah CREATE INDEX, urutan kolom di index komposit, dan ongkos sebuah index.">Index dan Performa</a><small>3 mnt</small></li>
-<li><a href="advanced/transactions/" title="Menyatukan beberapa perubahan dengan BEGIN, COMMIT, dan ROLLBACK, memahami autocommit dan ACID, memakai SAVEPOINT, dan batas satu penulis di SQLite.">Transaksi</a><small>3 mnt</small></li>
+<li><a href="advanced/window-function/" title="Work out rankings, running totals, and gaps between orders with window functions, without collapsing rows the way GROUP BY does.">Window Functions</a><small>3 min</small></li>
+<li><a href="advanced/index-performance/" title="How an index speeds up lookups, how to read EXPLAIN QUERY PLAN before and after CREATE INDEX, column order in a composite index, and what an index costs.">Indexes and Performance</a><small>3 min</small></li>
+<li><a href="advanced/transactions/" title="Group several changes together with BEGIN, COMMIT, and ROLLBACK, understand autocommit and ACID, use SAVEPOINT, and know the one-writer limit in SQLite.">Transactions</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -169,19 +169,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="practical" data-total="2">
 <img class="chap__art" src="sections/practical.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Praktis
+### Practice
 
-<p class="chap__desc">Memakai SQL dari kode aplikasi dengan parameter yang aman, dan mengelola perubahan skema lewat migrasi.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">Use SQL from application code with safe parameters, and manage schema changes with migrations.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Praktis">
-<form method="dialog" class="chap__dialog-head"><strong>Praktis</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Practice chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Practice</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="practical/sql-in-apps/" title="Menjalankan query dari Node.js dengan modul bawaan node:sqlite, mengirim nilai lewat parameter, bahaya menyambung string SQL, dan transaksi di dalam kode.">SQL di Kode Aplikasi</a><small>3 mnt</small></li>
-<li><a href="practical/migrations/" title="Mengubah skema database sedikit demi sedikit lewat file migrasi bernomor, mencatat versinya dengan PRAGMA user_version, dan mengenali batas ALTER TABLE di SQLite.">Migrasi</a><small>3 mnt</small></li>
+<li><a href="practical/sql-in-apps/" title="Run queries from Node.js with the built-in node:sqlite module, pass values as parameters, the danger of joining SQL strings, and transactions in code.">SQL in Application Code</a><small>3 min</small></li>
+<li><a href="practical/migrations/" title="Change a database schema step by step with numbered migration files, record the version with PRAGMA user_version, and know the limits of ALTER TABLE in SQLite.">Migrations</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -194,11 +194,11 @@ import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-sample__text">
 
-## Seperti ini isi babnya
+## What a chapter looks like
 
-Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+Every chapter has examples you can run, with their output.
 
-<a class="sample-link" href="data/insert-update-delete/">Dari bab INSERT, UPDATE, DELETE</a>
+<a class="sample-link" href="data/insert-update-delete/">From the chapter INSERT, UPDATE, DELETE</a>
 
 </div>
 
@@ -206,51 +206,51 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 </div>
 
-## Cocok untuk siapa
+## Who this is for
 
 <div class="fit">
-<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Pemula yang belum pernah menulis query</li><li>Developer yang biasa memakai ORM</li><li>Analis yang ingin ambil data sendiri</li></ul></div>
-<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Bisa memakai terminal</li><li>SQLite, tanpa server database</li><li>Pengalaman pemrograman belum wajib</li></ul></div>
-<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Mengambil dan menyaring data</li><li>JOIN dan GROUP BY</li><li>Window function, index, dan transaksi</li></ul></div>
+<div><Icon name="open-book" /><strong>Good for</strong><ul><li>Beginners who have never written a query</li><li>Developers used to working with an ORM</li><li>Analysts who want to pull their own data</li></ul></div>
+<div><Icon name="setting" /><strong>What you need</strong><ul><li>Comfortable using a terminal</li><li>SQLite, no database server</li><li>No programming experience required</li></ul></div>
+<div><Icon name="approve-check" /><strong>When you finish</strong><ul><li>Fetch and filter data</li><li>JOIN and GROUP BY</li><li>Window functions, indexes, and transactions</li></ul></div>
 </div>
 
-## Jalur belajar
+## Learning path
 
 <ol class="path">
-<li><strong>Mulai</strong><span><a href="getting-started/setup/">Persiapan</a><a href="getting-started/first-table/">Tabel Pertama</a></span></li>
-<li><strong>Query</strong><span><a href="query/select-where/">SELECT dan WHERE</a><a href="query/order-limit/">Urut dan Batas</a><a href="query/null/">NULL</a><a href="query/case-when/">CASE WHEN</a></span></li>
-<li><strong>Mengubah Data</strong><span><a href="data/insert-update-delete/">Insert, Update, Delete</a><a href="data/constraint/">Constraint</a></span></li>
-<li><strong>Relasi</strong><span><a href="relations/table-design/">Desain Tabel</a><a href="relations/join/">JOIN</a><a href="aggregation/group-by/">GROUP BY</a></span></li>
-<li><strong>Lanjutan</strong><span><a href="advanced/window-function/">Window Function</a><a href="advanced/index-performance/">Index dan Performa</a><a href="advanced/transactions/">Transaksi</a></span></li>
+<li><strong>Getting started</strong><span><a href="getting-started/setup/">Setup</a><a href="getting-started/first-table/">Your First Table</a></span></li>
+<li><strong>Queries</strong><span><a href="query/select-where/">SELECT and WHERE</a><a href="query/order-limit/">Sorting and Limiting</a><a href="query/null/">NULL</a><a href="query/case-when/">CASE WHEN</a></span></li>
+<li><strong>Changing data</strong><span><a href="data/insert-update-delete/">INSERT, UPDATE, DELETE</a><a href="data/constraint/">Constraints</a></span></li>
+<li><strong>Relations</strong><span><a href="relations/table-design/">Designing Tables</a><a href="relations/join/">JOIN</a><a href="aggregation/group-by/">GROUP BY</a></span></li>
+<li><strong>Advanced</strong><span><a href="advanced/window-function/">Window Functions</a><a href="advanced/index-performance/">Indexes and Performance</a><a href="advanced/transactions/">Transactions</a></span></li>
 </ol>
 
-## Cara belajar di sini
+## How learning works here
 
 <div class="how">
-<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
-<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
-<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
-<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+<div><Icon name="document" /><strong>Short chapters</strong><span>About 3 minutes each</span></div>
+<div><Icon name="laptop" /><strong>Runnable</strong><span>Examples run on your computer</span></div>
+<div><Icon name="approve-check" /><strong>Output checked</strong><span>Compare results line by line</span></div>
+<div><Icon name="star" /><strong>Progress saved</strong><span>Finished chapters get a tick in your browser</span></div>
 </div>
 
-## Pertanyaan umum
+## FAQ
 
 <div class="faq">
 <details>
-<summary>Pakai database apa?</summary>
-<p>SQLite. Sintaks dasarnya mirip PostgreSQL dan MySQL.</p>
+<summary>Which database does it use?</summary>
+<p>SQLite. The basic syntax is close to PostgreSQL and MySQL.</p>
 </details>
 <details>
-<summary>Data beda dari contoh?</summary>
-<p>Tiap bab membuat datanya sendiri, jadi hasilnya sama.</p>
+<summary>What if my data differs from the examples?</summary>
+<p>Each chapter builds its own data, so your results match.</p>
 </details>
 <details>
-<summary>Cukup untuk kerja harian?</summary>
-<p>Bagian Query sampai Agregasi mencakup sebagian besar kebutuhan harian.</p>
+<summary>Is it enough for daily work?</summary>
+<p>The Queries through Aggregation sections cover most daily needs.</p>
 </details>
 </div>
 
 <div class="cta">
-<div><strong>Mulai dari bab 1</strong><span>Pengenalan SQL</span></div>
-<a href="getting-started/introduction/">Buka bab</a>
+<div><strong>Start with chapter 1</strong><span>Introduction to SQL</span></div>
+<a href="getting-started/introduction/">Open chapter</a>
 </div>
