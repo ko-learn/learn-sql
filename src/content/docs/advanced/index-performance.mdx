@@ -35,6 +35,12 @@ QUERY PLAN
 
 Index menyimpan nilai satu kolom atau lebih dalam B-tree terpisah yang juga terurut, dan tiap entrinya menunjuk ke `rowid` barisnya. Buat index untuk `customer_id`, lalu periksa rencananya lagi:
 
+Gambar berikut memperlihatkan bentuk sebuah B-tree: halaman internal di atas, halaman daun di bawah.
+
+![B-tree index](../../../assets/diagrams/btree-index.svg)
+
+Gambar: [Kelti](https://commons.wikimedia.org/wiki/File:PostgreSQL_B-tree.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ```sql
 CREATE INDEX idx_orders_customer ON orders (customer_id);
 EXPLAIN QUERY PLAN

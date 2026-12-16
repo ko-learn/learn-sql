@@ -76,6 +76,12 @@ Tiap `JOIN` menambah satu tabel beserta syarat `ON`-nya sendiri, dan jalurnya me
 
 ## LEFT JOIN
 
+LEFT JOIN mempertahankan semua baris tabel kiri, termasuk yang nggak punya pasangan, seperti pada gambar berikut.
+
+![LEFT JOIN](../../../assets/diagrams/sql-left-join.svg)
+
+Gambar: [GermanX](https://commons.wikimedia.org/wiki/File:SQL_Join_-_01_A_Left_Join_B.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 Hana belum pernah memesan, jadi INNER JOIN selalu membuangnya. `LEFT JOIN` mempertahankan semua baris dari tabel di sebelah kiri, dan kalau pasangannya nggak ada, kolom dari tabel kanan diisi NULL:
 
 ```sql

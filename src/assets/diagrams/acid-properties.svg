@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">ACID transaction properties</title>
+  <desc id="desc">Diagram showing the four distinct ACID properties of database transactions: atomicity, consistency, isolation, and durability.</desc>
+
+  <style>
+    .title { font: 700 26px Arial, Helvetica, sans-serif; fill: #202122; }
+    .subtitle { font: 14px Arial, Helvetica, sans-serif; fill: #54595d; }
+    .heading { font: 700 17px Arial, Helvetica, sans-serif; fill: #202122; }
+    .body { font: 14px Arial, Helvetica, sans-serif; fill: #54595d; }
+    .letter { font: 700 26px Arial, Helvetica, sans-serif; fill: #202122; }
+    .line { stroke: #a2a9b1; stroke-width: 1.5; }
+
+    .atomicity { fill: #eaf2ff; stroke: #36c; stroke-width: 1.5; }
+    .consistency { fill: #ecf7f1; stroke: #14866d; stroke-width: 1.5; }
+    .isolation { fill: #fff8d8; stroke: #ac6600; stroke-width: 1.5; }
+    .durability { fill: #f3ecfb; stroke: #7952b3; stroke-width: 1.5; }
+  </style>
+
+  <!-- Title -->
+  <text x="450" y="40" text-anchor="middle" class="title">ACID transaction properties</text>
+  <text x="450" y="66" text-anchor="middle" class="subtitle">Four distinct guarantees of reliable database transactions</text>
+
+  <!-- Connector -->
+  <line x1="450" y1="90" x2="450" y2="112" class="line"/>
+  <line x1="135" y1="112" x2="765" y2="112" class="line"/>
+
+  <!-- Atomicity -->
+  <line x1="135" y1="112" x2="135" y2="130" class="line"/>
+  <rect x="55" y="130" width="160" height="150" rx="6" class="atomicity"/>
+  <text x="135" y="166" text-anchor="middle" class="letter">A</text>
+  <text x="135" y="196" text-anchor="middle" class="heading">Atomicity</text>
+  <text x="135" y="226" text-anchor="middle" class="body">All changes commit</text>
+  <text x="135" y="248" text-anchor="middle" class="body">together, or none do</text>
+
+  <!-- Consistency -->
+  <line x1="345" y1="112" x2="345" y2="130" class="line"/>
+  <rect x="265" y="130" width="160" height="150" rx="6" class="consistency"/>
+  <text x="345" y="166" text-anchor="middle" class="letter">C</text>
+  <text x="345" y="196" text-anchor="middle" class="heading">Consistency</text>
+  <text x="345" y="226" text-anchor="middle" class="body">Defined invariants</text>
+  <text x="345" y="248" text-anchor="middle" class="body">remain satisfied</text>
+
+  <!-- Isolation -->
+  <line x1="555" y1="112" x2="555" y2="130" class="line"/>
+  <rect x="475" y="130" width="160" height="150" rx="6" class="isolation"/>
+  <text x="555" y="166" text-anchor="middle" class="letter">I</text>
+  <text x="555" y="196" text-anchor="middle" class="heading">Isolation</text>
+  <text x="555" y="226" text-anchor="middle" class="body">Concurrent transactions</text>
+  <text x="555" y="248" text-anchor="middle" class="body">do not interfere improperly</text>
+
+  <!-- Durability -->
+  <line x1="765" y1="112" x2="765" y2="130" class="line"/>
+  <rect x="685" y="130" width="160" height="150" rx="6" class="durability"/>
+  <text x="765" y="166" text-anchor="middle" class="letter">D</text>
+  <text x="765" y="196" text-anchor="middle" class="heading">Durability</text>
+  <text x="765" y="226" text-anchor="middle" class="body">Committed changes</text>
+  <text x="765" y="248" text-anchor="middle" class="body">survive failures</text>
+
+  <!-- Footer -->
+  <text x="450" y="322" text-anchor="middle" class="subtitle">
+    Related properties, implemented by different mechanisms
+  </text>
+</svg>
