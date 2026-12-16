@@ -1,6 +1,6 @@
 # Third-party assets
 
-The illustrations in `src/assets/hero.svg` and `public/sections/` come from [unDraw](https://undraw.co) via the `undraw-svg` package (MIT License). The accent color is set per site through `currentColor`.
+The illustrations in `src/assets/hero.svg` and `public/sections/` come from [Open Doodles](https://www.opendoodles.com) by Pablo Stanley (CC0 1.0). The pink accent fill is recolored to each site's accent color. The favicon glyph is from [Simple Icons](https://simpleicons.org) (CC0 1.0); the logo itself belongs to its respective owner.
 
 ```
 The MIT License (MIT)
