@@ -19,7 +19,7 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>18</strong><span>bab pendek</span></div>
+	<div><strong>20</strong><span>bab pendek</span></div>
 	<div><strong>7</strong><span>bagian materi</span></div>
 	<div><strong>124</strong><span>blok kode untuk dicoba</span></div>
 </div>
@@ -51,15 +51,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="query" data-total="4">
+<section class="chap" data-section="query" data-total="5">
 <img class="chap__art" src="sections/query.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Query
 
 <p class="chap__desc">Mengambil data dengan SELECT: menyaring baris, mengurutkan, membatasi hasil, memakai fungsi, dan menangani NULL.</p>
-<p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">5 bab · sekitar 13 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 5 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Query">
 <form method="dialog" class="chap__dialog-head"><strong>Query</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -69,6 +69,7 @@ import { Icon } from '@astrojs/starlight/components';
 <li><a href="query/order-limit/" title="Mengurutkan hasil dengan ORDER BY, membagi hasil per halaman dengan LIMIT dan OFFSET, membuang duplikat dengan DISTINCT, dan posisi NULL saat diurutkan.">Mengurutkan dan Membatasi</a><small>3 mnt</small></li>
 <li><a href="query/functions-expressions/" title="Aritmetika dan jebakan pembagian bilangan bulat, ROUND dan CAST, fungsi teks, fungsi tanggal SQLite, dan CASE WHEN untuk membuat label.">Fungsi dan Ekspresi</a><small>3 mnt</small></li>
 <li><a href="query/null/" title="Arti NULL di SQL, kenapa = NULL nggak pernah cocok, logika tiga nilai di WHERE, COALESCE, count(*) vs count(kolom), dan jebakan NOT IN.">NULL</a><small>3 mnt</small></li>
+<li><a href="query/case-when/" title="Membuat kolom turunan dengan logika kondisi langsung di SQL, mengelompokkan nilai ke kategori, dan menghitung bersyarat tanpa query terpisah.">CASE WHEN</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -97,15 +98,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="relations" data-total="2">
+<section class="chap" data-section="relations" data-total="3">
 <img class="chap__art" src="sections/relations.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Relasi
 
 <p class="chap__desc">Merancang tabel yang saling terhubung, lalu menggabungkannya lagi dengan JOIN.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 8 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Relasi">
 <form method="dialog" class="chap__dialog-head"><strong>Relasi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -113,6 +114,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="relations/table-design/" title="Kenapa data toko dipecah ke beberapa tabel, cara tabel saling terhubung lewat primary key dan foreign key, dan kapan salinan data memang disengaja.">Merancang Tabel</a><small>4 mnt</small></li>
 <li><a href="relations/join/" title="Menggabungkan baris dari beberapa tabel dengan INNER JOIN dan LEFT JOIN, memakai alias tabel, dan mewaspadai baris yang berlipat.">JOIN</a><small>3 mnt</small></li>
+<li><a href="relations/views/" title="Menyimpan query yang sering dipakai sebagai tabel virtual, menyederhanakan laporan yang rumit, dan memahami bahwa view menyimpan definisi query, bukan datanya.">View</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -216,7 +218,7 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 <ol class="path">
 <li><strong>Mulai</strong><span><a href="getting-started/setup/">Persiapan</a><a href="getting-started/first-table/">Tabel Pertama</a></span></li>
-<li><strong>Query</strong><span><a href="query/select-where/">SELECT dan WHERE</a><a href="query/order-limit/">Urut dan Batas</a><a href="query/null/">NULL</a></span></li>
+<li><strong>Query</strong><span><a href="query/select-where/">SELECT dan WHERE</a><a href="query/order-limit/">Urut dan Batas</a><a href="query/null/">NULL</a><a href="query/case-when/">CASE WHEN</a></span></li>
 <li><strong>Mengubah Data</strong><span><a href="data/insert-update-delete/">Insert, Update, Delete</a><a href="data/constraint/">Constraint</a></span></li>
 <li><strong>Relasi</strong><span><a href="relations/table-design/">Desain Tabel</a><a href="relations/join/">JOIN</a><a href="aggregation/group-by/">GROUP BY</a></span></li>
 <li><strong>Lanjutan</strong><span><a href="advanced/window-function/">Window Function</a><a href="advanced/index-performance/">Index dan Performa</a><a href="advanced/transactions/">Transaksi</a></span></li>

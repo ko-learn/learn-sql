@@ -1,0 +1,141 @@
+---
+title: CASE WHEN
+description: Membuat kolom turunan dengan logika kondisi langsung di SQL, mengelompokkan nilai ke kategori, dan menghitung bersyarat tanpa query terpisah.
+sidebar:
+  order: 8
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Pemilik toko ingin daftar produk dengan label sederhana: murah, sedang, atau premium. Datanya hanya punya harga. Mengubah angka menjadi kategori ialah pekerjaan `CASE WHEN`, versi `if` di dalam SQL.
+
+## CASE sebagai kolom turunan
+
+`CASE` memeriksa kondisi dari atas ke bawah dan mengembalikan nilai dari cabang pertama yang cocok. `ELSE` menangkap sisanya, dan `END` menutup ekspresi.
+
+```sql
+.read shop.sql
+SELECT name, price,
+  CASE
+    WHEN price < 30000 THEN 'murah'
+    WHEN price < 50000 THEN 'sedang'
+    ELSE 'premium'
+  END AS tier
+FROM products
+ORDER BY price
+LIMIT 6;
+```
+
+```text
++-----------------------------+-------+---------+
+|            name             | price |  tier   |
++-----------------------------+-------+---------+
+| Tea Jasmine Green 100g      | 28000 | murah   |
+| Tea Kayu Aro Black 100g     | 32000 | sedang  |
+| Palm Sugar Liquid 500ml     | 38000 | sedang  |
+| Cocoa Powder 200g           | 42000 | sedang  |
+| V60 Paper Filter            | 45000 | sedang  |
+| Coffee Lampung Robusta 250g | 55000 | premium |
++-----------------------------+-------+---------+
+```
+
+Urutan cabang penting. Karena kondisi dicek dari atas, produk berharga 28.000 berhenti di cabang pertama dan nggak pernah dibandingkan dengan cabang kedua. Kalau kamu menulis `price < 50000` lebih dulu, semua produk murah ikut jadi sedang.
+
+## Tanpa ELSE, hasilnya NULL
+
+Kalau nggak ada cabang yang cocok dan nggak ada `ELSE`, hasilnya `NULL`. Itu sering mengejutkan, jadi biasakan menulis `ELSE` yang eksplisit.
+
+```sql
+SELECT name,
+  CASE WHEN stock = 0 THEN 'habis' END AS note
+FROM products
+ORDER BY id
+LIMIT 4;
+```
+
+```text
++-----------------------------+-------+
+|            name             | note  |
++-----------------------------+-------+
+| Coffee Gayo Arabica 250g    | NULL  |
+| Coffee Lampung Robusta 250g | NULL  |
+| Coffee Toraja 250g          | habis |
+| Tea Jasmine Green 100g      | NULL  |
++-----------------------------+-------+
+```
+
+Produk yang stoknya ada mendapat `NULL`, bukan teks kosong. Menambahkan `ELSE 'tersedia'` membuat hasilnya lengkap.
+
+## Menghitung bersyarat
+
+`CASE` di dalam fungsi agregat memungkinkan beberapa hitungan sekaligus dalam satu query, tanpa menjalankan query terpisah untuk tiap kondisi.
+
+```sql
+SELECT category,
+  COUNT(*) AS total,
+  SUM(CASE WHEN stock = 0 THEN 1 ELSE 0 END) AS out_of_stock,
+  SUM(CASE WHEN price >= 50000 THEN 1 ELSE 0 END) AS premium
+FROM products
+GROUP BY category
+ORDER BY category;
+```
+
+```text
++-----------+-------+--------------+---------+
+| category  | total | out_of_stock | premium |
++-----------+-------+--------------+---------+
+| coffee    | 3     | 1            | 3       |
+| equipment | 3     | 0            | 2       |
+| extras    | 2     | 0            | 0       |
+| tea       | 2     | 0            | 0       |
++-----------+-------+--------------+---------+
+```
+
+Satu kali `GROUP BY` menghasilkan tiga angka per kategori. Pola `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` ialah cara baku menghitung baris yang memenuhi syarat.
+
+## CASE di ORDER BY
+
+`CASE` juga boleh dipakai untuk urutan khusus, misalnya menaruh status tertentu di depan sebelum urutan lainnya.
+
+```sql
+SELECT status, COUNT(*) AS n
+FROM orders
+GROUP BY status
+ORDER BY CASE status WHEN 'new' THEN 1 WHEN 'shipped' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END;
+```
+
+```text
++-----------+---+
+|  status   | n |
++-----------+---+
+| new       | 2 |
+| shipped   | 3 |
+| completed | 6 |
+| cancelled | 1 |
++-----------+---+
+```
+
+Urutannya mengikuti alur hidup pesanan: baru, dikirim, selesai, lalu sisanya. Mengurutkan menurut abjad akan menaruh `cancelled` di awal dan menyembunyikan alur itu.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cek dua hal pada `CASE` buatan agent: urutan cabang dari yang paling sempit ke yang paling luas, dan `ELSE` yang eksplisit. Jalankan query pada beberapa baris dan cocokkan label dengan data aslinya.
+</Aside>
+
+## Dua bentuk CASE
+
+Selain bentuk dengan kondisi bebas seperti di atas, ada bentuk sederhana yang membandingkan satu kolom dengan beberapa nilai: `CASE status WHEN 'new' THEN ... END`. Bentuk ini lebih ringkas kalau semua cabang menguji kolom yang sama, seperti pada contoh urutan status. Untuk rentang atau kondisi majemuk, pakai bentuk pertama.
+
+## Jangan mencampur tipe
+
+Semua cabang `THEN` sebaiknya menghasilkan tipe yang sama. Mencampur teks dan angka di satu `CASE` membuat SQLite diam-diam mengubah salah satunya, dan database lain bisa menolak query itu dengan galat. Kalau perlu keduanya, ubah angka menjadi teks secara eksplisit dengan `CAST`. Kebiasaan ini mencegah hasil yang berubah arti saat dipindah ke database lain.
+
+## Kapan lebih baik di aplikasi
+
+Logika yang murni soal tampilan, seperti memilih warna lencana atau teks label berbahasa tertentu, biasanya lebih tepat di kode aplikasi. Simpan di SQL logika yang memengaruhi angka atau penyaringan, karena di situ database bisa bekerja lebih cepat dan hasilnya konsisten di semua laporan. Kalau kategori yang sama dipakai di banyak query, jadikan view agar definisinya cukup ditulis satu kali.
+
+## Ringkasan
+
+- `CASE WHEN ... THEN ... ELSE ... END` mengubah nilai menjadi kategori di dalam query.
+- Cabang dicek dari atas dan berhenti di yang pertama cocok, jadi urutannya penting.
+- Tanpa `ELSE`, baris yang nggak cocok bernilai `NULL`.
+- `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` menghitung bersyarat dalam satu query.

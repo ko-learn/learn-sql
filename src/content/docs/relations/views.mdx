@@ -1,0 +1,115 @@
+---
+title: View
+description: Menyimpan query yang sering dipakai sebagai tabel virtual, menyederhanakan laporan yang rumit, dan memahami bahwa view menyimpan definisi query, bukan datanya.
+sidebar:
+  order: 8
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Query laporan penjualan yang menggabungkan empat tabel, dipakai oleh lima orang di lima tempat berbeda, lalu salah satunya menyalin dengan versi yang sedikit berbeda. Hasilnya angka yang nggak cocok antar-laporan. View menyelesaikannya dengan menyimpan query itu satu kali dengan sebuah nama.
+
+## Membuat view
+
+View ialah query yang diberi nama dan bisa dipakai seperti tabel. Ia nggak menyimpan salinan data. Setiap kali dipakai, query di baliknya dijalankan ulang terhadap data terbaru.
+
+```sql
+.read shop.sql
+CREATE VIEW order_totals AS
+SELECT o.id AS order_id, c.name AS customer, o.status,
+       SUM(oi.quantity * oi.unit_price) AS total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.id
+GROUP BY o.id;
+
+SELECT * FROM order_totals ORDER BY order_id LIMIT 4;
+```
+
+```text
++----------+----------------+-----------+--------+
+| order_id |    customer    |  status   | total  |
++----------+----------------+-----------+--------+
+| 1        | Andi Pratama   | completed | 205000 |
+| 2        | Sari Wulandari | completed | 122000 |
+| 3        | Andi Pratama   | completed | 260000 |
+| 4        | Budi Santoso   | cancelled | 275000 |
++----------+----------------+-----------+--------+
+```
+
+Tiga tabel digabung dan dijumlahkan di balik satu nama `order_totals`. Orang yang memakainya nggak perlu tahu cara menggabungnya.
+
+## Memakai view seperti tabel
+
+Setelah dibuat, view bisa disaring, diurutkan, dan digabung dengan tabel lain.
+
+```sql
+SELECT customer, SUM(total) AS spent
+FROM order_totals
+WHERE status != 'cancelled'
+GROUP BY customer
+ORDER BY spent DESC
+LIMIT 3;
+```
+
+```text
++-----------------+--------+
+|    customer     | spent  |
++-----------------+--------+
+| Andi Pratama    | 825000 |
+| Fitri Handayani | 355000 |
+| Sari Wulandari  | 342000 |
++-----------------+--------+
+```
+
+Laporan pelanggan teratas jadi pendek karena logika rumitnya ada di view. Kalau definisi total berubah, kamu memperbaikinya di satu tempat dan semua laporan ikut benar.
+
+## View berubah mengikuti data
+
+Karena view menjalankan ulang query-nya, data baru langsung terlihat.
+
+```sql
+INSERT INTO orders (id, customer_id, order_date, status) VALUES (900, 1, '2026-03-01', 'new');
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (900, 1, 2, 10000);
+SELECT order_id, customer, total FROM order_totals WHERE order_id = 900;
+```
+
+```text
++----------+--------------+-------+
+| order_id |   customer   | total |
++----------+--------------+-------+
+| 900      | Andi Pratama | 20000 |
++----------+--------------+-------+
+```
+
+Pesanan yang baru dimasukkan langsung muncul di view tanpa ada langkah penyegaran.
+
+## Menghapus view
+
+`DROP VIEW` menghapus definisi, dan data di tabel asli tetap utuh karena view nggak menyimpan data.
+
+```sql
+DROP VIEW order_totals;
+SELECT name FROM sqlite_master WHERE type = 'view';
+```
+
+```text
+
+```
+
+Hasil kosong menandakan nggak ada view yang tersisa.
+
+## Batasannya
+
+View menyembunyikan kerumitan, bukan menghilangkannya. View yang menumpuk di atas view lain bisa membuat query yang tampak sederhana ternyata mahal. Kalau sebuah view lambat, periksa query di baliknya. Beberapa database juga punya materialized view yang benar-benar menyimpan hasil, dengan konsekuensi data bisa basi sampai disegarkan.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Minta agent menaruh logika laporan yang dipakai berulang ke dalam view, dan periksa definisinya dengan `SELECT sql FROM sqlite_master WHERE name = 'nama_view'`. Pastikan view nggak menyembunyikan filter yang membuat angka berbeda dari harapan.
+</Aside>
+
+## Ringkasan
+
+- View ialah query bernama yang dipakai seperti tabel, tanpa menyimpan salinan data.
+- Menyimpan logika rumit di satu view mencegah versi laporan yang berbeda-beda.
+- Data baru langsung terlihat lewat view karena query dijalankan ulang.
+- View yang bertumpuk bisa mahal, dan materialized view menyimpan hasil dengan risiko data basi.
