@@ -1,46 +1,43 @@
-<svg width="900pt" height="566pt"
- viewBox="0.00 0.00 900.00 566.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 537.12)">
+<svg width="984pt" height="613pt"
+ viewBox="0.00 0.00 984.00 613.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 584.02)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="421.27" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">View tidak menyimpan salinan data</text>
+<text xml:space="preserve" text-anchor="middle" x="462.95" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">A view does not store a copy of the data</text>
 <g id="node1" class="node">
 <title>n0</title>
-<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M141.37,-328.96C141.37,-328.96 11.69,-328.96 11.69,-328.96 5.69,-328.96 -0.31,-322.96 -0.31,-316.96 -0.31,-316.96 -0.31,-225.76 -0.31,-225.76 -0.31,-219.76 5.69,-213.76 11.69,-213.76 11.69,-213.76 141.37,-213.76 141.37,-213.76 147.37,-213.76 153.37,-219.76 153.37,-225.76 153.37,-225.76 153.37,-316.96 153.37,-316.96 153.37,-322.96 147.37,-328.96 141.37,-328.96"/>
-<text xml:space="preserve" text-anchor="middle" x="76.53" y="-280.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Query</text>
-<text xml:space="preserve" text-anchor="middle" x="76.53" y="-244.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">bernama</text>
+<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M201.33,-334.41C201.33,-334.41 12.49,-334.41 12.49,-334.41 6.49,-334.41 0.49,-328.41 0.49,-322.41 0.49,-322.41 0.49,-267.21 0.49,-267.21 0.49,-261.21 6.49,-255.21 12.49,-255.21 12.49,-255.21 201.33,-255.21 201.33,-255.21 207.33,-255.21 213.33,-261.21 213.33,-267.21 213.33,-267.21 213.33,-322.41 213.33,-322.41 213.33,-328.41 207.33,-334.41 201.33,-334.41"/>
+<text xml:space="preserve" text-anchor="middle" x="106.91" y="-285.81" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Named query</text>
 </g>
 <g id="node2" class="node">
 <title>n1</title>
-<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M341.21,-346.96C341.21,-346.96 219.85,-346.96 219.85,-346.96 213.85,-346.96 207.85,-340.96 207.85,-334.96 207.85,-334.96 207.85,-207.76 207.85,-207.76 207.85,-201.76 213.85,-195.76 219.85,-195.76 219.85,-195.76 341.21,-195.76 341.21,-195.76 347.21,-195.76 353.21,-201.76 353.21,-207.76 353.21,-207.76 353.21,-334.96 353.21,-334.96 353.21,-340.96 347.21,-346.96 341.21,-346.96"/>
-<text xml:space="preserve" text-anchor="middle" x="280.53" y="-298.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Dipakai</text>
-<text xml:space="preserve" text-anchor="middle" x="280.53" y="-262.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">seperti</text>
-<text xml:space="preserve" text-anchor="middle" x="280.53" y="-226.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">tabel</text>
+<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M440.59,-352.41C440.59,-352.41 279.23,-352.41 279.23,-352.41 273.23,-352.41 267.23,-346.41 267.23,-340.41 267.23,-340.41 267.23,-249.21 267.23,-249.21 267.23,-243.21 273.23,-237.21 279.23,-237.21 279.23,-237.21 440.59,-237.21 440.59,-237.21 446.59,-237.21 452.59,-243.21 452.59,-249.21 452.59,-249.21 452.59,-340.41 452.59,-340.41 452.59,-346.41 446.59,-352.41 440.59,-352.41"/>
+<text xml:space="preserve" text-anchor="middle" x="359.91" y="-303.81" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Used like a</text>
+<text xml:space="preserve" text-anchor="middle" x="359.91" y="-267.81" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">table</text>
 </g>
 <g id="edge1" class="edge">
 <title>n0&#45;&gt;n1</title>
-<path fill="none" stroke="#276e9b" stroke-width="3" d="M154.76,-271.36C166.35,-271.36 178.37,-271.36 190.18,-271.36"/>
-<polygon fill="#276e9b" stroke="#276e9b" stroke-width="3" points="190.12,-275.56 202.12,-271.36 190.12,-267.16 190.12,-275.56"/>
+<path fill="none" stroke="#276e9b" stroke-width="3" d="M214.72,-294.81C226.33,-294.81 238.16,-294.81 249.79,-294.81"/>
+<polygon fill="#276e9b" stroke="#276e9b" stroke-width="3" points="249.53,-299.01 261.53,-294.81 249.53,-290.61 249.53,-299.01"/>
 </g>
 <g id="node3" class="node">
 <title>n2</title>
-<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M577.54,-328.96C577.54,-328.96 419.52,-328.96 419.52,-328.96 413.52,-328.96 407.52,-322.96 407.52,-316.96 407.52,-316.96 407.52,-225.76 407.52,-225.76 407.52,-219.76 413.52,-213.76 419.52,-213.76 419.52,-213.76 577.54,-213.76 577.54,-213.76 583.54,-213.76 589.54,-219.76 589.54,-225.76 589.54,-225.76 589.54,-316.96 589.54,-316.96 589.54,-322.96 583.54,-328.96 577.54,-328.96"/>
-<text xml:space="preserve" text-anchor="middle" x="498.53" y="-280.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Dijalankan</text>
-<text xml:space="preserve" text-anchor="middle" x="498.53" y="-244.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">ulang</text>
+<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M679.18,-334.41C679.18,-334.41 518.63,-334.41 518.63,-334.41 512.63,-334.41 506.63,-328.41 506.63,-322.41 506.63,-322.41 506.63,-267.21 506.63,-267.21 506.63,-261.21 512.63,-255.21 518.63,-255.21 518.63,-255.21 679.18,-255.21 679.18,-255.21 685.18,-255.21 691.18,-261.21 691.18,-267.21 691.18,-267.21 691.18,-322.41 691.18,-322.41 691.18,-328.41 685.18,-334.41 679.18,-334.41"/>
+<text xml:space="preserve" text-anchor="middle" x="598.91" y="-285.81" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Runs again</text>
 </g>
 <g id="edge2" class="edge">
 <title>n1&#45;&gt;n2</title>
-<path fill="none" stroke="#276e9b" stroke-width="3" d="M354.66,-271.36C366.02,-271.36 377.95,-271.36 389.88,-271.36"/>
-<polygon fill="#276e9b" stroke="#276e9b" stroke-width="3" points="389.55,-275.56 401.55,-271.36 389.55,-267.16 389.55,-275.56"/>
+<path fill="none" stroke="#276e9b" stroke-width="3" d="M453.9,-294.81C465.36,-294.81 477.15,-294.81 488.82,-294.81"/>
+<polygon fill="#276e9b" stroke="#276e9b" stroke-width="3" points="488.65,-299.01 500.65,-294.81 488.65,-290.61 488.65,-299.01"/>
 </g>
 <g id="node4" class="node">
 <title>n3</title>
-<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M830.27,-310.96C830.27,-310.96 654.79,-310.96 654.79,-310.96 648.79,-310.96 642.79,-304.96 642.79,-298.96 642.79,-298.96 642.79,-243.76 642.79,-243.76 642.79,-237.76 648.79,-231.76 654.79,-231.76 654.79,-231.76 830.27,-231.76 830.27,-231.76 836.27,-231.76 842.27,-237.76 842.27,-243.76 842.27,-243.76 842.27,-298.96 842.27,-298.96 842.27,-304.96 836.27,-310.96 830.27,-310.96"/>
-<text xml:space="preserve" text-anchor="middle" x="742.53" y="-262.36" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Data terbaru</text>
+<path fill="#e2f0f8" stroke="#276e9b" stroke-width="3" d="M913.49,-334.41C913.49,-334.41 756.33,-334.41 756.33,-334.41 750.33,-334.41 744.33,-328.41 744.33,-322.41 744.33,-322.41 744.33,-267.21 744.33,-267.21 744.33,-261.21 750.33,-255.21 756.33,-255.21 756.33,-255.21 913.49,-255.21 913.49,-255.21 919.49,-255.21 925.49,-261.21 925.49,-267.21 925.49,-267.21 925.49,-322.41 925.49,-322.41 925.49,-328.41 919.49,-334.41 913.49,-334.41"/>
+<text xml:space="preserve" text-anchor="middle" x="834.91" y="-285.81" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Latest data</text>
 </g>
 <g id="edge3" class="edge">
 <title>n2&#45;&gt;n3</title>
-<path fill="none" stroke="#276e9b" stroke-width="3" d="M591.02,-271.36C602.21,-271.36 613.76,-271.36 625.25,-271.36"/>
-<polygon fill="#276e9b" stroke="#276e9b" stroke-width="3" points="624.88,-275.56 636.88,-271.36 624.88,-267.16 624.88,-275.56"/>
+<path fill="none" stroke="#276e9b" stroke-width="3" d="M692.39,-294.81C703.55,-294.81 715.02,-294.81 726.37,-294.81"/>
+<polygon fill="#276e9b" stroke="#276e9b" stroke-width="3" points="726.32,-299.01 738.32,-294.81 726.32,-290.61 726.32,-299.01"/>
 </g>
 </g>
 </svg>
