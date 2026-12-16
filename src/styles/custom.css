@@ -985,3 +985,179 @@ html:has(dialog[open]) {
   border-radius: 999px;
   background: var(--sl-color-accent);
 }
+
+/* ---------- Responsive: tablet and mobile ---------- */
+
+/* Comfortable line length for chapters on tablets; the home page keeps its wide frame. */
+@media (min-width: 40rem) and (max-width: 71.99rem) {
+  html:not([data-has-hero]) .content-panel > .sl-container {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+}
+
+/* Wide tables and long code scroll inside their own box instead of the page. */
+.sl-markdown-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sl-markdown-content :is(td, th) {
+  min-width: 5.5rem;
+}
+
+.sl-markdown-content img,
+.sl-markdown-content svg {
+  max-width: 100%;
+}
+
+@media (max-width: 49.99rem) {
+  :root {
+    --sl-content-pad-x: 1rem;
+    --sl-text-h1: 2rem;
+    --sl-text-h2: 1.5rem;
+    --sl-text-h3: 1.25rem;
+    --sl-text-h4: 1.1rem;
+  }
+
+  .sl-markdown-content {
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+
+  .sl-markdown-content h2 {
+    margin-top: 2.25rem;
+  }
+
+  /* Code blocks: slightly smaller, with a smaller copy button that stays out of the first line. */
+  .expressive-code {
+    --ec-codeFontSize: 0.8125rem;
+    --ec-codePadInl: 0.85rem;
+    --ec-codePadBlk: 0.7rem;
+    margin-inline: calc(var(--sl-content-pad-x) * -0.5);
+  }
+
+  .expressive-code .frame pre {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .expressive-code .copy button {
+    width: 1.9rem;
+    height: 1.9rem;
+    opacity: 0.85;
+  }
+
+  .expressive-code .copy {
+    inset-block-start: 0.35rem;
+    inset-inline-end: 0.35rem;
+  }
+
+  /* Diagrams use the full width. */
+  .sl-markdown-content p > img {
+    width: 100%;
+    padding: 0.5rem;
+    margin-block: 1.1rem;
+  }
+
+  .sl-markdown-content .starlight-aside {
+    padding: 0.85rem 0.9rem;
+  }
+
+  /* Home page */
+  [data-has-hero] .hero {
+    gap: 1.75rem;
+    padding-block: 1.5rem 0.5rem;
+  }
+
+  [data-has-hero] .hero h1 {
+    font-size: clamp(2.25rem, 11vw, 3rem);
+  }
+
+  [data-has-hero] .hero .tagline {
+    font-size: var(--sl-text-base);
+  }
+
+  [data-has-hero] .hero .actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.6rem;
+  }
+
+  [data-has-hero] .hero .actions .sl-link-button {
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  [data-has-hero] .sl-markdown-content > * + .level-h2 {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+  }
+
+  .home-sample,
+  .home-path,
+  .home-split {
+    margin-top: 3rem;
+  }
+
+  .home-stats div,
+  .home-stats div + div {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .chap__art {
+    aspect-ratio: 5 / 2;
+  }
+
+  .chap__dialog {
+    width: calc(100vw - 1rem);
+    max-height: 85vh;
+  }
+
+  .how > div,
+  .how > div + div {
+    padding: 1rem 0;
+    border-inline-start: 0;
+  }
+
+  .how > div + div {
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .cta {
+    padding: 1.1rem;
+  }
+
+  .cta a {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+}
+
+/* Tablet home page: two columns where there is room. */
+@media (min-width: 50rem) and (max-width: 71.99rem) {
+  .home-stats div,
+  .home-stats div + div {
+    padding: 1.25rem 1.25rem;
+  }
+
+  .home-chapters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Touch targets */
+@media (pointer: coarse) {
+  .sidebar-content a,
+  .right-sidebar a,
+  .chap__list a {
+    padding-block: 0.4rem;
+  }
+}
