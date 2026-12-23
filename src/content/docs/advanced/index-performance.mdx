@@ -56,7 +56,7 @@ Now SQLite looks for the number 1 in the index, gets the `rowid` of Andi's three
 
 ## Composite indexes
 
-An index can also have several columns, and their order decides which queries it can help. Think of a list of students that's sorted by class, then by name. It's easy to find Budi in class 7B. But if you want every student called Budi, you still have to read the whole list.
+An index can also have several columns, and their order decides which queries it can help. A list of students that's sorted by class, then by name, shows you why. It's easy to find Budi in class 7B. But if you want every student called Budi, you still have to read the whole list.
 
 ```sql
 CREATE INDEX idx_orders_status_date ON orders (status, order_date);
