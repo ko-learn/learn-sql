@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A shop owner rarely needs a list of 22 order item rows. What they usually ask for are numbers: how much revenue last month, how many products in each category, which customer shops the most.
+When you count the coins in your pocket, you first make small piles: one for each kind of coin. The owner of a shop thinks like that too. Nobody wants to read a list of 22 order items. They want to know how much money came in last month, how many products are in each category, or who buys the most.
 
 ## Aggregate functions
 
-The query below sums up the whole `products` table into one row:
+The query below turns the whole table `products` into one row:
 
 ```sql
 .read shop.sql
@@ -28,11 +28,11 @@ FROM products;
 +---------------+-------------+----------+----------+---------+
 ```
 
-Ten product rows are collapsed into one. `avg` always returns a decimal number, which is why the average shows as 84200.0 even though every price is a whole number. As you saw in the chapter [NULL](../../query/null/), aggregate functions skip NULL, except `count(*)`, which counts every row.
+Ten products became one row. `avg` always gives you a decimal number. That's why you see 84200.0, even though all the prices are whole numbers. As you saw in the chapter [NULL](../../query/null/), these functions skip NULL. Only `count(*)` counts every row.
 
 ## Grouping with GROUP BY
 
-For a summary per category, add `GROUP BY`. Rows with the same `category` value are gathered into one group, then the aggregate functions are computed per group:
+If you want one line for each category, add `GROUP BY`. All the rows with the same `category` go into one group, and the functions work on each group:
 
 ```sql
 SELECT category, count(*) AS row_count, min(price) AS cheapest, max(price) AS priciest
@@ -52,7 +52,7 @@ ORDER BY category;
 +-----------+-----------+----------+----------+
 ```
 
-A column in `SELECT` that isn't wrapped in an aggregate function, like `category` here, is also written in `GROUP BY`. If the grouping column contains NULL, all the NULLs are gathered into a group of their own. Gilang, whose city is empty, is still counted:
+If a column in `SELECT` isn't inside such a function, like `category` here, write it in `GROUP BY` too. If there are NULLs in the column that you group by, they get their own group. Gilang has no city, but is still counted:
 
 ```sql
 SELECT city, count(*) AS row_count
@@ -76,7 +76,7 @@ ORDER BY row_count DESC, city;
 
 ## Working out revenue
 
-Aggregate functions also accept expressions. The value of an order is found by adding up `quantity * unit_price` from all its items:
+You can also put a calculation into these functions. To get the value of an order, add up `quantity * unit_price` for all its items:
 
 ```sql
 SELECT order_id, sum(quantity * unit_price) AS total
@@ -97,7 +97,7 @@ ORDER BY order_id;
 +----------+--------+
 ```
 
-Order number 4 was cancelled, so its 275000 shouldn't count toward revenue. The status is in the `orders` table, so the items need to be joined first, and cancelled orders are dropped before the rows are grouped by month:
+Order number 4 was cancelled, so its 275000 isn't money that you earned. The status is in the table `orders`. So first, you join it with the items. Then you leave out the cancelled orders, and only after that do you group the rows by month:
 
 ```sql
 SELECT substr(o.order_date, 1, 7) AS month,
@@ -120,11 +120,11 @@ ORDER BY month;
 +---------+--------+---------+
 ```
 
-`substr(o.order_date, 1, 7)` takes the year and month from an ISO-format date. January is down to three orders because order 4 has been filtered out. The number of orders is counted with `count(DISTINCT o.id)` because a join result has one row per item, as covered in the chapter [JOIN](../../relations/join/).
+`substr(o.order_date, 1, 7)` takes the year and the month out of an ISO date. January only has three orders, because order 4 is gone. To count the orders, you need `count(DISTINCT o.id)`, because after the join, there's one row for each item. You saw that in the chapter [JOIN](../../relations/join/).
 
 ## WHERE and HAVING
 
-Which customers have ordered at least twice? The first temptation is usually to put `count(*)` in `WHERE`:
+Which customers have ordered at least twice? Most people first try to put `count(*)` into `WHERE`:
 
 ```sql title="error"
 SELECT customer_id, count(*) AS order_count
@@ -137,7 +137,7 @@ GROUP BY customer_id;
 Error: misuse of aggregate: count()
 ```
 
-`WHERE` checks rows one by one before grouping, so at that stage there is no count yet. A condition on an aggregate result is written in `HAVING`, which runs after the groups are formed:
+`WHERE` looks at one row after another, before there are any groups. So at that point, there's nothing to count yet. A condition for a group goes into `HAVING`, which runs when the groups are ready:
 
 ```sql
 SELECT customer_id, count(*) AS order_count
@@ -158,10 +158,10 @@ ORDER BY customer_id;
 +-------------+-------------+
 ```
 
-This query uses both. `WHERE` drops cancelled orders first, then `HAVING` filters the groups that remain. Try deleting the `WHERE` line, and Budi (customer 3) shows up too, because his cancelled order gets counted.
+This query uses both. First, `WHERE` leaves out the cancelled orders. Then `HAVING` filters the groups that are left. Delete the line with `WHERE`, and you'll see Budi (customer 3) too, because now the cancelled order counts.
 
 <Aside type="caution" title="Columns outside GROUP BY">
-SQLite accepts a column that isn't in `GROUP BY` and isn't wrapped in an aggregate:
+SQLite lets you use a column that isn't in `GROUP BY` and isn't inside a function like `max`:
 
 ```sql
 SELECT category, name, max(price) AS price
@@ -181,16 +181,15 @@ ORDER BY category;
 +-----------+-------------------------+--------+
 ```
 
-If the aggregate is a single `max()` or `min()`, the value of `name` is taken from the row with the highest or lowest price. With any other aggregate, the value is taken from some row in that group. PostgreSQL rejects this query, and so does MySQL 5.7 and later, as long as the default `ONLY_FULL_GROUP_BY` mode isn't turned off.
+If the only such function is one `max()` or one `min()`, you get the `name` from the row with the highest or lowest price. With other functions, you get the value from any row in that group. PostgreSQL refuses this query. MySQL does too since 5.7, as long as nobody turns off `ONLY_FULL_GROUP_BY`, which is on by default.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent builds a revenue report, look for `status <> 'cancelled'` (or a similar condition) in its `WHERE`, and make sure the number of orders after a join is counted with `count(DISTINCT ...)`. Then add up all the numbers in the result and compare them with one query that has no `GROUP BY`, for example `sum(oi.quantity * oi.unit_price)` with the same join and `WHERE`. The two totals must match exactly.
+If an agent writes a report about revenue, look for `status <> 'cancelled'` (or something like it) in the `WHERE`. Also check that it counts the orders after a join with `count(DISTINCT ...)`. Then add up all the numbers in the result, and compare them with one query without `GROUP BY`, for example `sum(oi.quantity * oi.unit_price)` with the same join and the same `WHERE`. The two totals must be exactly the same.
 </Aside>
 
 ## Summary
 
-- `count`, `sum`, `avg`, `min`, and `max` boil many rows down to one value, and all of them skip NULL except `count(*)`.
-- `GROUP BY` splits rows into groups and computes the aggregates per group. NULL forms a group of its own.
-- `WHERE` filters rows before they are grouped, and `HAVING` filters the groups afterward.
-- Revenue is worked out with `sum(quantity * unit_price)`, with cancelled orders dropped in `WHERE`.
+`count`, `sum`, `avg`, `min`, and `max` turn many rows into one value, and they all skip NULL, except `count(*)`. `GROUP BY` puts rows into groups, and the functions work on each group. All the NULLs are in a group of their own.
+
+`WHERE` filters rows before they're grouped, and `HAVING` filters the groups after that. You work out the revenue with `sum(quantity * unit_price)`, and you leave out the cancelled orders with `WHERE`.

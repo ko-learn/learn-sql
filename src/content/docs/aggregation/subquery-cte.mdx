@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The question "which products cost more than average?" is really two steps: work out the average, then find the products above it. You could run two queries and copy the number across, or put the first query inside the second.
+To cook a sauce, you sometimes need a stock first, and the stock is a recipe of its own. The question "which products cost more than average?" also has two steps. First you work out the average, then you look for the products above it. You could run two queries and copy the number from one to the other. Or you put the first query right into the second.
 
 ## A single-value subquery
 
@@ -30,10 +30,10 @@ ORDER BY price DESC;
 +--------------------------+--------+
 ```
 
-The query in parentheses is called a subquery. SQLite works it out first, gets 84200.0, then uses that number in the `WHERE`. If a new product is added tomorrow, the average adjusts with it, and there is no number for you to retype.
+The query in parentheses is called a subquery. SQLite works it out first, gets 84200.0, and uses that number in the `WHERE`. If you add a new product tomorrow, the average changes too, and you don't have to type any number again.
 
 <Aside type="caution">
-SQLite doesn't complain if a subquery used as a single value turns out to return many rows. It only uses the first row:
+You can use a subquery in a place where one value belongs. If it gives you many rows there, SQLite doesn't complain. It just takes the first one:
 
 ```sql
 SELECT (SELECT price FROM products WHERE category = 'coffee') AS coffee_price;
@@ -47,12 +47,12 @@ SELECT (SELECT price FROM products WHERE category = 'coffee') AS coffee_price;
 +--------------+
 ```
 
-There are three coffee products, but the result quietly comes out as one number. PostgreSQL rejects a query like this, so in SQLite you have to make sure yourself that the subquery produces only one value, for example with an aggregate function.
+There are three coffees, but you quietly get one number. PostgreSQL refuses a query like this. In SQLite, you have to make sure yourself that the subquery gives you only one value, for example with a function like `avg`.
 </Aside>
 
 ## IN and NOT EXISTS
 
-A subquery that returns one column with many rows fits well with `IN`. Whose orders are currently being shipped?
+If a subquery gives you one column with many rows, use it with `IN`. Whose orders are on their way right now?
 
 ```sql
 SELECT name, city
@@ -71,7 +71,7 @@ ORDER BY name;
 +-----------------+---------+
 ```
 
-The opposite question, "which products have never been ordered?", is answered more safely with `NOT EXISTS`. `EXISTS` is true when its subquery returns at least one row, so what is in its `SELECT` doesn't matter, and `SELECT 1` is usually enough:
+For the opposite question, "which products has nobody ever ordered?", it's safer to use `NOT EXISTS`. `EXISTS` is true if the subquery finds at least one row. It doesn't matter what's in its `SELECT`, so people usually just write `SELECT 1`:
 
 ```sql
 SELECT p.name
@@ -89,11 +89,11 @@ WHERE NOT EXISTS (
 +-------------------+
 ```
 
-`NOT IN` can answer it too, but the result becomes empty as soon as the subquery contains a single NULL (see the chapter [NULL](../../query/null/)). `NOT EXISTS` doesn't have that trap.
+You could also use `NOT IN`. But one single NULL in the subquery is enough, and the result is empty (see the chapter [NULL](../../query/null/)). With `NOT EXISTS`, that can't happen.
 
 ## Correlated subqueries
 
-The `NOT EXISTS` subquery above mentions `p.id`, a column of the outer query. A subquery like this is called correlated, and its result can be different for each outer row, because its value depends on that row. This pattern can compare each product with the average of its own category:
+The subquery with `NOT EXISTS` above uses `p.id`, a column from the outer query. That's called a correlated subquery. Its result can be different for each row outside, because it depends on that row. So you can also compare each product with the average of its own category:
 
 ```sql
 SELECT name, category, price
@@ -113,11 +113,11 @@ WHERE price > (SELECT avg(price) FROM products WHERE category = p.category);
 +--------------------------+-----------+--------+
 ```
 
-For Coffee Toraja, the subquery works out the average of the coffee category, about 77333. For Tea Kayu Aro Black, it works out the tea average, which is 30000. Cocoa Powder passes too because 42000 is above the average of the extras, even though it is far below the average of the whole shop.
+For Coffee Toraja, the subquery works out the average of all the coffees, which is about 77333. For Tea Kayu Aro Black, it works out the average of the teas, which is 30000. Cocoa Powder is in the list too. Its 42000 is more than the average of the extras, even though it's far below the average of the whole shop.
 
 ## WITH to name the steps
 
-Nested subqueries get hard to read quickly. `WITH` gives each step a name, and that name can be used like an ordinary table in the next step. This example finds orders whose value is above the average order value:
+Subqueries inside subqueries get hard to read quickly. With `WITH`, you give each step a name, and in the next step, you can use that name like a normal table. This example finds the orders that are worth more than the average order:
 
 ```sql
 WITH active_orders AS (
@@ -148,11 +148,11 @@ ORDER BY total DESC;
 +----------+--------+
 ```
 
-Each named step is called a CTE (common table expression). `order_totals` uses `active_orders`, then the main query uses `order_totals` twice: as the source of rows and to work out their average, about 188 thousand. A CTE only lives while the query runs, so no table is left behind afterward.
+Each step with a name is called a CTE (common table expression). `order_totals` uses `active_orders`. Then the main query uses `order_totals` twice, for its rows and to work out their average, which is about 188 thousand. A CTE only lives as long as the query runs, so it leaves no table behind.
 
 ## Recursive CTEs
 
-A daily report built straight from `orders` will skip days with no orders. A recursive CTE can generate its own series of dates, which is then joined to `orders`:
+If you build a report for each day only from `orders`, the days without orders are missing. A recursive CTE can make its own list of dates, and you can then join that with `orders`:
 
 ```sql
 WITH RECURSIVE week(day) AS (
@@ -181,11 +181,10 @@ ORDER BY m.day;
 +------------+-------------+
 ```
 
-`SELECT '2026-02-09'` is the starting point. The part after `UNION ALL` takes the row just produced, adds one day, and stops once the condition `day < '2026-02-15'` is no longer met. Without that condition, the query would run forever until you stopped it. The result is seven days from Monday to Sunday, five of them with no orders.
+`SELECT '2026-02-09'` is where it starts. The part after `UNION ALL` takes the last row, adds one day, and stops when `day < '2026-02-15'` isn't true anymore. Without that condition, the query would run forever, until you stop it. You get seven days, from Monday to Sunday, and there are no orders on five of them.
 
 ## Summary
 
-- A subquery can produce a single value to compare with or a single column for `IN`. If a single-value subquery turns out to return many rows, SQLite quietly uses the first one.
-- `NOT EXISTS` finds rows with no match without falling into the NULL trap that `NOT IN` has.
-- A correlated subquery mentions columns of the outer query and is worked out again for each row.
-- `WITH` names the steps of a query, and `WITH RECURSIVE` can generate a series of values like a list of dates.
+A subquery can give you one value that you compare with, or one column for `IN`. If there should be only one value, but there are many rows, SQLite quietly takes the first one. With `NOT EXISTS`, you find rows without a partner, and you don't have the problem with NULL that `NOT IN` has.
+
+A correlated subquery uses columns from the outer query, and it's worked out again for each row. `WITH` gives the steps of a query a name. `WITH RECURSIVE` can make a list of values, for example of dates.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A new online coffee shop usually keeps customers and orders in a spreadsheet. That works fine until there are thousands of orders and three people editing the same file. That is when the data moves to a database, and you need SQL to ask that database questions.
+A shoebox is fine for ten receipts, but not for ten thousand. A new coffee shop on the internet often starts like that too, with its customers and orders in a spreadsheet. That works well until there are thousands of orders and three people work on the same file. Then the data moves into a database, and you need SQL to ask that database questions.
 
 ## Data in tables
 
-A database stores data in tables. Each row stands for one thing, for example one customer, and each column holds one kind of detail about that thing. Here are the first three rows of the `customers` table from the practice dataset used throughout this site:
+A database stores data in tables. Each row is one thing, for example one customer. Each column holds one detail about it. Here are the first three rows of the table `customers`. It's part of the practice data that you'll use on this whole site:
 
 ```sql
 .read shop.sql
@@ -28,11 +28,11 @@ SELECT * FROM customers LIMIT 3;
 +----+----------------+----------+------------------+-------------+
 ```
 
-The `.read shop.sql` line loads that dataset (how is in the chapter [Setup](../../getting-started/setup/)), and `LIMIT 3` limits the result to three rows. Unlike a spreadsheet, every row has the same columns, so no note gets tucked into a random cell.
+The line `.read shop.sql` loads that data (the chapter [Setup](../../getting-started/setup/) shows you how), and `LIMIT 3` gives you only three rows. In a spreadsheet, someone can write a note into any cell. Here, every row has the same columns.
 
 ## Relational databases and the DBMS
 
-The `orders` table doesn't store the buyer's name or email, only their number in the `customer_id` column:
+The table `orders` doesn't store the name or the email of the buyer. It only has their number, in the column `customer_id`:
 
 ```sql
 SELECT * FROM orders LIMIT 3;
@@ -48,13 +48,13 @@ SELECT * FROM orders LIMIT 3;
 +----+-------------+------------+-----------+
 ```
 
-Orders 1 and 3 both belong to customer number 1, Andi Pratama. If Andi changes his email, only one row in `customers` has to change, and all his orders still point to the right person. A database that organizes data into tables like this is called a **relational database**.
+Orders 1 and 3 both belong to customer number 1, Andi Pratama. If Andi gets a new email address, you only change one row in `customers`, and all the orders still point to the right person. A database that stores data in tables like this is called a **relational database**.
 
-The program that manages a database is called a DBMS (*database management system*). It saves data to disk, runs queries, and keeps the data intact even when many people use it. PostgreSQL and MySQL run as servers that applications reach over the network. SQLite is a library built into the application, and its whole database is a single file.
+The program that manages a database is called a DBMS (*database management system*). It saves the data on the disk, runs your queries, and makes sure that nothing breaks, even when many people use it at once. PostgreSQL and MySQL run as servers, and apps talk to them over the network. SQLite is a library that's built into the app, and the whole database is a single file.
 
 ## SQL is declarative
 
-If the list of customers is stored as an array in JavaScript, finding the customers in Bandung means writing out the steps one by one:
+Say the customers are in an array in JavaScript, and you want the ones from Bandung. Then you have to write down every step:
 
 ```js title="JavaScript"
 const results = [];
@@ -63,7 +63,7 @@ for (const p of customers) {
 }
 ```
 
-In SQL you just write the result you want:
+In SQL, you only write down the result that you want:
 
 ```sql
 SELECT name FROM customers WHERE city = 'Bandung';
@@ -78,9 +78,9 @@ SELECT name FROM customers WHERE city = 'Bandung';
 +----------------+
 ```
 
-This style is called declarative. The steps of the search are decided by the DBMS: if the `city` column has no index yet, SQLite reads the whole table, and if there is an index, it can jump straight to the Bandung rows. Your query stays the same.
+This style is called declarative. The DBMS decides how to search. If there's no index on the column `city` yet, SQLite reads the whole table. If there is one, it can jump straight to the rows for Bandung. Your query is the same in both cases.
 
-A query doesn't even have to read a table:
+A query doesn't even need a table:
 
 ```sql
 SELECT 'Hello, SQL!' AS greeting, 1 + 2 AS result;
@@ -94,21 +94,20 @@ SELECT 'Hello, SQL!' AS greeting, 1 + 2 AS result;
 +-------------+--------+
 ```
 
-Text is written between single quotes, `AS` names the result column, and a semicolon ends a command. Keywords like `SELECT` may be written in lowercase, but this site writes them in capitals so they are easy to tell apart from table and column names.
+You write text between single quotes, `AS` gives the result column a name, and a semicolon ends the command. You can write keywords like `SELECT` in lowercase too. On this site, they're in capitals, so you can easily tell them from the names of tables and columns.
 
 ## Dialects and why SQLite
 
-SQL has an official standard, but every DBMS adds its own features and rules, and these variations are called dialects. Taking the first three rows, for example, is written `LIMIT 3` in SQLite, PostgreSQL, and MySQL, while SQL Server uses `TOP 3`. The differences are usually small. Where you will run into one, the relevant chapter has a short note.
+There's an official standard for SQL, but every DBMS adds its own features and rules. These versions are called dialects. For example, to get the first three rows, you write `LIMIT 3` in SQLite, PostgreSQL, and MySQL, but `TOP 3` in SQL Server. The differences are usually small. When there's one that matters to you, you'll find a short note in that chapter.
 
-This course uses SQLite because it is the easiest to start with: there is no server to install, no users and passwords, and a database is a single file you can copy or delete. Small as it is, SQLite is on every Android phone and iPhone, and browsers like Chrome and Firefox keep their browsing history in SQLite files.
+This course uses SQLite because it's the easiest one to start with. You don't have to install a server, there are no users and passwords, and a database is one file that you can copy or delete. It's small, but it's on every Android phone and iPhone, and browsers like Chrome and Firefox store their history in SQLite files.
 
 <Aside type="tip" title="If an AI agent does the work">
-An agent can write a query in seconds, but only you know the real question. Ask to see the query, not only the resulting number. Read the table in `FROM` and the condition in `WHERE`: if you asked about orders that were actually sold, orders with the status `cancelled` shouldn't be included. Then run the query yourself and match two or three rows of the result against the table.
+An agent can write a query in seconds, but only you know the real question. Don't just look at the number, ask to see the query too. Read the table in `FROM` and the condition in `WHERE`. If you asked about orders that were really sold, there should be no orders with the status `cancelled` in it. Then run the query yourself, and compare two or three rows of the result with the table.
 </Aside>
 
 ## Summary
 
-- A relational database organizes data in tables of rows and columns, and the tables are linked through columns like `customer_id`.
-- PostgreSQL and MySQL run as servers, while SQLite needs just one file and no server.
-- In SQL you write the result you want, and the DBMS chooses how to find it.
-- Each DBMS has a slightly different dialect, so what you learn with SQLite is still useful elsewhere.
+A relational database stores data in tables with rows and columns. Columns like `customer_id` connect the tables. PostgreSQL and MySQL run as servers, but SQLite only needs one file and no server.
+
+In SQL, you write down the result that you want, and the DBMS finds a way to get it. Each DBMS has a slightly different dialect, but most of what you learn with SQLite works in the others too.

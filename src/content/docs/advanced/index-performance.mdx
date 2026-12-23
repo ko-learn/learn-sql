@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-With 12 orders, any query finishes instantly. It's different once `orders` holds two million rows and the order history page is opened thousands of times a day. Without an index, every time that page opens, SQLite has to read every row to find the orders of one customer.
+To find one word in a book, you can read every page, or you can look at the index in the back. With 12 orders, every query is fast. It's different if there are two million rows in `orders`, and people open the page with their old orders thousands of times a day. Without an index, SQLite has to read every row each time, just to find the orders of one customer.
 
 ## SCAN and SEARCH
 
-Putting `EXPLAIN QUERY PLAN` in front of a query shows SQLite's plan for running it, without running the query itself:
+Write `EXPLAIN QUERY PLAN` before a query, and SQLite shows you its plan. It doesn't run the query:
 
 ```sql
 .read shop.sql
@@ -29,13 +29,13 @@ QUERY PLAN
 `--SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)
 ```
 
-`SCAN orders` means the whole table is read from start to end, and each row is checked one by one. A lookup by `id` becomes a `SEARCH` instead. SQLite stores table rows in a B-tree sorted by `rowid`, and a column declared `id INTEGER PRIMARY KEY` is just another name for that `rowid`. Because it is sorted, SQLite can jump straight to row number 7, like opening a dictionary at the right page instead of reading from page one.
+`SCAN orders` means that SQLite reads the whole table from start to end and checks every row. If you look for an `id`, you see `SEARCH` instead. SQLite stores the rows of a table in a B-tree, sorted by `rowid`. A column with `id INTEGER PRIMARY KEY` is just another name for this `rowid`. Because everything is sorted, SQLite can jump straight to row number 7. It's like opening a dictionary at the right page, and not reading from page one.
 
 ## Creating an index
 
-An index stores the values of one or more columns in a separate sorted B-tree, and each entry points to the `rowid` of its row. Create an index on `customer_id`, then check the plan again:
+An index stores the values of one or more columns in its own sorted B-tree, and each entry points to the `rowid` of its row. Create an index on `customer_id`, then look at the plan again:
 
-The picture below shows the shape of a B-tree: internal pages on top, leaf pages at the bottom.
+In the picture below, you see what a B-tree looks like. The internal pages are at the top, and the leaf pages are at the bottom.
 
 ![B-tree index](../../../assets/diagrams/btree-index.svg)
 
@@ -52,11 +52,11 @@ QUERY PLAN
 `--SEARCH orders USING INDEX idx_orders_customer (customer_id=?)
 ```
 
-Now SQLite looks up the number 1 in the index, gets the `rowid` of Andi's three orders, and fetches those rows directly. Older versions of SQLite write `SCAN TABLE orders` and `SEARCH TABLE orders`, but the meaning is the same.
+Now SQLite looks for the number 1 in the index, gets the `rowid` of Andi's three orders, and goes straight to these rows. Older versions of SQLite write `SCAN TABLE orders` and `SEARCH TABLE orders`, but it means the same.
 
 ## Composite indexes
 
-An index can also hold several columns, and their order decides which queries it helps. Picture a list of students sorted by class, then by name. Finding Budi in class 7B is quick, but finding every student named Budi still means reading the whole list.
+An index can also have several columns, and their order decides which queries it can help. Think of a list of students that's sorted by class, then by name. It's easy to find Budi in class 7B. But if you want every student called Budi, you still have to read the whole list.
 
 ```sql
 CREATE INDEX idx_orders_status_date ON orders (status, order_date);
@@ -79,11 +79,11 @@ QUERY PLAN
 `--SCAN orders
 ```
 
-This index is sorted by `status` first, then by `order_date` inside each status. A query that filters on `status` can use it, with or without `order_date`. A query that only filters on `order_date` goes back to `SCAN`, because the dates it wants are scattered across every part of the index. So put the columns you usually compare with `=` first.
+This index is sorted by `status` first, and for each status by `order_date`. A query with a condition on `status` can use it, with or without `order_date`. But if you only have a condition on `order_date`, you're back to `SCAN`, because these dates are all over the index. So put the columns that you usually compare with `=` first.
 
 ## When an index isn't used
 
-The `email` column has a `UNIQUE` constraint, and SQLite creates an index for it automatically. That index is only used while the column is compared as it is:
+The column `email` is `UNIQUE`, so SQLite made an index for it automatically. But SQLite only uses it if you compare the column just as it is:
 
 ```sql
 EXPLAIN QUERY PLAN
@@ -100,7 +100,7 @@ QUERY PLAN
 `--SCAN customers
 ```
 
-The index stores the `email` values, not the results of `lower(email)`, so once the column is wrapped in a function, SQLite has to compute it for every row. A `LIKE` pattern that starts with `%` has the same problem. The index is sorted from the first letter, and `'%Powder%'` has no fixed first letter:
+The index has the values of `email`, and not the results of `lower(email)`. So if you put the column into a function, SQLite has to work that out for every row. A `LIKE` that starts with `%` has the same problem. The index is sorted by the first letter, and in `'%Powder%'`, you don't know what the first letter is:
 
 ```sql
 CREATE INDEX idx_products_name ON products (name);
@@ -115,7 +115,7 @@ QUERY PLAN
 
 ## What an index costs
 
-Every `INSERT`, `UPDATE`, and `DELETE` has to update all the indexes on its table too, and each index takes up its own space in the database file. The list of existing indexes can be read from `sqlite_schema`:
+An index isn't free. Every `INSERT`, `UPDATE`, and `DELETE` also has to change all the indexes of the table, and each index needs its own space in the database file. In `sqlite_schema`, you see which indexes you have:
 
 ```sql
 SELECT name, tbl_name FROM sqlite_schema WHERE type = 'index' ORDER BY tbl_name, name;
@@ -133,15 +133,18 @@ SELECT name, tbl_name FROM sqlite_schema WHERE type = 'index' ORDER BY tbl_name,
 +--------------------------------+-------------+
 ```
 
-The two indexes starting with `sqlite_autoindex_` were created by SQLite for the composite primary key in `order_items` and the `UNIQUE` column in `customers`. The rest were created in this chapter. Create indexes for columns that often appear in `WHERE`, `JOIN ... ON`, or `ORDER BY`, and remove indexes that are never used with `DROP INDEX`.
+SQLite made the two indexes that start with `sqlite_autoindex_`. One is for the primary key with two columns in `order_items`, and the other is for the `UNIQUE` column in `customers`. The others are from this chapter. Create indexes for columns that you often use in `WHERE`, `JOIN ... ON`, or `ORDER BY`. If nobody uses an index, delete it with `DROP INDEX`.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent says the query got faster, ask for the `EXPLAIN QUERY PLAN` output from before and after the change. On the line for the large table, `SCAN` should have turned into `SEARCH ... USING INDEX`, and the index name should be the one the agent just created. If the agent adds several indexes at once, ask which query uses each of them. An index that appears in no query plan only slows down writes.
+If an agent says that the query is faster now, ask for the output of `EXPLAIN QUERY PLAN` from before and after. In the line for the big table, `SCAN` should have turned into `SEARCH ... USING INDEX`, with the name of the new index. If the agent adds several indexes at once, ask which query needs each of them. An index that's in no query plan only makes writing slower.
 </Aside>
 
 ## Summary
 
-- An index stores column values in a sorted B-tree, so SQLite can `SEARCH` straight to the matching rows without a `SCAN` of the whole table.
-- `EXPLAIN QUERY PLAN` shows whether a query uses an index. Compare the plan before and after you create the index.
-- A composite index is used starting from its leftmost column. A function on a column and a `LIKE` that starts with `%` can't use an ordinary index.
-- Every index slows down writes and takes up space, so create only the ones you need.
+An index stores the values of a column in a sorted B-tree. So SQLite can `SEARCH` and go straight to the right rows, and it doesn't have to `SCAN` the whole table. With `EXPLAIN QUERY PLAN`, you see whether a query uses an index. Compare the plan before and after you create one.
+
+An index with several columns only helps from the left. A function on the column, or a `LIKE` that starts with `%`, can't use a normal index. Every index makes writing slower and needs space, so only create the ones that you need.
+
+---
+
+**Reviewer's Note:** One more detail about `LIKE`. Even `name LIKE 'Coffee%'`, without a `%` at the start, doesn't use the index `idx_products_name` in SQLite. `LIKE` ignores upper and lower case there, but a normal index doesn't. If you need such searches, create the index with `ON products (name COLLATE NOCASE)`, then check the plan again.

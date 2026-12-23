@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A new coffee enters the catalog, tea prices go up, and one product stops being sold. Those three events are recorded with `INSERT`, `UPDATE`, and `DELETE`. Unlike `SELECT`, all three change what is in the table, so a small mistake can have big consequences.
+A pencil can write, change a word, or, with the other end, delete it. You just have to know where you point it. A new coffee comes into the catalog, the price of tea goes up, and you stop selling one product. For that, there are `INSERT`, `UPDATE`, and `DELETE`. `SELECT` only reads, but these three change what's in the table. So a small mistake can cost you a lot.
 
 ## Adding rows with INSERT
 
-Write the list of columns after the table name, then the values in the same order. A column you don't mention gets its default value, or NULL if it has no default:
+After the name of the table, you write the list of columns, then the values in the same order. If you leave out a column, it gets its default value, or NULL if it has none:
 
 ```sql
 .read shop.sql
@@ -33,9 +33,9 @@ SELECT id, name, price, stock FROM products WHERE id > 10;
 +----+-----------------------+--------+-------+
 ```
 
-The Dripper V60 gets a stock of 0 because `shop.sql` defines the `stock` column with `DEFAULT 0`. You may skip the column list, but then your query depends on the column order of the table, and it breaks as soon as the table changes.
+The Dripper V60 has a stock of 0, because `shop.sql` creates the column `stock` with `DEFAULT 0`. You can also leave out the list of columns. But then your query depends on the order of the columns in the table, and it breaks as soon as the table changes.
 
-Several rows can go in with one `INSERT`. Adding `RETURNING` gives back the newly created rows, including the automatically filled `id`, so your application doesn't need a second query to find out the number:
+One `INSERT` can add several rows. With `RETURNING`, you get the new rows back, with the `id` that SQLite filled in. So your app doesn't need a second query to find out the number:
 
 ```sql
 INSERT INTO products (name, category, price, stock)
@@ -53,11 +53,11 @@ RETURNING id, name;
 +----+---------------------+
 ```
 
-`RETURNING` has been in SQLite since 3.35 and can also be used with `UPDATE` and `DELETE`.
+SQLite has `RETURNING` since 3.35, and you can use it with `UPDATE` and `DELETE` too.
 
 ## Changing rows with UPDATE
 
-All teas go up 10%. Before changing anything, run a `SELECT` with the same `WHERE`, so you know exactly which rows will be affected:
+All teas get 10% more expensive. Before you change anything, run a `SELECT` with the same `WHERE`. Then you know exactly which rows you're going to change:
 
 ```sql
 SELECT id, name, price FROM products WHERE category = 'tea';
@@ -73,7 +73,7 @@ SELECT id, name, price FROM products WHERE category = 'tea';
 +----+-------------------------+-------+
 ```
 
-Three rows, as expected. Only then run the `UPDATE`. The new value in `SET` may be worked out from the old value:
+Three rows, just as you thought. Now run the `UPDATE`. You can work out the new value in `SET` from the old one:
 
 ```sql
 UPDATE products
@@ -92,11 +92,11 @@ RETURNING id, name, price;
 +----+-------------------------+-------+
 ```
 
-The multiplication is written before the division and uses whole numbers, so the prices stay whole numbers. If several columns change, separate them with commas: `SET price = 30000, stock = 40`.
+The multiplication comes before the division, and all the numbers are integers, so the prices are still integers. If you want to change several columns, put commas between them: `SET price = 30000, stock = 40`.
 
 ## Deleting rows with DELETE
 
-Vanilla Syrup is no longer sold. Delete by `id`, because that column points to exactly one row:
+You don't sell Vanilla Syrup anymore. Delete it by its `id`, because that's always exactly one row:
 
 ```sql
 DELETE FROM products WHERE id = 14 RETURNING id, name;
@@ -112,7 +112,7 @@ DELETE FROM products WHERE id = 14 RETURNING id, name;
 
 ## When you forget the WHERE
 
-An `UPDATE` or `DELETE` without `WHERE` applies to every row, and SQLite doesn't ask first. The safe way to try it is inside a transaction: `BEGIN` opens the transaction, and `ROLLBACK` cancels every change since `BEGIN`.
+An `UPDATE` or `DELETE` without `WHERE` works on every row, and SQLite doesn't ask you first. You can try it safely in a transaction. `BEGIN` starts the transaction, and `ROLLBACK` takes back everything since `BEGIN`.
 
 ```sql
 BEGIN;
@@ -137,15 +137,15 @@ SELECT name, price FROM products WHERE id IN (1, 8);
 +--------------------------+--------+
 ```
 
-The `changes()` function reports 13 rows changed, which is every product in the table. After the `ROLLBACK`, the prices of Gayo Arabica and Manual Grinder are back as they were. If you had typed `COMMIT`, the change would be permanent. Transactions are covered in more depth in the chapter [Transactions](../../advanced/transactions/).
+The function `changes()` says that 13 rows changed, and that's every product in the table. After the `ROLLBACK`, Gayo Arabica and Manual Grinder have their old prices again. With `COMMIT`, the change would stay forever. You'll learn more about this in the chapter [Transactions](../../advanced/transactions/).
 
 <Aside type="tip" title="If an AI agent does the work">
-Before running an `UPDATE` or `DELETE` written by an agent, copy its `WHERE` into `SELECT count(*) FROM table_name WHERE ...` and compare the number with what you expected. Then run the command between `BEGIN;` and `ROLLBACK;` with `RETURNING *` added, so every affected row is visible. Repeat with `COMMIT` only if the result is right. A command with no `WHERE`, or with a `WHERE` as wide as `LIKE '%coffee%'`, deserves suspicion.
+Before you run an `UPDATE` or `DELETE` from an agent, copy its `WHERE` into `SELECT count(*) FROM table_name WHERE ...`. Is the number what you expected? Then add `RETURNING *` and run the command between `BEGIN;` and `ROLLBACK;`, so you see every row that it changes. Only if that's right, do it again with `COMMIT`. Be careful if there's no `WHERE`, or a very wide one like `LIKE '%coffee%'`.
 </Aside>
 
 ## Upsert with ON CONFLICT
 
-The shop's sign-up form is sometimes filled in again by existing customers. If the email is already registered, you only need to update the city. If not, add a new customer. This pattern is called an upsert, and it needs a `UNIQUE` column or a primary key as its anchor, here the `email` column:
+Sometimes, people who are already customers fill in the sign-up form of the shop again. If the email is already there, you only want to update the city. If not, you want to add a new customer. This is called an upsert. For that, you need a `UNIQUE` column or a primary key, and here it's the column `email`:
 
 ```sql
 INSERT INTO customers (name, city, email, signup_date)
@@ -173,11 +173,14 @@ RETURNING id, name, city;
 +----+---------------+--------+
 ```
 
-Hana stays number 8 and her city becomes Solo, while Irfan comes in as new customer number 9. `excluded` refers to the row that was about to be inserted. This syntax is the same as PostgreSQL. MySQL uses `ON DUPLICATE KEY UPDATE`.
+Hana is still number 8, and the city is now Solo. Irfan is a new customer with number 9. `excluded` is the row that you wanted to add. PostgreSQL uses the same syntax. In MySQL, it's `ON DUPLICATE KEY UPDATE`.
 
 ## Summary
 
-- Always write the column list in `INSERT`. A skipped column gets its default or NULL, and `RETURNING` gives back the newly created rows.
-- Run a `SELECT` with the same `WHERE` before an `UPDATE` or `DELETE`, and delete by a unique column like `id`.
-- An `UPDATE` or `DELETE` without `WHERE` hits every row. Try it between `BEGIN` and `ROLLBACK` first.
-- `INSERT ... ON CONFLICT (column) DO UPDATE` updates an existing row or adds a new one in a single command.
+Always write the list of columns in an `INSERT`. A column that you leave out gets its default value or NULL. With `RETURNING`, you get the new rows back. Before an `UPDATE` or `DELETE`, run a `SELECT` with the same `WHERE`, and delete by a unique column like `id`.
+
+Without `WHERE`, an `UPDATE` or `DELETE` changes every row, so first try it between `BEGIN` and `ROLLBACK`. `INSERT ... ON CONFLICT (column) DO UPDATE` updates a row that's already there or adds a new one, all in one command.
+
+---
+
+**Reviewer's Note:** The upsert example shows the SQL well, but be careful with it in a real sign-up form. Anyone who knows an email address could fill in the form and change the data of that customer. Only let people change their own data after they've logged in. If someone signs up with an email that you already know, don't change anything, and send a message to that address.

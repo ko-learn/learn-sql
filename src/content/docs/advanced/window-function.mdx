@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-`GROUP BY` can answer how many orders each customer has, but the order rows get collapsed along the way. Reports often need both: every order still shown, with a number next to it that is worked out from other orders, like a rank or the total so far.
+On a list with the results of a race, you see every runner, and next to each name, there's a place. Nobody disappears from the list just because you worked out the places. `GROUP BY` can tell you how many orders each customer has, but then you don't see the orders anymore. In a report, you often want both: every order, and next to it a number that depends on other orders, like a rank or the total so far.
 
 ## Rows stay whole
 
-An aggregate function given `OVER` becomes a window function. Its value is worked out from a group of rows, then attached to each row without collapsing it:
+If you write `OVER` after a function like `max`, it becomes a window function. It works out its value from a group of rows and writes it next to each row. No row disappears:
 
 ```sql
 .read shop.sql
@@ -34,11 +34,11 @@ ORDER BY category, price DESC;
 +-----------------------------+----------+-------+-----------------------+
 ```
 
-`PARTITION BY category` splits the rows into groups like `GROUP BY` does, but all five products still appear, each next to the highest price in its category. With `GROUP BY category`, the result would be only two rows. Window functions have been available in SQLite since version 3.25.
+`PARTITION BY category` makes groups, like `GROUP BY` does. But you still see all five products, each next to the highest price in its category. With `GROUP BY category`, you'd only get two rows. SQLite has window functions since version 3.25.
 
 ## ROW_NUMBER and RANK
 
-Rankings are made with `ROW_NUMBER()` or `RANK()`, and both need an `ORDER BY` inside `OVER`. This query ranks customers by their number of orders:
+For a ranking, use `ROW_NUMBER()` or `RANK()`. Both need an `ORDER BY` inside of `OVER`. This query ranks the customers by how many orders they have:
 
 ```sql
 SELECT customer_id, count(*) AS order_count,
@@ -63,11 +63,11 @@ ORDER BY row_num;
 +-------------+-------------+---------+-----+
 ```
 
-Window functions are computed after `GROUP BY`, so `count(*)` can be used inside `OVER`. The difference shows up in tied values. Customers 2, 3, and 6 each have two orders. `ROW_NUMBER` still gives them the numbers 2, 3, and 4 (the order is decided by `customer_id`), while `RANK` gives all three rank 2, then jumps to 5. If you want ranks with no jump, use `DENSE_RANK()`.
+Window functions run after `GROUP BY`, so you can use `count(*)` inside of `OVER`. You see the difference when two values are the same. Customers 2, 3, and 6 all have two orders. `ROW_NUMBER` still gives them the numbers 2, 3, and 4 (here, `customer_id` decides the order). `RANK` gives all three of them rank 2, and then it jumps to 5. If you don't want this jump, use `DENSE_RANK()`.
 
 ## Running totals
 
-With an `ORDER BY` inside `OVER`, `sum()` adds up from the first row to the row being worked out. The result is a running total, for example the February revenue from order to order:
+With an `ORDER BY` inside of `OVER`, `sum()` adds up everything from the first row to the current one. That's called a running total. Here, you see how the revenue of February grows from order to order:
 
 ```sql
 WITH order_values AS (
@@ -95,15 +95,15 @@ ORDER BY o.order_date;
 +----+------------+--------+---------------+
 ```
 
-The last number, 1285000, equals the February revenue in the chapter [GROUP BY](../../aggregation/group-by/). There were no cancelled orders that month, so every order can be included in the sum.
+The last number, 1285000, is the same as the revenue for February in the chapter [GROUP BY](../../aggregation/group-by/). Nobody cancelled an order in that month, so you can add up all of them.
 
 <Aside type="caution">
-Rows with the same `ORDER BY` value are treated as equal. If two orders have the same date, both immediately get the same cumulative number. Write `OVER (ORDER BY o.order_date, o.id)` if you want the total to grow row by row.
+If two rows have the same value in the `ORDER BY`, SQLite sees them as equal. So if two orders are from the same day, both of them get the same total, which already includes both. Write `OVER (ORDER BY o.order_date, o.id)` if you want the total to grow row by row.
 </Aside>
 
 ## PARTITION BY and LAG
 
-How many days are there between two consecutive orders from the same customer? `LAG` takes the value from the previous row, and `PARTITION BY customer_id` makes sure that previous row belongs to the same customer:
+How many days are there between two orders of the same customer? `LAG` takes the value from the row before. And `PARTITION BY customer_id` makes sure that this row belongs to the same customer:
 
 ```sql
 SELECT customer_id, id, order_date,
@@ -129,11 +129,11 @@ ORDER BY customer_id, order_date;
 +-------------+----+------------+------------+----------+
 ```
 
-The first order of each customer has no predecessor, so the `previous` and `days_gap` columns on that row are NULL. Andi waited 16 days before ordering again, then 37 days. Those numbers come from the difference of two `julianday` values, which turn a date into a count of days. `WINDOW w AS (...)` gives the window definition a name, so its contents don't have to be written twice.
+There's nothing before the first order of a customer, so `previous` and `days_gap` are NULL there. Andi waited 16 days until the next order, then 37 days. You get these numbers when you subtract two `julianday` values, which turn a date into a number of days. `WINDOW w AS (...)` gives the window a name, so you don't have to write it twice.
 
 ## Filtering window function results
 
-Window functions are computed after `WHERE`, so their result doesn't exist yet when `WHERE` runs:
+Window functions run after `WHERE`. So when `WHERE` runs, their result isn't there yet:
 
 ```sql title="error"
 SELECT category, name, price,
@@ -146,7 +146,7 @@ WHERE position = 1;
 Error: misuse of aliased window function position
 ```
 
-Wrap it in a CTE first, then filter in the outer query. The result is the most expensive product in each category, and this approach also works in PostgreSQL and MySQL 8:
+Put it into a CTE first, then filter in the outer query. You get the most expensive product in each category. This works in PostgreSQL and MySQL 8 too:
 
 ```sql
 WITH ranked AS (
@@ -173,8 +173,6 @@ ORDER BY category;
 
 ## Summary
 
-- A window function (`... OVER (...)`) computes from a group of rows without collapsing them.
-- `ROW_NUMBER` always gives different numbers, while `RANK` gives tied values the same rank, then jumps.
-- `SUM(...) OVER (ORDER BY ...)` gives a running total, and `PARTITION BY` restarts the count for each group.
-- `LAG` reads the previous row, for example to work out the gap between orders.
-- Filter window function results through a CTE or subquery, because `WHERE` runs first.
+A window function (`... OVER (...)`) works with a group of rows, but keeps all of them. `ROW_NUMBER` always gives different numbers. `RANK` gives the same rank to values that are the same, and then it jumps.
+
+With `SUM(...) OVER (ORDER BY ...)`, you get a running total, and with `PARTITION BY`, it starts again for each group. `LAG` reads the row before, for example to work out the days between two orders. If you want to filter by the result, use a CTE or a subquery, because `WHERE` runs first.

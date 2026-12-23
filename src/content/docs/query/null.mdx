@@ -5,11 +5,11 @@ sidebar:
   order: 4
 ---
 
-Dewi never filled in an email, and Gilang skipped the city field when signing up. Those cells hold NULL, a marker that the value isn't known, and NULL has rules of its own that often make a query wrong without any error message.
+On a form, an empty box can mean many things. Maybe the person has no phone, or they forgot it, or they didn't want to tell you. Dewi never wrote down an email, and Gilang left out the city. In the table, these cells are NULL, which means that nobody knows the value. NULL has its own rules, and because of them, many queries are wrong without any error message.
 
 ## NULL is not an ordinary value
 
-NULL is different from empty text `''` or the number 0. NULL means the value doesn't exist or isn't known:
+NULL isn't the same as empty text `''` or the number 0. It means that there's no value, or that nobody knows it:
 
 ```sql
 .read shop.sql
@@ -25,7 +25,7 @@ SELECT name, city, email FROM customers WHERE id IN (4, 7);
 +-----------------+---------+--------------------+
 ```
 
-Because the value isn't known, almost every operation involving NULL gives NULL too. Are two unknown values equal? The answer is also unknown:
+Nobody knows the value, so almost everything that you do with NULL gives you NULL again. Are two unknown values equal? Nobody knows that either:
 
 ```sql
 SELECT NULL = NULL AS same, NULL + 1 AS added, 'City: ' || NULL AS joined;
@@ -39,7 +39,7 @@ SELECT NULL = NULL AS same, NULL + 1 AS added, 'City: ' || NULL AS joined;
 +------+-------+--------+
 ```
 
-As a result, `= NULL` never matches any row. To look for NULL, use `IS NULL`, or `IS NOT NULL` for the opposite:
+So `= NULL` never finds a row. To look for NULL, use `IS NULL`, or `IS NOT NULL` for the opposite:
 
 ```sql
 SELECT count(*) AS result FROM customers WHERE email = NULL;
@@ -60,11 +60,11 @@ SELECT name FROM customers WHERE email IS NULL;
 +----------------+
 ```
 
-The first query counts 0 rows, even though Dewi clearly has no email.
+The first query counts 0 rows, even though you can see that Dewi has no email.
 
 ## Three-valued logic
 
-A condition in SQL has three possible results: true, false, or unknown. `WHERE` only lets through rows whose condition is true. Try looking for customers who live outside Jakarta:
+In SQL, a condition can be true, false, or unknown. `WHERE` only lets rows through if the condition is true. Look for customers who don't live in Jakarta:
 
 ```sql
 SELECT name, city FROM customers WHERE city <> 'Jakarta';
@@ -82,9 +82,9 @@ SELECT name, city FROM customers WHERE city <> 'Jakarta';
 +----------------+------------+
 ```
 
-Gilang is missing from the result. His city is NULL, so `NULL <> 'Jakarta'` is NULL, and the row is dropped. If you want to include Gilang, write `city <> 'Jakarta' OR city IS NULL`. SQLite also accepts `city IS NOT 'Jakarta'`, which treats NULL like an ordinary value. The standard form is `IS DISTINCT FROM`, which SQLite supports since version 3.39.
+Gilang isn't in the result. The city is NULL, so `NULL <> 'Jakarta'` is NULL, and the row is out. If you want Gilang in the result, write `city <> 'Jakarta' OR city IS NULL`. In SQLite, you can also write `city IS NOT 'Jakarta'`, which handles NULL like a normal value. In the SQL standard, that's called `IS DISTINCT FROM`, and SQLite knows it since version 3.39.
 
-`AND` and `OR` follow the same logic. The result is only certain when the known part is enough to decide:
+`AND` and `OR` follow the same rule. You only get a clear result if the part that's known is enough:
 
 ```sql
 SELECT TRUE AND NULL AS true_and, FALSE AND NULL AS false_and,
@@ -99,11 +99,11 @@ SELECT TRUE AND NULL AS true_and, FALSE AND NULL AS false_and,
 +----------+-----------+---------+----------+
 ```
 
-`FALSE AND NULL` is definitely false and `TRUE OR NULL` is definitely true, whatever the NULL stands for. SQLite has no separate boolean type, so true and false show up as 1 and 0.
+`FALSE AND NULL` is always false, and `TRUE OR NULL` is always true, no matter what the NULL stands for. SQLite has no special type for true and false, so you see 1 and 0.
 
 ## COALESCE and IFNULL
 
-`COALESCE` returns the first argument that isn't NULL, so it works well as a replacement value:
+`COALESCE` gives you the first argument that isn't NULL. So you can use it to show another value when one is missing:
 
 ```sql
 SELECT name,
@@ -122,11 +122,11 @@ WHERE email IS NULL OR city IS NULL;
 +-----------------+--------------------+--------------------------------+
 ```
 
-Without `COALESCE`, Gilang's whole label would be NULL, because text joined with NULL becomes NULL too. `IFNULL(x, y)` works like `COALESCE` with two arguments and is available in SQLite and MySQL. PostgreSQL only has `COALESCE`, so when in doubt, use that one.
+Without `COALESCE`, the whole label for Gilang would be NULL, because text plus NULL is NULL too. `IFNULL(x, y)` works like `COALESCE` with two arguments, and you'll find it in SQLite and MySQL. PostgreSQL only has `COALESCE`, so if you aren't sure, use that one.
 
 ## count(*) and count(column)
 
-Aggregate functions skip NULL. `count(*)` counts rows, while `count(column)` only counts rows where that column is filled in:
+Functions that count or add up skip NULL. `count(*)` counts all the rows, but `count(column)` only counts the rows that have a value in that column:
 
 ```sql
 SELECT count(*) AS all_rows, count(email) AS has_email, count(city) AS has_city
@@ -141,11 +141,11 @@ FROM customers;
 +----------+-----------+----------+
 ```
 
-`sum`, `avg`, `min`, and `max` also ignore NULL, so `avg` works out the average of the filled rows only, not of all rows. In `ORDER BY`, SQLite puts NULL first in ascending order, as covered in the chapter [Sorting and Limiting](../../query/order-limit/).
+`sum`, `avg`, `min`, and `max` ignore NULL too. So `avg` only gives you the average of the rows with a value, and not of all the rows. With `ORDER BY`, SQLite puts NULL first when it sorts up, as you saw in the chapter [Sorting and Limiting](../../query/order-limit/).
 
 ## The NOT IN trap
 
-The slipperiest NULL trap shows up in `NOT IN`:
+The worst surprise with NULL is in `NOT IN`:
 
 ```sql
 SELECT count(*) AS row_count FROM customers
@@ -169,12 +169,10 @@ WHERE city NOT IN ('Jakarta', 'Bandung', NULL);
 +-----------+
 ```
 
-The first query gives 3, which is Budi, Eko, and Hana, because Gilang is dropped by his NULL city. As soon as the list contains NULL, the result becomes 0. `city NOT IN ('Jakarta', 'Bandung', NULL)` is the same as `city <> 'Jakarta' AND city <> 'Bandung' AND city <> NULL`, and the last part is never true. In real queries, that NULL usually comes from a subquery, for example `NOT IN (SELECT city FROM ...)`. Filter the NULLs out in the subquery with `WHERE city IS NOT NULL`, or use `NOT EXISTS`, covered in the chapter [Subqueries and CTEs](../../aggregation/subquery-cte/).
+The first query gives you 3: Budi, Eko, and Hana. Gilang isn't there because of the NULL city. As soon as there's a NULL in the list, the result is 0. That's because `city NOT IN ('Jakarta', 'Bandung', NULL)` means `city <> 'Jakarta' AND city <> 'Bandung' AND city <> NULL`, and the last part is never true. In real queries, this NULL usually comes from a subquery, for example `NOT IN (SELECT city FROM ...)`. Keep the NULLs out with `WHERE city IS NOT NULL` in the subquery, or use `NOT EXISTS`. You'll read about it in the chapter [Subqueries and CTEs](../../aggregation/subquery-cte/).
 
 ## Summary
 
-- NULL means the value isn't known, and almost every operation with NULL gives NULL too, including `NULL = NULL`.
-- Look for NULL with `IS NULL` or `IS NOT NULL`, because `= NULL` never matches.
-- `WHERE` only lets through true conditions, so rows whose column is NULL are dropped by `city <> 'Jakarta'` too.
-- `COALESCE` replaces NULL with a fallback value, and `count(column)` skips NULL, unlike `count(*)`.
-- A single NULL in a `NOT IN` list makes the query return no rows at all.
+NULL means that nobody knows the value, and almost everything with NULL gives you NULL, even `NULL = NULL`. Look for it with `IS NULL` or `IS NOT NULL`, because `= NULL` never finds anything. `WHERE` only lets true conditions through, so with `city <> 'Jakarta'`, the rows without a city are gone too.
+
+`COALESCE` gives you another value in the place of NULL. `count(column)` skips NULL, and `count(*)` doesn't. And one single NULL in a `NOT IN` list is enough to get no rows at all.

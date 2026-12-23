@@ -7,30 +7,30 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every example on this site runs in `sqlite3`, the official command line program from SQLite. This chapter gets the program ready, along with the `shop.sql` dataset and two small settings so the query results in your terminal look the same as what is written here.
+Before you start to paint, you put the paint and the brushes on the table. All the examples on this site run in `sqlite3`, the official command line program of SQLite. In this chapter, you install it and get the practice data `shop.sql`. You also change two small settings, so your results look the same as the ones here.
 
 ## Installing sqlite3
 
-On Ubuntu and Debian, sqlite3 is available in the default repositories:
+On Ubuntu and Debian, you can install sqlite3 from the normal package sources:
 
 ```bash title="Ubuntu and Debian"
 sudo apt update
 sudo apt install sqlite3
 ```
 
-macOS already ships with its own sqlite3. If you want a newer version, install it through Homebrew. Homebrew doesn't put its version ahead of the one that comes with macOS, so follow the instructions about `PATH` printed at the end of the installation.
+macOS already has its own sqlite3. If you want a newer version, install it with Homebrew. But Homebrew doesn't put its version before the one from macOS. So follow what it tells you about `PATH` at the end of the installation.
 
 ```bash title="macOS"
 brew install sqlite
 ```
 
-On Windows, install through winget, or download the sqlite-tools package for Windows from the [SQLite download page](https://sqlite.org/download.html), extract it, then add its folder to your `PATH`. After that, open a new terminal.
+On Windows, install it with winget. Or download the sqlite-tools package for Windows from the [SQLite download page](https://sqlite.org/download.html), unpack it, and add its folder to your `PATH`. After that, open a new terminal.
 
 ```powershell title="Windows"
 winget install SQLite.SQLite
 ```
 
-Check the result with `sqlite3 --version`. This course needs version 3.35 or newer. Ubuntu 24.04, for example, ships version 3.45.
+Check that it works with `sqlite3 --version`. For this course, you need version 3.35 or newer. Ubuntu 24.04, for example, comes with version 3.45.
 
 ## Opening a database
 
@@ -40,36 +40,36 @@ Open a terminal in the folder where you want to keep the database, then run:
 sqlite3 shop.db
 ```
 
-This command opens the database in the file `shop.db`. If the file doesn't exist yet, sqlite3 creates it as soon as some data is written. After that the `sqlite>` prompt appears, where you type SQL. Every SQL command ends with a semicolon. If you forget the semicolon, the prompt changes to `...>` because sqlite3 is still waiting for the rest. Just type `;` and press Enter.
+This command opens the database in the file `shop.db`. If there's no such file yet, sqlite3 creates it as soon as you write some data. Then you see `sqlite>`, and there, you type your SQL. Every SQL command ends with a semicolon. If you forget it, you see `...>`, because sqlite3 is still waiting for the rest. Just type `;` and press Enter.
 
 ## Dot-commands and .sqliterc
 
-Besides SQL, sqlite3 has commands of its own that start with a dot. These are handled by the sqlite3 program, aren't sent to the database, and are written without a semicolon. The ones you will use often:
+sqlite3 also has its own commands that start with a dot. They aren't SQL and don't go to the database, and you write them without a semicolon. These are the ones that you'll use often:
 
-- `.mode table` shows results as a table with borders, the same as on this site.
-- `.nullvalue NULL` writes `NULL` in cells whose value is NULL. Without it, those cells show up empty and are hard to tell apart from empty text.
-- `.tables` lists the tables, and `.schema products` shows the `CREATE TABLE` command of the `products` table.
+- `.mode table` shows results as a table with lines, just like on this site.
+- `.nullvalue NULL` writes `NULL` into cells that are NULL. Without it, these cells look empty, and you can't tell them from empty text.
+- `.tables` lists the tables, and `.schema products` shows the `CREATE TABLE` command of the table `products`.
 - `.read shop.sql` runs all the commands in the file `shop.sql`.
 - `.quit` leaves sqlite3.
 
-So that you don't have to type the first two settings every time you open sqlite3, save both in a `.sqliterc` file in your home folder. sqlite3 reads that file each time it starts.
+You don't want to type the first two every time you open sqlite3. Save them in a file called `.sqliterc` in your home folder. sqlite3 reads it every time it starts.
 
 ```text title="~/.sqliterc"
 .mode table
 .nullvalue NULL
 ```
 
-The table display and error messages can differ a little between sqlite3 versions. This site writes errors as `Error: ...`, while newer versions usually start them with `Parse error` or `Runtime error`, sometimes with a line number or a numeric code like `(19)` after it. The core of the message stays the same.
+Tables and error messages can look a little different in another version of sqlite3. On this site, errors look like `Error: ...`. Newer versions usually start them with `Parse error` or `Runtime error`, and sometimes there's a line number or a code like `(19)` after it. The main part of the message is the same.
 
 ## Loading the shop dataset
 
-The practice dataset is in the file [shop.sql](../../shop.sql). Save that file in the folder where you run `sqlite3`, or download it directly from the terminal:
+The practice data is in the file [shop.sql](../../shop.sql). Save it in the folder where you run `sqlite3`, or download it right from the terminal:
 
 ```bash title="Terminal"
 curl -O https://ko-learn.github.io/learn-sql/shop.sql
 ```
 
-After that, load its contents and check which tables were created. The built-in table `sqlite_schema` records every table and index in the database, so you can read it with an ordinary `SELECT`:
+Then load it and check which tables you have. The table `sqlite_schema` is built in and knows every table and index in the database, so you can read it with a normal `SELECT`:
 
 ```sql
 .read shop.sql
@@ -94,19 +94,18 @@ SELECT count(*) AS product_count FROM products;
 +---------------+
 ```
 
-If you see four tables and 10 products, the data is ready. The file starts with `DROP TABLE IF EXISTS`, so running `.read shop.sql` again returns the data to its original state. That is useful after you experiment with `UPDATE` or `DELETE` in later chapters.
+If you see four tables and 10 products, everything is ready. The file starts with `DROP TABLE IF EXISTS`. So if you run `.read shop.sql` again, you get the original data back. That's handy in later chapters, after you've tried things out with `UPDATE` or `DELETE`.
 
 <Aside type="caution">
-If sqlite3 answers `Error: cannot open "shop.sql"`, the file isn't in the folder where sqlite3 was started. Leave with `.quit`, move to your download folder with `cd`, then open sqlite3 again.
+If sqlite3 says `Error: cannot open "shop.sql"`, the file isn't in the folder where you started sqlite3. Leave with `.quit`, go to your download folder with `cd`, and open sqlite3 again.
 </Aside>
 
 <Aside type="danger">
-Run `.read shop.sql` only in a practice database. The `DROP TABLE IF EXISTS` lines at the start of the file delete the `customers`, `products`, `orders`, and `order_items` tables along with their contents if tables with the same names already exist in that database.
+Only run `.read shop.sql` in a database for practice. The lines with `DROP TABLE IF EXISTS` at the start of the file delete the tables `customers`, `products`, `orders`, and `order_items`. If your database already has tables with these names, they're gone, with everything in them.
 </Aside>
 
 ## Summary
 
-- Install sqlite3 through `apt`, Homebrew, winget, or the sqlite-tools package, then make sure the version is at least 3.35.
-- `sqlite3 shop.db` opens a database. SQL commands end with a semicolon, while dot-commands like `.tables` and `.read` are written without one.
-- Save `.mode table` and `.nullvalue NULL` in `~/.sqliterc` so your output looks the same as this site.
-- `.read shop.sql` loads the dataset, and running it again returns the data to its original state.
+Install sqlite3 with `apt`, Homebrew, winget, or the sqlite-tools package, and check that you have at least version 3.35. With `sqlite3 shop.db`, you open a database. SQL commands end with a semicolon, but commands with a dot, like `.tables` and `.read`, don't.
+
+Save `.mode table` and `.nullvalue NULL` in `~/.sqliterc`, so your output looks the same as on this site. `.read shop.sql` loads the practice data, and when you run it again, you get the original data back.

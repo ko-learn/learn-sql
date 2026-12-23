@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The tables in `shop.sql` were made by someone else. In this chapter you make your own table to record each time you brew coffee at home: the method, the amounts of coffee and water, and a taste rating.
+Reading other people's notebooks is one thing, but you learn more when you start your own. Someone else made the tables in `shop.sql`. In this chapter, you make one yourself. It's for the coffee that you make at home: the method, how much coffee and water you used, and how good it was.
 
 ## CREATE TABLE
 
-This chapter doesn't use the shop dataset, so you can try it in an empty database, for example `sqlite3 brew.db`. A table is created with `CREATE TABLE`, followed by a list of columns and their types:
+You don't need the shop data in this chapter, so you can try it in an empty database, for example `sqlite3 brew.db`. You create a table with `CREATE TABLE`, and then you list the columns and their types:
 
 ```sql
 CREATE TABLE brew_log (
@@ -23,11 +23,11 @@ CREATE TABLE brew_log (
 );
 ```
 
-This command prints nothing when it succeeds. There are four basic types to know first: `INTEGER` for whole numbers, `REAL` for decimal numbers, `TEXT` for text, and `BLOB` for binary data like images. The column `id INTEGER PRIMARY KEY` is treated specially. Its value is unique for each row and is filled in automatically if you don't give one.
+If it works, this command prints nothing. There are four basic types to start with: `INTEGER` for whole numbers, `REAL` for decimal numbers, `TEXT` for text, and `BLOB` for binary data like images. The column `id INTEGER PRIMARY KEY` is special. Each row has another value there, and if you don't give one, SQLite fills it in for you.
 
 ## Filling and reading the table
 
-New rows are inserted with `INSERT INTO`, followed by the names of the columns to fill and their values. One `INSERT` can carry several rows at once, separated by commas:
+You add new rows with `INSERT INTO`. After that come the names of the columns and then their values. One `INSERT` can add several rows, with commas between them:
 
 ```sql
 INSERT INTO brew_log (method, coffee_grams, water_ml, rating)
@@ -47,11 +47,11 @@ SELECT * FROM brew_log;
 +----+--------------+--------------+----------+--------+
 ```
 
-The `id` column isn't mentioned in the `INSERT`, but each row still gets the numbers 1, 2, and 3. The French press rating written as `4` shows up as `4.0`, because a `REAL` column stores whole numbers as decimals. The `*` in `SELECT *` means all columns.
+The `INSERT` says nothing about the column `id`, but each row still gets a number: 1, 2, and 3. For the French press, you wrote a rating of `4`, and you see `4.0`. That's because a `REAL` column stores whole numbers as decimals. The `*` in `SELECT *` means all columns.
 
 ## Loose types
 
-In most databases, a column type is an absolute rule. In SQLite, a column type is closer to a suggestion. Try putting text in `coffee_grams`:
+In most databases, the type of a column is a strict rule. In SQLite, it's more like a wish. Try to put text into `coffee_grams`:
 
 ```sql
 INSERT INTO brew_log (method, coffee_grams, water_ml, rating)
@@ -70,11 +70,11 @@ WHERE id = 4;
 +----+--------------+------------+----------+------------+
 ```
 
-The row is accepted without complaint. The `typeof()` function shows the type of the value that was actually stored: `'plenty'` stays as text, while `'220'` is turned into a number because it looks like one. SQLite calls this behavior *type affinity*: a column has a preferred type, and values are converted to it when possible. PostgreSQL, by comparison, rejects `'plenty'` in an integer column right away.
+SQLite takes the row and says nothing. The function `typeof()` shows you the type of the value that's really stored. `'plenty'` is still text, but `'220'` became a number, because it looks like one. SQLite calls this *type affinity*. A column has a favorite type, and SQLite converts values to it if it can. PostgreSQL would refuse `'plenty'` in an integer column right away.
 
 ## STRICT tables
 
-If you want SQLite to be as strict as other databases, add `STRICT` after the closing parenthesis. This feature has been available since SQLite 3.37.
+If you want SQLite to be as strict as other databases, write `STRICT` after the closing parenthesis. You can do this since SQLite 3.37.
 
 ```sql
 CREATE TABLE strict_log (
@@ -95,11 +95,11 @@ VALUES ('Aeropress', 'plenty', 220, 4);
 Error: cannot store TEXT value in INTEGER column strict_log.coffee_grams
 ```
 
-This time the `INSERT` is rejected, and the message names the column that has the problem. Text that can be turned into a number without losing anything, like `'220'`, is still accepted and stored as a number. A `STRICT` table accepts only the types `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB`, and `ANY`.
+This time, SQLite refuses the `INSERT`, and the message tells you which column has the problem. Text like `'220'` still works, because SQLite can turn it into a number without losing anything. A `STRICT` table only knows the types `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB`, and `ANY`.
 
 ## Dropping a table
 
-A table that is no longer used is removed with `DROP TABLE`. The table disappears along with everything in it:
+If you don't need a table anymore, you delete it with `DROP TABLE`. The table is gone, with everything in it:
 
 ```sql
 DROP TABLE strict_log;
@@ -122,20 +122,22 @@ SELECT * FROM strict_log;
 Error: no such table: strict_log
 ```
 
-In a script that may run many times, like `shop.sql`, write `DROP TABLE IF EXISTS` so the command doesn't fail when the table isn't there yet.
+Some scripts run many times, like `shop.sql`. There, write `DROP TABLE IF EXISTS`. Then the command doesn't fail if the table isn't there yet.
 
 <Aside type="caution">
-`DROP TABLE` doesn't ask for confirmation and can't be undone, unless you run it inside a transaction that hasn't been committed. Back up the database file first if its contents are important.
+`DROP TABLE` doesn't ask you if you're sure, and you can't undo it, unless you run it in a transaction that you haven't committed yet. If the data is important, make a copy of the database file first.
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-Before any data goes in, read the `CREATE TABLE` written by the agent column by column. A price in rupiah is best stored as `INTEGER`, not `REAL` or `TEXT`, and a column that must be filled needs `NOT NULL` (covered in the chapter [Constraints](../../data/constraint/)). After the table is created, run `.schema table_name` and match the result with what you read. Then try one `INSERT` with text in a number column. If that row is accepted when you need strict types, ask the agent to add `STRICT`.
+Before you put in any data, read the agent's `CREATE TABLE` column by column. Store a price in rupiah as `INTEGER`, and not as `REAL` or `TEXT`. A column that must never be empty needs `NOT NULL` (the chapter [Constraints](../../data/constraint/) explains it). After you've created the table, run `.schema table_name` and compare it with what you read. Then try one `INSERT` with text in a column for numbers. If it works, but you need strict types, ask the agent to add `STRICT`.
 </Aside>
 
 ## Summary
 
-- `CREATE TABLE` defines columns and their types, and `id INTEGER PRIMARY KEY` is filled with a number automatically.
-- `INSERT INTO ... VALUES` adds one or several rows, and `SELECT *` shows all columns.
-- Column types in SQLite are only a preference: text can go into an `INTEGER` column. Check the contents with `typeof()`.
-- A `STRICT` table (SQLite 3.37 and later) rejects values of the wrong type.
-- `DROP TABLE` removes the table and all its rows at once with no confirmation, so back up first if the database matters.
+With `CREATE TABLE`, you define the columns and their types, and `id INTEGER PRIMARY KEY` gets its numbers automatically. `INSERT INTO ... VALUES` adds one or more rows, and `SELECT *` shows all the columns.
+
+In SQLite, the type of a column is only a wish, so an `INTEGER` column can also hold text. With `typeof()`, you see what's really in there. A `STRICT` table (SQLite 3.37 and later) refuses values of the wrong type. `DROP TABLE` deletes the table and all its rows without a question, so make a copy first if the data matters.
+
+---
+
+**Reviewer's Note:** The numbers that SQLite gives you for `id` are unique in the table, but not forever. If you delete the row with the highest number, the next `INSERT` may use that number again. If old numbers are stored in other places, for example in a log or a link, use `INTEGER PRIMARY KEY AUTOINCREMENT`, which never uses a number twice.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The admin of a coffee shop often gets questions like "which coffees cost under 60 thousand?" or "which customers live in Jakarta?". Both are answered with the same pattern: `SELECT` picks the columns, and `WHERE` picks the rows.
+In a library, you don't carry all the books home. You ask for the ones by a certain author, and often you only need the title. The owner of a coffee shop also asks questions like that: "which coffees cost under 60 thousand?" or "which customers live in Jakarta?". The answer always looks the same. `SELECT` chooses the columns, and `WHERE` chooses the rows.
 
 ## Picking columns and aliases
 
-After `SELECT`, write the columns you need, separated by commas, then the table name after `FROM`. This is the list of all the products used throughout the chapter:
+After `SELECT`, you write the columns that you need, with commas between them. Then comes the name of the table after `FROM`. This is the list of all the products that you'll use in this chapter:
 
 ```sql
 .read shop.sql
@@ -35,7 +35,7 @@ SELECT name, category, price FROM products;
 +-----------------------------+-----------+--------+
 ```
 
-What goes in `SELECT` doesn't have to be a raw column. You can calculate there, and `AS` names the column holding the result. The query below works out the stock value of each piece of brewing equipment. The `WHERE` line at the end limits the result to the `equipment` category, and how it works is covered in the next section.
+You can also calculate in a `SELECT`, and `AS` gives the result a name. The query below works out how much money is in the stock of brewing equipment. The line with `WHERE` at the end only takes the category `equipment`. The next section explains how that works.
 
 ```sql
 SELECT name, stock, price, stock * price AS stock_value
@@ -53,11 +53,11 @@ WHERE category = 'equipment';
 +--------------------+-------+--------+-------------+
 ```
 
-Without `AS stock_value`, the title of the last column would be written as it is, `stock * price`. Aliases are also useful when the query result is read by application code, because the column name becomes clear.
+Without `AS stock_value`, the last column would just be called `stock * price`. A good name also helps when your app reads the result.
 
 ## Filtering rows with WHERE
 
-`WHERE` holds a condition, and only rows that meet it go into the result. The comparison operators are `=`, `<>` (not equal to), `<`, `<=`, `>`, and `>=`:
+After `WHERE` comes a condition, and you only get the rows where it's true. To compare, you use `=`, `<>` (not equal), `<`, `<=`, `>`, and `>=`:
 
 ```sql
 SELECT name, price FROM products WHERE price < 40000;
@@ -83,11 +83,11 @@ SELECT name, stock FROM products WHERE stock >= 30;
 +-----------------------------+-------+
 ```
 
-Palm Sugar is in the second result because its stock is exactly 30, and `>=` allows the same value. Text is compared letter by letter, so `category = 'Coffee'` finds nothing, because every category in the table is written in lowercase.
+Palm Sugar is in the second result, because there are exactly 30 in stock, and `>=` also takes the same value. SQLite compares text letter by letter. So `category = 'Coffee'` finds nothing, because all the categories in the table are in lowercase.
 
 ## AND, OR, and parentheses
 
-A customer asks for coffee or tea that is still in stock. The direct translation looks right:
+A customer wants coffee or tea that you have in stock. If you write it down just like that, it looks right:
 
 ```sql
 SELECT name, category, stock
@@ -107,7 +107,7 @@ WHERE category = 'coffee' OR category = 'tea' AND stock > 0;
 +-----------------------------+----------+-------+
 ```
 
-Coffee Toraja shows up even though its stock is 0. The cause is operator precedence: `AND` is worked out before `OR`, so the condition reads as `category = 'coffee' OR (category = 'tea' AND stock > 0)`. The stock condition only applies to tea. Parentheses fix it:
+Coffee Toraja is in the list, but its stock is 0. The reason is the order of the operators. `AND` comes before `OR`, so the database reads `category = 'coffee' OR (category = 'tea' AND stock > 0)`. It only checks the stock for tea. With parentheses, it's right:
 
 ```sql
 SELECT name, category, stock
@@ -126,15 +126,15 @@ WHERE (category = 'coffee' OR category = 'tea') AND stock > 0;
 +-----------------------------+----------+-------+
 ```
 
-`NOT` flips a condition. `NOT (category = 'coffee' OR category = 'tea')`, for example, takes every product except coffee and tea.
+`NOT` turns a condition around. For example, `NOT (category = 'coffee' OR category = 'tea')` gives you every product that isn't coffee or tea.
 
 <Aside type="caution">
-Whenever `AND` and `OR` appear in the same `WHERE`, add parentheses even if you are sure the order is already right. Whoever reads your query later doesn't have to memorize the precedence rules.
+Whenever you have `AND` and `OR` in the same `WHERE`, add parentheses, even if you're sure that the order is right. Then the next person who reads your query doesn't have to know the rules by heart.
 </Aside>
 
 ## BETWEEN and IN
 
-`BETWEEN` checks a range, and both of its limits are included. `IN` checks whether a value is in a list, as a replacement for a string of `OR`s:
+`BETWEEN` checks a range, and both limits are part of it. `IN` checks whether a value is in a list, so you don't need many `OR`s:
 
 ```sql
 SELECT name, price FROM products WHERE price BETWEEN 45000 AND 85000;
@@ -160,11 +160,11 @@ SELECT name, city FROM customers WHERE city IN ('Jakarta', 'Bandung');
 +-----------------+---------+
 ```
 
-The V60 Paper Filter (45000) and Coffee Gayo Arabica (85000) sit exactly on the limits, and both are included. `BETWEEN` also suits dates in the `YYYY-MM-DD` format like in the `orders` table, because the text order is the same as the date order.
+The V60 Paper Filter (45000) and Coffee Gayo Arabica (85000) are exactly at the limits, and you get both. `BETWEEN` also works for dates like `YYYY-MM-DD`, as in the table `orders`, because sorting them as text gives the same order as sorting them by date.
 
 ## Searching for patterns with LIKE
 
-When all you know is part of the text, use `LIKE`. The `%` sign matches any text of any length, including none, while `_` matches exactly one character:
+If you only know a part of the text, use `LIKE`. `%` stands for any text, no matter how long, and also for no text at all. `_` stands for exactly one character:
 
 ```sql
 SELECT name FROM products WHERE name LIKE 'coffee%';
@@ -190,12 +190,14 @@ SELECT name FROM products WHERE name LIKE '%2_0g';
 +-----------------------------+
 ```
 
-The pattern `'coffee%'` finds "Coffee Gayo Arabica 250g" even though the first letter differs in case. In SQLite, `LIKE` doesn't tell upper and lower case apart for the letters A to Z, unlike `=`. The second pattern catches both the 250g and 200g packs, because the `_` position may be filled with any character. In PostgreSQL, `LIKE` is case sensitive, and the version that ignores case is called `ILIKE`.
+The pattern `'coffee%'` finds "Coffee Gayo Arabica 250g", even though the first letter is a capital. In SQLite, `LIKE` doesn't care about upper and lower case for the letters A to Z, but `=` does. The second pattern finds both the 250g and the 200g packs, because any character can be in the place of the `_`. In PostgreSQL, `LIKE` does care about upper and lower case. If you don't want that, there's `ILIKE`.
 
 ## Summary
 
-- `SELECT` picks columns or works out new values, and `AS` names the result column.
-- `WHERE` filters rows with `=`, `<>`, `<`, `>=`, and friends. Comparing text with `=` is case sensitive.
-- `AND` is worked out before `OR`, so use parentheses whenever the two are mixed.
-- `BETWEEN` includes both limits, and `IN` replaces a string of `OR`s.
-- `LIKE` uses `%` for text of any length and `_` for one character. In SQLite, `LIKE` ignores case for the letters A to Z.
+`SELECT` chooses columns or works out new values, and `AS` gives a result column a name. `WHERE` filters rows with `=`, `<>`, `<`, `>=`, and so on. When you compare text with `=`, upper and lower case matter. `AND` comes before `OR`, so use parentheses when you mix them.
+
+With `BETWEEN`, both limits are included, and `IN` replaces many `OR`s. In a `LIKE`, `%` stands for any text and `_` for one character. In SQLite, `LIKE` ignores upper and lower case for the letters A to Z.
+
+---
+
+**Reviewer's Note:** Be careful with `BETWEEN` when your dates also have a time. `'2026-01-31 10:00'` comes after `'2026-01-31'` when you sort it as text. So `BETWEEN '2026-01-01' AND '2026-01-31'` misses almost the whole last day. It's safer to write `date >= '2026-01-01' AND date < '2026-02-01'`.

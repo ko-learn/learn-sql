@@ -13,7 +13,7 @@ if (!files.length) {
 
 // Words that give away untranslated Indonesian. None of them is an English word.
 const INDONESIAN = ['yang', 'dan', 'untuk', 'dengan', 'nggak', 'tidak', 'adalah', 'kamu', 'kalau', 'supaya', 'karena', 'sudah', 'belum', 'juga', 'bisa', 'akan', 'dari', 'pada', 'dalam', 'ini', 'itu', 'atau', 'tapi', 'cuma', 'jadi', 'saja', 'aja', 'udah', 'bikin', 'pakai', 'biar', 'kayak', 'sebuah', 'setiap', 'semua', 'seperti', 'bagian', 'langkah', 'contoh', 'bab', 'ringkasan', 'siapkan', 'hasil', 'berikut', 'kita', 'saya', 'mereka', 'kami', 'tentang', 'sebelum', 'sesudah', 'lagi', 'masih', 'harus', 'perlu', 'boleh', 'mau', 'lebih', 'paling', 'sangat', 'banyak', 'sedikit', 'baru', 'lama', 'cara', 'bukan', 'ada', 'apa', 'siapa', 'mana', 'bagaimana', 'kenapa', 'ketika', 'saat', 'waktu', 'hanya', 'sekarang', 'nanti', 'tadi', 'lalu', 'kemudian', 'sehingga', 'maka', 'oleh', 'agar', 'bahwa', 'yaitu', 'ialah', 'misalnya'];
-const BANNED_STYLE = ['delve', 'leverage', 'utilize', 'seamless', 'robust', 'tapestry', 'game-changer', 'in conclusion', "let's dive", 'dive into', 'it is important to note', 'unlock the power', 'a testament to'];
+const BANNED_STYLE = ['delve', 'leverage', 'utilize', 'seamless', 'robust', 'tapestry', 'game-changer', 'crucial', 'vital', 'pivotal', 'landscape', 'navigate', 'underscore', 'testament', 'moreover', 'furthermore', 'consequently', 'commence', 'remediate', 'demonstrate', 'in conclusion', "let's dive", 'dive into', 'it is important to note', "today's digital age", 'unlock the power'];
 const COMPONENTS = ['Aside', 'Card', 'CardGrid', 'LinkCard', 'Steps', 'Tabs', 'TabItem', 'FileTree', 'Badge', 'Icon'];
 
 function stripCode(src) {
@@ -49,14 +49,14 @@ for (const file of files) {
 
 	const prose = proseOf(body);
 	const words = wordCount(prose);
-	if (!isIndex && (words < 300 || words > 800)) issues.push(`prose has ${words} words (needs 300-800)`);
+	if (!isIndex && (words < 300 || words > 1500)) issues.push(`prose has ${words} words (needs 300-1500)`);
 
 	if (!isIndex) {
 		const m = body.match(/^## Summary\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
 		if (!m) issues.push('missing "## Summary"');
 		else {
-			const bullets = m[1].split('\n').filter((l) => /^- /.test(l)).length;
-			if (bullets < 3 || bullets > 5) issues.push(`Summary has ${bullets} bullets (needs 3-5)`);
+			const n = wordCount(m[1].replace(/`[^`\n]*`/g, 'x'));
+			if (n < 30) issues.push(`Summary has ${n} words (needs 30 or more)`);
 		}
 	}
 

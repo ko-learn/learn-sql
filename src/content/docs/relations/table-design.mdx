@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Many small shops start by recording orders in one spreadsheet: each row holds the date, customer name, email, product, price, and quantity. This is practical in the first week, then gets awkward once the data piles up.
+If your phone number is on twenty different notes, you have to change twenty notes when you get a new one. Many small shops start with a spreadsheet like that. Each row has the date, the name of the customer, the email, the product, the price, and the quantity. In the first week, that's practical. Later, when there's a lot of data, it gets messy.
 
 ## One table for everything
 
-This section doesn't use the dataset yet. Here are two of Andi's orders as one big table:
+You don't need the shop data in this section. Here are two of Andi's orders in one big table:
 
 ```sql
 CREATE TABLE order_log (
@@ -42,7 +42,7 @@ SELECT order_no, customer, email, product FROM order_log;
 +----------+--------------+------------------+-----------------------------+
 ```
 
-Andi's name and email are written four times, once per product. As soon as Andi changes his email and only the row of order number 3 gets updated, the data starts to contradict itself:
+Andi's name and email are there four times, once for each product. Now Andi gets a new email address, and someone only changes it in the rows of order number 3. From then on, the data contradicts itself:
 
 ```sql
 UPDATE order_log SET email = 'andi.p@example.com' WHERE order_no = 3;
@@ -58,11 +58,11 @@ SELECT DISTINCT customer, email FROM order_log;
 +--------------+--------------------+
 ```
 
-Now there are two answers to the question "what is Andi's email?", and no way to tell which one is right. A customer who has never ordered has no place in this table either.
+There are two answers to the question "what is Andi's email?", and you can't tell which one is right. This table also has no place for a customer who has never ordered anything.
 
 ## One customer, many orders
 
-The `shop.sql` dataset splits that data across several tables. Andi is written once in `customers`, and each `orders` row only holds his number:
+In `shop.sql`, the data is in several tables. Andi is only there once, in `customers`, and each row in `orders` only has the number of the customer:
 
 ```sql
 .read shop.sql
@@ -79,13 +79,13 @@ SELECT id, order_date, status FROM orders WHERE customer_id = 1;
 +----+------------+-----------+
 ```
 
-The `id` column in `customers` acts as the **primary key**. Its value is unique, so the number 1 always means Andi. The `customer_id` column in `orders` is called a **foreign key** because its contents refer to the primary key of another table.
+The column `id` in `customers` is the **primary key**. Each value is there only once, so the number 1 always means Andi. The column `customer_id` in `orders` is called a **foreign key**, because it points to the primary key of another table.
 
-This relationship is called one-to-many. One customer can have many orders (Andi has three), each order has only one customer, and the foreign key sits on the "many" side. If Andi changes his email, only one row in `customers` needs to change.
+This is called a one-to-many relationship. One customer can have many orders (Andi has three), but each order only has one customer. The foreign key is always on the "many" side. If Andi gets a new email, you only have to change one row in `customers`.
 
 ## Orders and products
 
-One order can hold several products, and one product can appear in many orders. This many-to-many relationship doesn't fit in a single foreign key column, so a linking table, `order_items`, is created. Each of its rows reads "order X holds product Y in this quantity":
+One order can have several products, and one product can be in many orders. For this many-to-many relationship, one column with a foreign key isn't enough. So there's a table in between, `order_items`. Each row in it says "order X has product Y, this many times":
 
 ```sql
 SELECT * FROM order_items WHERE order_id = 8;
@@ -109,7 +109,7 @@ SELECT order_id, quantity FROM order_items WHERE product_id = 7;
 +----------+----------+
 ```
 
-Order number 8 holds three products, and from the other direction, French Press (product 7) appears in orders 3 and 8. The primary key of this table combines two columns, `(order_id, product_id)`, so one product may appear only once per order. If Fitri adds one more Green Tea, the `quantity` column is what goes up. A second row for the same pair is rejected:
+Order number 8 has three products. And if you look from the other side, the French Press (product 7) is in orders 3 and 8. The primary key of this table is made of two columns, `(order_id, product_id)`. So a product can only be there once per order. If Fitri wants one more Green Tea, you make `quantity` bigger. SQLite refuses a second row for the same pair:
 
 ```sql title="error"
 INSERT INTO order_items (order_id, product_id, quantity, unit_price)
@@ -122,7 +122,7 @@ Error: UNIQUE constraint failed: order_items.order_id, order_items.product_id
 
 ## A deliberate copy
 
-The principle of putting each fact in one place, in the table that owns it, is called **normalization**. Oddly, `order_items` stores `unit_price`, even though the price is already in `products`. Compare for Gayo Arabica:
+Put each fact in one place only, in the table that it belongs to. That's called **normalization**. But `order_items` has a column `unit_price`, even though the price is already in `products`. That looks strange, so compare the two for Gayo Arabica:
 
 ```sql
 SELECT order_id, unit_price FROM order_items WHERE product_id = 1;
@@ -145,17 +145,17 @@ SELECT name, price FROM products WHERE id = 1;
 +--------------------------+-------+
 ```
 
-Today's price is 85000, but Andi bought it for 80000 in order number 1. If an order item only referred to `products.price`, the January order total would change every time a price went up, and Andi's receipt would no longer match the database. So `unit_price` records a different fact, the price at the time the order was made. A copy like this is reasonable for data that has to be frozen at one moment.
+Today, it costs 85000, but Andi paid 80000 in order number 1. If the items only pointed to `products.price`, the total of an order from January would change every time the price goes up. Then Andi's receipt wouldn't match the database anymore. So `unit_price` is a different fact: the price at the time of the order. A copy like this is fine if the data must never change after that moment.
 
 ## Reading a schema
 
-In a database you don't know yet, read its `CREATE TABLE` commands first. SQLite keeps the text of those commands in the `sql` column of the `sqlite_schema` table:
+If you don't know a database yet, read its `CREATE TABLE` commands first. SQLite keeps them as text in the column `sql` of the table `sqlite_schema`:
 
 ```sql
 SELECT sql FROM sqlite_schema WHERE name = 'order_items';
 ```
 
-The text is stored exactly as in `shop.sql`, line breaks included. A newer sqlite3 with `.mode table` shows it roughly like this:
+It stores the text exactly as in `shop.sql`, with all the line breaks. A newer sqlite3 with `.mode table` shows it roughly like this:
 
 ```text
 +--------------------------------------------------------+
@@ -171,19 +171,18 @@ The text is stored exactly as in `shop.sql`, line breaks included. A newer sqlit
 +--------------------------------------------------------+
 ```
 
-The word `REFERENCES` marks a foreign key, and the last line sets the composite primary key from earlier. The dot-command `.schema order_items` shows the same text without the frame.
+The word `REFERENCES` marks a foreign key, and in the last line, you see the primary key with two columns. The dot-command `.schema order_items` shows you the same text without the lines around it.
 
 <Aside type="caution">
-SQLite only checks `REFERENCES` if `PRAGMA foreign_keys = ON;` has been run on that connection. Without that pragma, an order for customer number 99, who doesn't exist, is still accepted. The details are in the chapter [Constraints](../../data/constraint/).
+SQLite only checks `REFERENCES` if you've run `PRAGMA foreign_keys = ON;` on that connection. Without it, you can add an order for customer number 99, who doesn't exist. You'll find the details in the chapter [Constraints](../../data/constraint/).
 </Aside>
 
 <Aside type="tip" title="If an AI agent does the work">
-Run `.schema` on the tables an agent made. Every column ending in `_id` should have a `REFERENCES` to the right table, and a linking table needs a composite primary key. A column that shows up in two tables, such as `email` in both `customers` and `orders`, must have a reason as strong as `unit_price` does. Without such a reason, keep it in one table only.
+Run `.schema` on the tables that an agent made. Every column that ends in `_id` should have a `REFERENCES` to the right table, and a table in between needs a primary key with both columns. If a column is in two tables, like `email` in both `customers` and `orders`, there must be a reason as good as the one for `unit_price`. If there isn't, keep it in one table only.
 </Aside>
 
 ## Summary
 
-- One big table repeats data, and repeated data quickly starts to contradict itself.
-- A primary key gives each row a unique identity, and a foreign key on the "many" side refers to that identity. A many-to-many relationship needs a linking table.
-- Normalization puts each fact in one place, except deliberate copies like `unit_price`.
-- `.schema` or the `sql` column in `sqlite_schema` shows the full `CREATE TABLE` with its keys.
+One big table repeats the same data, and soon the copies don't match anymore. With a primary key, each row has its own identity. A foreign key on the "many" side points to it. For a many-to-many relationship, you need a table in between.
+
+Normalization means that each fact is in one place only. The exception is a copy that you make on purpose, like `unit_price`. With `.schema`, or the column `sql` in `sqlite_schema`, you can see the whole `CREATE TABLE` with its keys.

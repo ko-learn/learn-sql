@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The `orders` table only knows that order number 10 belongs to customer 7. To print the customer's name next to the order date, the rows from those two tables need to be combined with a `JOIN`.
+In a cloakroom, your ticket has the number 7, and the coat on hanger 7 is yours. You have to put the two together. The table `orders` only knows that order number 10 belongs to customer 7. If you want the name of the customer next to the date of the order, you need rows from both tables. You put them together with a `JOIN`.
 
 ## INNER JOIN
 
-INNER JOIN only keeps rows that have a match in both tables, which is the overlapping part in the picture below.
+An INNER JOIN only keeps the rows that have a partner in both tables. In the picture below, that's the part where the circles overlap.
 
 ![INNER JOIN](../../../assets/diagrams/sql-inner-join.svg)
 
@@ -36,9 +36,9 @@ ORDER BY orders.order_date;
 +----+------------+-----------------+
 ```
 
-For each row of `orders`, SQLite looks for a `customers` row that meets the condition in `ON`, which is that the customer's `id` equals the order's `customer_id`. Each matching pair becomes one result row. A plain `JOIN` is the same as `INNER JOIN`, which drops rows with no match.
+For each row in `orders`, SQLite looks for a row in `customers` that fits the condition after `ON`: the `id` of the customer must be the same as the `customer_id` of the order. Each pair becomes one row in the result. A plain `JOIN` is the same as an `INNER JOIN`, and rows without a partner are left out.
 
-The column names in the example above were written in full with their table names because `id` exists in both tables. Written plainly, SQLite doesn't know which table's `id` you mean:
+In the example, every column has the name of its table in front, because both tables have an `id`. If you leave that out, SQLite doesn't know which `id` you mean:
 
 ```sql title="error"
 SELECT id, name FROM orders JOIN customers ON customers.id = orders.customer_id;
@@ -50,7 +50,7 @@ Error: ambiguous column name: id
 
 ## Aliases and four tables
 
-Writing `orders.` and `customers.` over and over makes a query sprawl fast. An alias gives each table a short name. The query below fetches the contents of order number 8 from four tables at once:
+If you write `orders.` and `customers.` again and again, your query gets long fast. With an alias, you give each table a short name. The query below gets everything in order number 8, from four tables:
 
 ```sql
 SELECT o.id, c.name AS customer, p.name AS product, oi.quantity, oi.unit_price
@@ -72,17 +72,17 @@ ORDER BY oi.product_id;
 +----+-----------------+-------------------------+----------+------------+
 ```
 
-Each `JOIN` adds one table with its own `ON` condition, and the path follows the foreign keys from the chapter [Designing Tables](../../relations/table-design/): order to customer, order to items, then item to product. The word `AS` for a table alias may be left out, so `FROM orders o` is valid too.
+Each `JOIN` adds one table with its own `ON`. The way goes along the foreign keys from the chapter [Designing Tables](../../relations/table-design/): from the order to the customer, from the order to its items, then from the item to the product. You can leave out the word `AS` for a table, so `FROM orders o` works too.
 
 ## LEFT JOIN
 
-LEFT JOIN keeps every row of the left table, including those with no match, as in the picture below.
+A LEFT JOIN keeps every row of the left table, even if there's no partner for it. You can see that in the picture below.
 
 ![LEFT JOIN](../../../assets/diagrams/sql-left-join.svg)
 
 Image: [GermanX](https://commons.wikimedia.org/wiki/File:SQL_Join_-_01_A_Left_Join_B.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Hana has never ordered, so INNER JOIN always drops her. `LEFT JOIN` keeps every row of the table on the left, and when there is no match, the columns from the right table are filled with NULL:
+Hana has never ordered anything, so an INNER JOIN always leaves Hana out. A `LEFT JOIN` keeps every row of the table on the left. If there's no partner, the columns of the right table are NULL:
 
 ```sql
 SELECT c.name, o.id AS order_id
@@ -103,7 +103,7 @@ ORDER BY c.id, o.id;
 +-----------------+----------+
 ```
 
-The NULL on Hana's row can be used to find every customer who has never ordered:
+With the NULL in Hana's row, you can find all the customers who have never ordered anything:
 
 ```sql
 SELECT c.name
@@ -120,11 +120,11 @@ WHERE o.id IS NULL;
 +------------+
 ```
 
-SQLite 3.39 and later also has `RIGHT JOIN`, which gives the same result as a LEFT JOIN with the tables swapped.
+SQLite also has `RIGHT JOIN` since version 3.39. It gives you the same as a LEFT JOIN where you swap the two tables.
 
 ## A condition in ON or in WHERE
 
-Say you want a list of all customers, with their orders that have the status `new` if there are any. A status condition placed in `WHERE` quietly turns the LEFT JOIN into an INNER JOIN:
+Say you want a list of all the customers, and next to each one the orders with the status `new`, if there are any. If you check the status in `WHERE`, your LEFT JOIN quietly turns into an INNER JOIN:
 
 ```sql
 SELECT c.name, o.id AS new_order
@@ -143,7 +143,7 @@ ORDER BY c.id;
 +-----------------+-----------+
 ```
 
-`WHERE` runs after the join is done and drops every row whose status isn't `new`. Hana's row, whose status is NULL, gets dropped too. If the condition is moved into `ON`, it only decides which orders may attach, and every customer still shows up:
+`WHERE` works after the join, and it throws out every row where the status isn't `new`. In Hana's row, the status is NULL, so that row is gone too. If you put the condition into `ON`, it only decides which orders may join. All the customers stay in the list:
 
 ```sql
 SELECT c.name, o.id AS new_order
@@ -169,7 +169,7 @@ ORDER BY c.id;
 
 ## Rows that multiply
 
-Andi has three orders. After `orders` is joined with `order_items`, each order appears once for each item in it:
+Andi has three orders. If you join `orders` with `order_items`, you see each order once for every item in it:
 
 ```sql
 SELECT o.id, o.order_date, oi.product_id
@@ -192,7 +192,7 @@ ORDER BY o.id, oi.product_id;
 +----+------------+------------+
 ```
 
-Each row here stands for one item, so the result is right. The problem shows up when you count orders from this join result. `count(*)` answers 6, even though Andi only ordered three times, and no error warns you. `count(DISTINCT o.id)` counts each order once:
+Here, each row is one item, so the result is right. But it goes wrong when you count the orders in it. `count(*)` says 6, even though Andi only ordered three times, and there's no error to warn you. `count(DISTINCT o.id)` counts each order once:
 
 ```sql
 SELECT count(*) AS row_count, count(DISTINCT o.id) AS orders
@@ -209,7 +209,7 @@ WHERE o.customer_id = 1;
 +-----------+--------+
 ```
 
-A JOIN that was left without an `ON` is even worse. SQLite doesn't refuse it, and the result is every combination of rows from the two tables:
+It's even worse if you forget the `ON`. SQLite doesn't refuse it, and you get every combination of rows from the two tables:
 
 ```sql
 SELECT count(*) FROM orders JOIN customers;
@@ -223,15 +223,14 @@ SELECT count(*) FROM orders JOIN customers;
 +----------+
 ```
 
-That 96 is 12 orders times 8 customers.
+96 is 12 orders times 8 customers.
 
 <Aside type="tip" title="If an AI agent does the work">
-First guess how many rows should come out of the agent's join. If the result should be one row per order, compare `SELECT count(*) FROM orders` (with the same `WHERE`) against `SELECT count(*) FROM (...)` wrapped around the agent's query. If the numbers differ, some rows are multiplying. Check every `JOIN`: its `ON` condition must be there, and must pair the right foreign key with the right primary key.
+Before you run the agent's join, guess how many rows you should get. If you want one row for each order, compare `SELECT count(*) FROM orders` (with the same `WHERE`) with `SELECT count(*) FROM (...)` around the agent's query. If the numbers aren't the same, some rows are there more than once. Check every `JOIN`: it must have an `ON`, and that must put the right foreign key together with the right primary key.
 </Aside>
 
 ## Summary
 
-- `JOIN ... ON` pairs rows from two tables, and INNER JOIN drops rows that have no match.
-- Aliases like `o` and `c` shorten queries, and a column name that exists in two tables must be written in full.
-- `LEFT JOIN` keeps every left row. Put conditions on the right table in `ON`, because in `WHERE` they drop the rows that hold NULL.
-- A join to the items table multiplies the order rows, so match `count(*)` against the number you expect.
+`JOIN ... ON` makes pairs from two tables, and an INNER JOIN leaves out the rows without a partner. With an alias like `o` or `c`, your queries get shorter. If a column name is in both tables, write the table in front of it.
+
+A `LEFT JOIN` keeps every row on the left. Put a condition for the right table into `ON`, because in `WHERE`, it throws out the rows with NULL. And if you join with the table of items, each order is there several times. So check whether `count(*)` gives you the number that you expect.

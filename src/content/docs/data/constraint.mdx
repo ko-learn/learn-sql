@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The shop wants to open a product review feature: 1 to 5 stars, and each customer may review a product only once. Rules like this can be checked in application code, but it is safer to write them as constraints on the table, because the database rejects any row that breaks them, no matter where it comes from.
+A ticket gate at the station doesn't trust anyone. Without a valid ticket, it stays closed, no matter who you are. Now the shop wants reviews for its products: 1 to 5 stars, and each customer can review a product only once. You could check these rules in the code of your app. But it's safer to write them into the table as constraints. Then the database refuses every row that breaks a rule, no matter where it comes from.
 
 ## A table with rules
 
-The `reviews` table below uses almost every kind of constraint at once. The shop dataset is loaded first because reviews refer to the `products` and `customers` tables:
+The table `reviews` below uses almost every kind of constraint. First, load the shop data, because reviews point to the tables `products` and `customers`:
 
 ```sql
 .read shop.sql
@@ -35,11 +35,11 @@ SELECT * FROM reviews;
 +----+------------+-------------+-------+---------+
 ```
 
-`PRIMARY KEY` marks the column that identifies each row. `NOT NULL` requires the column to be filled, `CHECK` tests its value, and `DEFAULT` fills a column that was skipped, like `status`, which automatically becomes `pending`. `UNIQUE (product_id, customer_id)` forbids the same pair from appearing twice. What `REFERENCES` and `ON DELETE CASCADE` mean is covered in the last two sections.
+`PRIMARY KEY` marks the column that identifies each row. `NOT NULL` means that the column can't be empty, and `CHECK` tests the value. `DEFAULT` fills in a column that you left out, like `status`, which becomes `pending`. With `UNIQUE (product_id, customer_id)`, the same pair can't be there twice. The last two sections explain `REFERENCES` and `ON DELETE CASCADE`.
 
 ## NOT NULL and CHECK
 
-A review with no stars is rejected by `NOT NULL`:
+A review without stars doesn't get past `NOT NULL`:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id) VALUES (2, 1);
@@ -49,7 +49,7 @@ INSERT INTO reviews (product_id, customer_id) VALUES (2, 1);
 Error: NOT NULL constraint failed: reviews.stars
 ```
 
-A star count of 6 is rejected by `CHECK`, and the message spells out the condition that was broken:
+A review with 6 stars doesn't get past `CHECK`, and the message shows you the condition:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (2, 1, 6);
@@ -59,7 +59,7 @@ INSERT INTO reviews (product_id, customer_id, stars) VALUES (2, 1, 6);
 Error: CHECK constraint failed: stars BETWEEN 1 AND 5
 ```
 
-`shop.sql` also uses `CHECK`, for example `price > 0` in the `products` table and the list of valid statuses in the `orders` table.
+`shop.sql` uses `CHECK` too, for example `price > 0` in the table `products`, and the list of allowed statuses in the table `orders`.
 
 ## PRIMARY KEY and UNIQUE
 
@@ -73,7 +73,7 @@ INSERT INTO reviews (product_id, customer_id, stars) VALUES (1, 1, 4);
 Error: UNIQUE constraint failed: reviews.product_id, reviews.customer_id
 ```
 
-A primary key violation is reported with a similar message, because a primary key must be unique too:
+If you break the rule of a primary key, the message looks similar, because a primary key must be unique too:
 
 ```sql title="error"
 INSERT INTO reviews (id, product_id, customer_id, stars) VALUES (1, 2, 2, 4);
@@ -83,11 +83,11 @@ INSERT INTO reviews (id, product_id, customer_id, stars) VALUES (1, 2, 2, 4);
 Error: UNIQUE constraint failed: reviews.id
 ```
 
-One thing that often surprises people: `UNIQUE` allows NULL more than once, because two NULLs aren't considered equal. The `email` column in the `customers` table is `UNIQUE`, but some customers may still have no email.
+One thing surprises many people: with `UNIQUE`, you can have NULL more than once, because two NULLs don't count as equal. The column `email` in the table `customers` is `UNIQUE`, but several customers can be without an email.
 
 ## FOREIGN KEY
 
-`REFERENCES products (id)` means `product_id` must point to a product that exists. The catch is that SQLite doesn't check this rule by default:
+`REFERENCES products (id)` means that `product_id` must point to a product that exists. But by default, SQLite doesn't check this:
 
 ```sql
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (99, 2, 4);
@@ -102,7 +102,7 @@ SELECT id, product_id, customer_id FROM reviews WHERE product_id = 99;
 +----+------------+-------------+
 ```
 
-The review for product 99 is accepted even though that product doesn't exist. Foreign key checking only turns on after `PRAGMA foreign_keys = ON`. Rows that got in before that aren't checked again. An orphan row like this, whose parent doesn't exist, can be found with `PRAGMA foreign_key_check`:
+There's no product 99, but SQLite takes the review anyway. It only checks foreign keys after you run `PRAGMA foreign_keys = ON`. And it doesn't go back to check the rows that are already there. A row like this one, without a parent, is called an orphan. You find orphans with `PRAGMA foreign_key_check`:
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -118,7 +118,7 @@ DELETE FROM reviews WHERE id = 2;
 +---------+-------+----------+------+
 ```
 
-The result points to row number 2 in `reviews`, whose parent in `products` doesn't exist, and then that row is deleted. Now the same orphan review is rejected:
+The result points to row number 2 in `reviews`, because its parent in `products` doesn't exist. After that, you delete the row. If you try the same review again, SQLite refuses it:
 
 ```sql title="error"
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (99, 2, 4);
@@ -128,15 +128,15 @@ INSERT INTO reviews (product_id, customer_id, stars) VALUES (99, 2, 4);
 Error: FOREIGN KEY constraint failed
 ```
 
-The message doesn't say which column is the problem, so you need to check the values you entered yourself.
+The message doesn't tell you which column is wrong, so you have to check your values yourself.
 
 <Aside type="caution">
-`PRAGMA foreign_keys = ON` only applies to the connection that ran it. Run it again every time you open sqlite3, or add the line to `~/.sqliterc`. In an application, run this pragma right after the connection to the database is opened.
+`PRAGMA foreign_keys = ON` only counts for the connection where you run it. So run it every time you open sqlite3, or add the line to `~/.sqliterc`. In an app, run it right after you open the connection to the database.
 </Aside>
 
 ## ON DELETE: refuse or delete along with it
 
-What happens when a parent row that is still referenced is deleted? Without extra rules, SQLite refuses. Andi has several orders, so his record can't be deleted:
+What happens if you delete a parent row, but other rows still point to it? Without extra rules, SQLite refuses. Andi has several orders, so you can't delete Andi:
 
 ```sql title="error"
 DELETE FROM customers WHERE id = 1;
@@ -146,7 +146,7 @@ DELETE FROM customers WHERE id = 1;
 Error: FOREIGN KEY constraint failed
 ```
 
-This default behavior (`NO ACTION`) protects order history from accidental deletion. The `product_id` column in `reviews` uses `ON DELETE CASCADE`, so deleting a product also deletes its reviews. Cocoa Powder has never been ordered, so that product may be deleted:
+This is the default (`NO ACTION`), and it protects your old orders from a careless `DELETE`. The column `product_id` in `reviews` has `ON DELETE CASCADE`. So if you delete a product, its reviews go too. Nobody has ever ordered Cocoa Powder, so you can delete that product:
 
 ```sql
 INSERT INTO reviews (product_id, customer_id, stars) VALUES (10, 4, 3);
@@ -169,11 +169,14 @@ SELECT count(*) AS cocoa_reviews FROM reviews WHERE product_id = 10;
 +---------------+
 ```
 
-Dewi's review of Cocoa Powder disappears along with the product. Use `CASCADE` for data that means nothing without its parent, like this review. For orders, the default refusal is much safer.
+Dewi's review of Cocoa Powder is gone, together with the product. Use `CASCADE` for data that makes no sense without its parent, like this review. For orders, it's much safer to let SQLite refuse.
 
 ## Summary
 
-- `NOT NULL`, `CHECK`, `UNIQUE`, and `PRIMARY KEY` reject rows that break them, and the error message names the column or condition that was broken.
-- `DEFAULT` fills a column skipped by `INSERT`, and `UNIQUE` still allows many NULLs.
-- Foreign keys are only checked after `PRAGMA foreign_keys = ON`, and that setting applies per connection. `PRAGMA foreign_key_check` finds orphan rows that got in earlier.
-- By default, a parent row that is still referenced can't be deleted, while `ON DELETE CASCADE` deletes the child rows along with it.
+`NOT NULL`, `CHECK`, `UNIQUE`, and `PRIMARY KEY` refuse rows that break them, and the error message tells you the column or the condition. `DEFAULT` fills in a column that your `INSERT` left out. With `UNIQUE`, you can still have many NULLs.
+
+SQLite only checks foreign keys after `PRAGMA foreign_keys = ON`, and you need that for each connection. `PRAGMA foreign_key_check` finds orphans that are already there. By default, you can't delete a parent while other rows point to it. With `ON DELETE CASCADE`, the child rows are deleted too.
+
+---
+
+**Reviewer's Note:** The default isn't the same everywhere. The program `sqlite3` starts with the checks off, but some libraries turn them on for you, for example `node:sqlite` in Node.js. If you aren't sure, run `PRAGMA foreign_keys;` and look at the answer. Also, this setting does nothing inside an open transaction, so change it before `BEGIN`.

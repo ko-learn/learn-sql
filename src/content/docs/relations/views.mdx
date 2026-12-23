@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A sales report query joins four tables and is used by five people in five different places, then one of them copies it with a slightly different version. The result is numbers that don't match between reports. A view fixes that by saving the query once under a name.
+A shortcut on your desktop doesn't hold a copy of the file. It only knows where to find it. Imagine a query for a sales report that joins four tables. Five people use it in five different places, and one of them copies it and changes a small thing. Now the numbers in the reports don't match anymore. With a view, you save the query once and give it a name.
 
 ## Creating a view
 
-A view is a query with a name that can be used like a table. It doesn't keep a copy of the data. Each time it is used, the query behind it is run again against the latest data.
+A view is a query with a name, and you can use it like a table. It doesn't have its own copy of the data. Every time you use it, the database runs the query behind it again and gets the newest data.
 
 ![How a view works](../../../assets/diagrams/view-flow.svg)
 
@@ -39,11 +39,11 @@ SELECT * FROM order_totals ORDER BY order_id LIMIT 4;
 +----------+----------------+-----------+--------+
 ```
 
-Three tables are joined and summed up behind one name, `order_totals`. Whoever uses it doesn't need to know how it was joined.
+Behind the name `order_totals`, there are three tables that are joined and added up. If you use the view, you don't need to know how that works.
 
 ## Using a view like a table
 
-Once created, a view can be filtered, sorted, and joined with other tables.
+Once the view is there, you can filter it, sort it, and join it with other tables.
 
 ```sql
 SELECT customer, SUM(total) AS spent
@@ -64,11 +64,11 @@ LIMIT 3;
 +-----------------+--------+
 ```
 
-The top customers report gets short because the complicated logic lives in the view. If the definition of the total changes, you fix it in one place and every report is right again.
+The report about the best customers is short, because the hard work is in the view. If you ever change how the total is worked out, you do it in one place, and all the reports are right again.
 
 ## A view follows the data
 
-Because a view runs its query again, new data shows up right away.
+A view runs its query every time, so you see new data right away.
 
 ```sql
 INSERT INTO orders (id, customer_id, order_date, status) VALUES (900, 1, '2026-03-01', 'new');
@@ -84,11 +84,11 @@ SELECT order_id, customer, total FROM order_totals WHERE order_id = 900;
 +----------+--------------+-------+
 ```
 
-An order that was just inserted appears in the view at once, with no refresh step.
+You just added the order, and it's already in the view. You don't have to refresh anything.
 
 ## Dropping a view
 
-`DROP VIEW` removes the definition, and the data in the original tables stays intact because a view doesn't store data.
+`DROP VIEW` deletes the definition. The data in the real tables stays, because a view doesn't store any data.
 
 ```sql
 DROP VIEW order_totals;
@@ -99,19 +99,18 @@ SELECT name FROM sqlite_master WHERE type = 'view';
 
 ```
 
-An empty result means no view is left.
+The result is empty, so there's no view left.
 
 ## Its limits
 
-A view hides complexity, it doesn't remove it. A view stacked on top of other views can make a query that looks simple turn out to be expensive. If a view is slow, look at the query behind it. Some databases also have materialized views that really do store the result, with the cost that the data can go stale until it is refreshed.
+A view hides the hard work, but the database still has to do it. If you build views on top of other views, a query can look simple and still be slow. So if a view is slow, look at the query behind it. Some databases also have materialized views, which really store the result. The price for that is that the data can be old until someone refreshes it.
 
 <Aside type="tip" title="If an AI agent does the work">
-Ask the agent to put report logic that is used repeatedly into a view, and check its definition with `SELECT sql FROM sqlite_master WHERE name = 'view_name'`. Make sure the view doesn't hide a filter that makes the numbers differ from what you expect.
+If you use the same logic in several reports, ask the agent to put it into a view. Then check the definition with `SELECT sql FROM sqlite_master WHERE name = 'view_name'`. Make sure that there's no hidden filter in it, or your numbers may not be what you think.
 </Aside>
 
 ## Summary
 
-- A view is a named query used like a table, with no copy of the data stored.
-- Keeping complicated logic in one view stops reports from drifting into different versions.
-- New data shows up through a view right away because the query is run again.
-- Stacked views can be expensive, and a materialized view stores its result at the risk of stale data.
+A view is a query with a name. You use it like a table, but it has no copy of the data. If you keep complicated logic in one view, your reports can't drift apart.
+
+The query runs again every time, so new data is there right away. Views on top of views can be slow. A materialized view stores its result, but that result can be out of date.

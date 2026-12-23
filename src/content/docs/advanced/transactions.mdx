@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Hana finally orders one Manual Grinder. To record it, the shop has to add rows to `orders` and `order_items`, then reduce the stock in `products`. If the server dies after the second step, the stock in the database no longer matches the goods in the warehouse.
+If you send money to a friend, two things must happen: your balance goes down, and theirs goes up. If only one of them happens, someone has a problem. Hana finally orders a Manual Grinder. The shop has to add rows to `orders` and `order_items`, then lower the stock in `products`. If the server crashes after the second step, the stock in the database doesn't match the warehouse anymore.
 
 ## BEGIN and COMMIT
 
-A transaction ties several commands into one package: either all of them are saved, or none of them is. You already used `BEGIN` and `ROLLBACK` in the chapter [INSERT, UPDATE, DELETE](../../data/insert-update-delete/) to try out an `UPDATE` with no `WHERE`. This time the package is closed with `COMMIT`:
+A transaction puts several commands into one package. Either the database saves all of them, or none. You already used `BEGIN` and `ROLLBACK` in the chapter [INSERT, UPDATE, DELETE](../../data/insert-update-delete/), to try an `UPDATE` without `WHERE`. This time, you close the package with `COMMIT`:
 
 ```sql
 .read shop.sql
@@ -31,11 +31,11 @@ SELECT name, stock FROM products WHERE id = 8;
 +----------------+-------+
 ```
 
-Before `COMMIT`, the changes aren't permanent yet and can't be seen from other connections. After `COMMIT`, all three are saved together, and the Manual Grinder stock drops from 4 to 3.
+Until `COMMIT`, the changes aren't final, and other connections can't see them. With `COMMIT`, all three are saved together, and the stock of the Manual Grinder goes from 4 to 3.
 
 ## ROLLBACK when something fails
 
-The next order comes from Eko: two packs of Robusta. This time the item `INSERT` mistakenly has a quantity of 0, and `CHECK (quantity > 0)` rejects it:
+The next order is from Eko: two packs of Robusta. But this time, there's a mistake in the `INSERT` for the item. The quantity is 0, and `CHECK (quantity > 0)` refuses it:
 
 ```sql title="error"
 BEGIN;
@@ -48,7 +48,7 @@ INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (14,
 Error: CHECK constraint failed: quantity > 0
 ```
 
-SQLite only cancels the command that failed. The transaction is still open, and the two earlier changes are still waiting:
+SQLite only takes back the command that failed. The transaction is still open, and the two changes before it are still waiting:
 
 ```sql
 SELECT id, status FROM orders WHERE id = 14;
@@ -69,7 +69,7 @@ SELECT stock FROM products WHERE id = 2;
 +-------+
 ```
 
-If this session went on to `COMMIT`, order 14 would be saved with no items, and the Robusta stock would drop by two with nobody buying anything. `ROLLBACK` cancels everything that happened since `BEGIN`:
+If you ran `COMMIT` now, order 14 would have no items. And there would be two packs of Robusta less in stock, but nobody bought them. `ROLLBACK` takes back everything since `BEGIN`:
 
 ```sql
 ROLLBACK;
@@ -85,11 +85,11 @@ SELECT stock FROM products WHERE id = 2;
 +-------+
 ```
 
-The first query prints nothing because order 14 is gone, and the Robusta stock is back to 40.
+The first query prints nothing, because order 14 is gone. The stock of Robusta is 40 again.
 
 ## Autocommit
 
-Without `BEGIN`, SQLite runs in autocommit mode: every command is a small transaction that is committed as soon as it finishes. A single command still applies fully or not at all. The `UPDATE` below tries to cut every price by 30000, but Green Tea costs only 28000, and `CHECK (price > 0)` rejects a negative price:
+Without `BEGIN`, SQLite is in autocommit mode. Every command is its own small transaction, and it's saved as soon as it's done. So a single command still works completely or not at all. The `UPDATE` below tries to make everything 30000 cheaper. But Green Tea only costs 28000, and `CHECK (price > 0)` refuses a price below zero:
 
 ```sql title="error"
 UPDATE products SET price = price - 30000;
@@ -114,30 +114,30 @@ SELECT id, name, price FROM products WHERE id <= 4;
 +----+-----------------------------+-------+
 ```
 
-Products 1 to 3 may have been changed before SQLite reached the Jasmine Green Tea, but all of them return to their original price. Autocommit doesn't protect the relationship between commands. If Hana's three order commands from earlier ran without `BEGIN` and the third one failed, the first two would already be permanent.
+Maybe SQLite had already changed products 1 to 3 before it got to the Jasmine Green Tea. But all of them have their old price again. Autocommit only protects single commands, and not several commands that belong together. Think of the three commands for Hana's order without `BEGIN`. If the third one failed, the first two would already be saved for good.
 
 ## ACID
 
-The picture below sums up the four guarantees.
+In the picture below, you see the four promises.
 
 ![The four ACID guarantees](../../../assets/diagrams/acid-properties.svg)
 
 Image: [FeedMeGrapes](https://commons.wikimedia.org/wiki/File:Acid_transaction_properties.svg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-The guarantees of a transaction are usually summed up with the acronym ACID:
+People usually sum up what a transaction promises with four letters, ACID:
 
-- Atomicity: the commands in a transaction succeed together or are cancelled together.
-- Consistency: after the transaction finishes, every constraint is still satisfied.
-- Isolation: changes that haven't been committed can't be seen from other connections. SQLite does this in a simple way: only one connection may write at a time.
-- Durability: data that has been committed is still there even if the power goes out a second later.
+- Atomicity: all the commands in a transaction work, or all of them are taken back.
+- Consistency: when the transaction is done, all the constraints are still true.
+- Isolation: other connections can't see your changes before you commit them. SQLite has a simple way to do this: only one connection can write at a time.
+- Durability: what you've committed is still there, even if the power goes out a second later.
 
 <Aside type="note" title="One writer at a time">
-Open `shop.db` in two terminals. In the first terminal, run `BEGIN;` and an `UPDATE`, then leave it without a `COMMIT`. An `UPDATE` in the second terminal will fail with the message `database is locked`, although reading is still allowed. Applications usually set a busy timeout so the second writer waits a short while before giving up.
+Open `shop.db` in two terminals. In the first one, run `BEGIN;` and an `UPDATE`, but no `COMMIT`. In the second one, an `UPDATE` fails with the message `database is locked`, but you can still read. Apps usually set a busy timeout, so the second writer waits a moment before it gives up.
 </Aside>
 
 ## SAVEPOINT
 
-Inside a transaction, a `SAVEPOINT` marks a point that `ROLLBACK TO` can go back to without cancelling everything. For example, the Toraja stock is refilled, then a plan to lower its price is dropped halfway:
+In a transaction, you can set a mark with `SAVEPOINT`. With `ROLLBACK TO`, you go back to that mark, and you don't lose everything before it. Here, the stock of Toraja goes up. Then you start to lower its price, but you change your mind:
 
 ```sql
 BEGIN;
@@ -157,11 +157,14 @@ SELECT name, stock, price FROM products WHERE id = 3;
 +--------------------+-------+-------+
 ```
 
-The extra stock is saved, while the price stays at 92000.
+The new stock is saved, but the price is still 92000.
 
 ## Summary
 
-- `BEGIN` ... `COMMIT` saves several changes at once, and `ROLLBACK` cancels all of them.
-- An error in the middle of a transaction only cancels the command that failed. The transaction stays open until you choose `COMMIT` or `ROLLBACK`.
-- Without `BEGIN`, every command is committed on its own, so changes that depend on each other must be wrapped in a transaction.
-- `SAVEPOINT` and `ROLLBACK TO` cancel part of a transaction. SQLite accepts only one writer at a time.
+With `BEGIN` ... `COMMIT`, you save several changes at once, and `ROLLBACK` takes all of them back. If there's an error in the middle, SQLite only takes back the command that failed. The transaction stays open until you choose `COMMIT` or `ROLLBACK`.
+
+Without `BEGIN`, every command is saved on its own. So if changes belong together, put them into a transaction. `SAVEPOINT` and `ROLLBACK TO` take back only a part of it. And in SQLite, only one connection can write at a time.
+
+---
+
+**Reviewer's Note:** The transaction stays open after an error in a constraint, like the `CHECK` here. But some serious errors, for example a full disk, can make SQLite take back the whole transaction by itself. Also, a plain `BEGIN` doesn't lock anything until the first command. If your transaction first reads and then writes, start it with `BEGIN IMMEDIATE`. Then you find out right away if someone else is writing.

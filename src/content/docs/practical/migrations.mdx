@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The `products` table in your application was created three months ago, and now it needs a `stock` column. The database on the server already holds real orders, so the table can't be dropped and created again. A change like this is written as a migration: a small SQL file that runs in order, with a record of how far it has got.
+When you renovate a house while people live in it, you can't just tear it down. You go room by room, and you write down what's done. You made the table `products` for your app three months ago, and now it needs a column `stock`. There are already real orders in the database on the server, so you can't just delete the table and make a new one. You write a change like this as a migration. That's a small SQL file. All the migrations run in order, and the database remembers how far it got.
 
 ## Numbered migration files
 
-Each schema change goes into its own file in the `migrations/` folder, with a number at the front of its name. Three digits keep the order when file names are sorted as text, so `010` still comes after `009`. This chapter doesn't use the shop dataset. Save the two files below in the `migrations/` folder, then open an empty database from its parent folder, for example `sqlite3 practice.db`.
+Every change goes into its own file in the folder `migrations/`, with a number at the start of its name. Use three digits, so the files are still in the right order when you sort them as text, and `010` comes after `009`. You don't need the shop data in this chapter. Save the two files below in the folder `migrations/`. Then open an empty database from the folder above it, for example `sqlite3 practice.db`.
 
 ```sql title="migrations/001_create_products.sql"
 CREATE TABLE products (
@@ -28,11 +28,11 @@ ALTER TABLE products ADD COLUMN stock INTEGER NOT NULL DEFAULT 0;
 PRAGMA user_version = 2;
 ```
 
-The last line of each file records its migration number. Once a file has run on a server, don't change it again. Mistakes are fixed with a new file with the next number.
+In the last line of each file, you store its number. Once a file has run on a server, don't change it anymore. If there's a mistake in it, fix it with a new file that has the next number.
 
 ## The version in PRAGMA user_version
 
-`PRAGMA user_version` reads an integer stored in the header of the database file. SQLite doesn't use it itself, so an application is free to make it the schema version number. In a new database its value is 0:
+`PRAGMA user_version` reads a whole number from the header of the database file. SQLite doesn't need it for anything, so your app can use it as the version of the schema. In a new database, it's 0:
 
 ```sql
 PRAGMA user_version;
@@ -55,11 +55,11 @@ PRAGMA user_version;
 +--------------+
 ```
 
-The two products above stand in for real data that came in after the application started running. A migration script in an application works on the same logic: read `user_version`, then run the files with a higher number one by one, each inside a transaction. If a file fails halfway, the `ROLLBACK` also cancels the `user_version` change, so the version never moves forward for a half-finished migration.
+The two products above stand for real data that came in while the app was running. A script for migrations in your app works in the same way. It reads `user_version`, then runs the files with a higher number, one after another, each in its own transaction. If a file fails halfway, the `ROLLBACK` also takes back the change of `user_version`. So the version never goes up for a migration that's only half done.
 
 ## ALTER TABLE and its limits
 
-Migration 002 adds the `stock` column. Without `DEFAULT 0`, SQLite refuses, because the existing rows need a value for that `NOT NULL` column:
+Migration 002 adds the column `stock`. Without `DEFAULT 0`, SQLite refuses, because the rows that are already there need a value for a column with `NOT NULL`:
 
 ```sql title="error"
 ALTER TABLE products ADD COLUMN stock INTEGER NOT NULL;
@@ -83,7 +83,7 @@ SELECT id, name, stock FROM products;
 +----+--------------------------+-------+
 ```
 
-A new column from `ADD COLUMN` also can't be `PRIMARY KEY` or `UNIQUE`, and if the table already has rows, its `DEFAULT` value must be constant, so `DEFAULT CURRENT_TIMESTAMP` is rejected. The third migration uses two newer commands, `RENAME COLUMN` (SQLite 3.25 and later) and `DROP COLUMN` (3.35 and later):
+A new column with `ADD COLUMN` can't be `PRIMARY KEY` or `UNIQUE` either. If there are already rows in the table, the value for `DEFAULT` must be constant, so SQLite refuses `DEFAULT CURRENT_TIMESTAMP`. The third migration uses two newer commands, `RENAME COLUMN` (SQLite 3.25 and later) and `DROP COLUMN` (3.35 and later):
 
 ```sql title="migrations/003_tidy_products.sql"
 ALTER TABLE products RENAME COLUMN name TO product_name;
@@ -112,29 +112,32 @@ PRAGMA user_version;
 +--------------+
 ```
 
-`DROP COLUMN` refuses a column that is a `PRIMARY KEY`, has a `UNIQUE`, is used by an index, or is mentioned in another column's `CHECK`. Changing a column's type or adding a constraint to an old column also can't be done with `ALTER TABLE`. For a change like that, create a new table with the right shape, copy the contents over with `INSERT INTO ... SELECT`, drop the old table, then rename the new one, all inside one transaction.
+`DROP COLUMN` refuses a column if it's a `PRIMARY KEY`, if it's `UNIQUE`, if an index uses it, or if the `CHECK` of another column mentions it. With `ALTER TABLE`, you also can't change the type of a column or add a constraint to an old one. For that, create a new table with the right shape, and copy the data with `INSERT INTO ... SELECT`. Then drop the old table and give the new one its name. Do all of that in one transaction.
 
 ## Back up first
 
-A wrong migration can destroy data. Before running it on a server, back up the database with `.backup` in sqlite3. This command is safe to use even while another program has the database open:
+A wrong migration can destroy data. So before you run one on a server, make a backup of the database with `.backup` in sqlite3. This is safe, even if another program has the database open:
 
 ```text title="sqlite3"
 .backup shop-before-migration.db
 ```
 
-If the migration goes wrong, `.restore shop-before-migration.db` returns the database to how it was when it was backed up.
+If the migration goes wrong, `.restore shop-before-migration.db` brings the database back to how it was when you made the backup.
 
 ## Forward only or reversible
 
-Some frameworks pair every migration with a down script that undoes it. The problem is that not every migration can be reversed. The down for migration 003 can add the `notes` column back, but its contents are already gone and won't return. That is why many teams choose forward-only: a wrong migration is fixed with the next migration, and damaged data is restored from a backup.
+In some frameworks, every migration comes with a down script that takes it back. But you can't take back every migration. The down script for migration 003 can add the column `notes` again, but what was in it is gone and won't come back. That's why many teams only go forward. They fix a wrong migration with the next one, and they get lost data back from a backup.
 
 <Aside type="tip" title="If an AI agent does the work">
-A `DROP TABLE`, `DROP COLUMN`, or `DELETE` line in a migration file written by an agent destroys data, so you need to agree with the reason first. Run the migration on a copy, for example `cp practice.db trial.db` then `sqlite3 trial.db ".read migrations/004_add_discount.sql"`, and compare `SELECT count(*)` of the important tables before and after. Finally, `PRAGMA user_version;` should show the number of the last migration file.
+If there's a line with `DROP TABLE`, `DROP COLUMN`, or `DELETE` in a migration from an agent, it destroys data. So you have to agree with the reason first. Run the migration on a copy, for example `cp practice.db trial.db`, then `sqlite3 trial.db ".read migrations/004_add_discount.sql"`. Compare `SELECT count(*)` of the important tables before and after. At the end, `PRAGMA user_version;` should show the number of the last migration file.
 </Aside>
 
 ## Summary
 
-- Every schema change is written as a numbered migration file that runs in order and isn't changed once it has been used.
-- `PRAGMA user_version` stores the last migration number, so a migration script knows which files haven't run yet.
-- `ADD COLUMN`, `RENAME COLUMN` (3.25+), and `DROP COLUMN` (3.35+) have limits. Other changes need a new table filled with a copy of the old data.
-- Back up the database before a migration, and fix a wrong migration with a new one.
+Write every change to the schema as a migration file with a number. The files run in order, and once you've used one, you don't change it. The number of the last migration is in `PRAGMA user_version`, so a script knows which files haven't run yet.
+
+`ADD COLUMN`, `RENAME COLUMN` (3.25+), and `DROP COLUMN` (3.35+) have their limits. For other changes, make a new table and copy the old data into it. Make a backup before every migration, and fix a wrong one with a new one.
+
+---
+
+**Reviewer's Note:** Two warnings for real databases. If `PRAGMA foreign_keys = ON` is set and you drop an old table, SQLite first deletes all its rows. With `ON DELETE CASCADE`, that also deletes the rows in other tables that point to it. So turn the setting off before you start the transaction, and run `PRAGMA foreign_key_check` before you commit. And only copy a database file with `cp` if no program is using it. Otherwise, make the copy with `.backup`.

@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A report for the shop owner rarely holds only raw columns: a price needs a discount taken off, a product name needs shortening, and the age of an order needs to be worked out in days. All of that can be done right in `SELECT` with SQLite's built-in operators and functions.
+Fresh vegetables aren't dinner yet. You have to wash and cut them first. The owner of a shop also rarely wants the raw columns in a report. You have to take a discount off a price, make a product name shorter, or work out how many days old an order is. SQLite has operators and functions for that, and you can use them right in your `SELECT`.
 
 ## Arithmetic and integer division
 
-SQLite has `+`, `-`, `*`, `/`, and `%` (remainder). Be careful with `/`: if both numbers are integers, the result is an integer too, and the decimal part is thrown away.
+SQLite has `+`, `-`, `*`, `/`, and `%` (the remainder). Be careful with `/`. If both numbers are integers, the result is an integer too, and the decimals are gone.
 
 ```sql
 .read shop.sql
@@ -27,7 +27,7 @@ SELECT 7 / 2 AS int_div, 7 / 2.0 AS decimal_div,
 +---------+-------------+-----------+-----------+
 ```
 
-One decimal number is enough, whether written as `2.0` or converted with `CAST`, and the division becomes decimal. This trap often slips by because the result still looks reasonable. For example a 15% discount written as `15 / 100`:
+One decimal number is enough. You can write `2.0` or convert a number with `CAST`, and then you get decimals. It's easy to miss this mistake, because the result still looks fine. For example, someone writes a discount of 15% as `15 / 100`:
 
 ```sql
 SELECT name, price,
@@ -46,11 +46,11 @@ WHERE category = 'tea';
 +-------------------------+-------+----------------+----------------+
 ```
 
-`15 / 100` gives 0, so the price in the `wrong_discount` column doesn't change at all. PostgreSQL behaves the same way, while MySQL gives 3.5000 for `7 / 2`.
+`15 / 100` is 0, so the price in the column `wrong_discount` doesn't change at all. PostgreSQL does the same. MySQL gives you 3.5000 for `7 / 2`.
 
 ## Rounding with ROUND
 
-Decimal results usually need tidying up. `ROUND(x, n)` rounds to `n` digits after the decimal point, and without `n` the result is rounded to the nearest whole number, but still has a decimal type. Wrap it in `CAST(... AS INTEGER)` if you need an integer:
+Results with decimals usually need some tidying. `ROUND(x, n)` rounds to `n` digits after the decimal point. Without `n`, it rounds to the nearest whole number, but the type is still a decimal. If you need an integer, put it into `CAST(... AS INTEGER)`:
 
 ```sql
 SELECT name,
@@ -69,11 +69,11 @@ WHERE category = 'tea';
 +-------------------------+----------------+------------------+
 ```
 
-`CAST` to `INTEGER` cuts off the decimals without rounding, so call `ROUND` first.
+A `CAST` to `INTEGER` just cuts off the decimals and doesn't round, so call `ROUND` first.
 
 ## Text functions
 
-The text functions used most: `upper` and `lower` change the case, `length` counts the characters, `substr(text, start, length)` takes a piece of text with the start position counted from 1, `replace` replaces a piece of text, and `trim` removes spaces at both ends. The `||` operator joins text.
+These are the text functions that people use most. `upper` and `lower` change the case, and `length` counts the characters. `substr(text, start, length)` takes out a piece of the text, and the first character is number 1. `replace` puts one piece of text in the place of another, and `trim` removes spaces at both ends. The operator `||` puts texts together.
 
 ```sql
 SELECT upper(substr(category, 1, 3)) || '-' || id AS code,
@@ -101,11 +101,11 @@ SELECT lower(trim('  Hana@Example.COM ')) AS clean_email;
 +------------------+
 ```
 
-The second query imitates a form field typed carelessly, with spaces at both ends and capitals here and there. In MySQL, `||` means OR by default, so text is joined there with `CONCAT()`. SQLite itself has `concat()` since version 3.44.
+The second query shows what a user may type into a form in a hurry: spaces at both ends and capitals here and there. In MySQL, `||` normally means OR, so you use `CONCAT()` there. SQLite also has `concat()` since version 3.44.
 
 ## Dates
 
-SQLite has no special date type. Dates are usually stored as `YYYY-MM-DD` text, like in this dataset, and the date functions read that text. `date` can shift a date, `strftime` takes a certain part, and `julianday` turns a date into a number of days so two dates can be subtracted:
+SQLite has no special type for dates. Usually, you store a date as text in the form `YYYY-MM-DD`, as in this data, and the date functions can read that. `date` can move a date, and `strftime` takes out one part. `julianday` turns a date into a number of days, so you can subtract two dates:
 
 ```sql
 SELECT id, order_date,
@@ -125,15 +125,15 @@ WHERE status = 'new';
 +----+------------+------------+-------+----------+
 ```
 
-Today's date is deliberately written as a fixed value (`'2026-03-10'`) so you can match the result. In a real application, use `date('now')`. The `julianday` difference is a decimal number, because the time of day is counted as a fraction of a day too.
+The date of today is a fixed value here (`'2026-03-10'`), on purpose, so you can compare your result with ours. In a real app, use `date('now')`. The result with `julianday` has decimals, because the time of the day counts as a part of a day.
 
 <Aside type="caution">
-`date('now')` uses UTC time. In WIB (UTC+7), before seven in the morning the result is still yesterday's date. Add the `'localtime'` modifier, for example `date('now', 'localtime')`, if what you need is the local date.
+`date('now')` uses the time in UTC. In WIB (UTC+7), you still get the date of yesterday until seven in the morning. If you want your local date, add `'localtime'`, for example `date('now', 'localtime')`.
 </Aside>
 
 ## CASE WHEN
 
-`CASE` picks a value based on conditions, like `if` in a programming language. Its branches are checked from the top, and the first branch that is met is used:
+With `CASE`, you choose a value by a condition, like with `if` in a programming language. SQLite checks the branches from the top, and it takes the first one that's true:
 
 ```sql
 SELECT name, stock,
@@ -159,12 +159,10 @@ WHERE category IN ('coffee', 'equipment');
 +-----------------------------+-------+--------------+
 ```
 
-The Coffee Toraja stock of 0 also meets `stock < 10`, but the `stock = 0` branch matched first, so the label is `sold_out`. If `ELSE` is left out and no branch matches, the result is NULL.
+Coffee Toraja has a stock of 0, so `stock < 10` is true too. But the branch `stock = 0` came first, so the label is `sold_out`. If you leave out `ELSE` and no branch fits, the result is NULL.
 
 ## Summary
 
-- Dividing two integers throws away the decimals. Write one of them as a decimal (`100.0`) or use `CAST`.
-- `ROUND` returns a decimal value. Wrap it in `CAST(... AS INTEGER)` if you need an integer.
-- `upper`, `lower`, `length`, `substr`, `replace`, `trim`, and `||` work on text right in the query.
-- Dates are stored as ISO text and handled with `date`, `strftime`, and `julianday`. `date('now')` uses UTC.
-- `CASE WHEN` gives labels based on conditions, and the first matching branch wins.
+If you divide two integers, the decimals are gone. Write one of them as a decimal (`100.0`) or use `CAST`. `ROUND` gives you a decimal value, so use `CAST(... AS INTEGER)` if you need an integer. With `upper`, `lower`, `length`, `substr`, `replace`, `trim`, and `||`, you can work with text right in your query.
+
+You store dates as ISO text and use `date`, `strftime`, and `julianday` with them. `date('now')` is in UTC. `CASE WHEN` gives you labels by a condition, and the first branch that fits wins.

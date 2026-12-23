@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The front page of the coffee shop shows the most expensive products, and the catalog is split into pages of four products. Both need a query result with a clear order and a limited number of rows.
+When you look for a flight, you want the cheapest ones at the top, and not all 400 on one page. The front page of our coffee shop shows the most expensive products first, and the catalog has pages with four products each. For both, you need a result in a clear order and only a few rows of it.
 
 ## ORDER BY
 
-`ORDER BY` is written after `WHERE` and decides the order of the rows in the result. The default order is ascending (`ASC`), from small to large or from A to Z, and `DESC` reverses it:
+You write `ORDER BY` after `WHERE`, and it decides the order of the rows. Normally, it goes up (`ASC`), from small to large or from A to Z. With `DESC`, it goes down:
 
 ```sql
 .read shop.sql
@@ -30,11 +30,11 @@ ORDER BY price DESC;
 +-----------------------------+-------+
 ```
 
-The column used for sorting doesn't have to be shown. `ORDER BY stock` still works even if `stock` isn't in the `SELECT` list.
+You don't have to show the column that you sort by. `ORDER BY stock` also works if `stock` isn't in your `SELECT`.
 
 ## Several columns at once
 
-When several rows have the same value in the first column, the second column decides their order. Each column may have its own direction:
+If several rows have the same value in the first column, the second column decides. Each column can have its own direction:
 
 ```sql
 SELECT name, category, price FROM products
@@ -53,11 +53,11 @@ ORDER BY category, price DESC;
 +-------------------------+----------+-------+
 ```
 
-Categories are sorted ascending, so `extras` comes before `tea`. Within the same category, prices are sorted descending, so Cocoa Powder (42000) is above Palm Sugar (38000).
+The categories go up, so `extras` comes before `tea`. In each category, the prices go down, so Cocoa Powder (42000) is above Palm Sugar (38000).
 
 ## NULL gets sorted too
 
-Gilang didn't fill in a city when signing up, so his `city` column is NULL. See where he lands among the customers who signed up since 2026:
+Gilang didn't write down a city, so the column `city` is NULL in that row. Look where Gilang ends up among the customers who came since 2026:
 
 ```sql
 SELECT name, city FROM customers
@@ -89,11 +89,11 @@ ORDER BY city NULLS LAST;
 +-----------------+------------+
 ```
 
-SQLite treats NULL as smaller than any value, so NULL comes first in ascending order and last in descending order. PostgreSQL does the opposite and puts NULL at the end of ascending order, so the same query can give a different order there. If the position matters, write `NULLS FIRST` or `NULLS LAST` explicitly. SQLite supports both since version 3.30.
+For SQLite, NULL is smaller than any other value. So NULL comes first when you sort up, and last when you sort down. PostgreSQL does it the other way round and puts NULL at the end when you sort up. So the same query can give you another order there. If it matters, write `NULLS FIRST` or `NULLS LAST`. SQLite knows both since version 3.30.
 
 ## LIMIT and OFFSET
 
-`LIMIT` caps the number of rows, and `OFFSET` skips a number of rows at the start. A catalog with four products per page looks like this:
+`LIMIT` says how many rows you want at most, and `OFFSET` skips some rows at the start. With four products per page, the catalog looks like this:
 
 ```sql
 SELECT name, price FROM products ORDER BY price, id LIMIT 4;
@@ -120,11 +120,11 @@ SELECT name, price FROM products ORDER BY price, id LIMIT 4 OFFSET 4;
 +-----------------------------+-------+
 ```
 
-The formula is `OFFSET = (page - 1) * 4`. Try changing it to `LIMIT 4 OFFSET 8`, and the third page holds only French Press and Manual Grinder. The `id` column at the end of `ORDER BY` keeps the order certain if one day two products have the same price. Without it, products with tied prices can move between pages, or show up on two pages at once. SQL Server uses `TOP` and `OFFSET ... FETCH` for the same thing.
+The formula is `OFFSET = (page - 1) * 4`. Try `LIMIT 4 OFFSET 8`, and you'll only see French Press and Manual Grinder on the third page. Why is there an `id` at the end of `ORDER BY`? One day, two products may have the same price. With the `id`, the order is still clear. Without it, such products can jump from page to page, or you may see one of them on two pages. SQL Server uses `TOP` and `OFFSET ... FETCH` for the same thing.
 
 ## DISTINCT and order without ORDER BY
 
-`DISTINCT` removes duplicate rows from the result. If there is more than one column, the combination of all those columns is what gets compared.
+`DISTINCT` removes duplicate rows from the result. With more than one column, it compares all of them together.
 
 ```sql
 SELECT DISTINCT category FROM products;
@@ -141,7 +141,7 @@ SELECT DISTINCT category FROM products;
 +-----------+
 ```
 
-The order happens to follow the first appearance in the table. Now create an index on the `category` column (covered in the chapter [Indexes and Performance](../../advanced/index-performance/)), then run exactly the same query:
+Here, the order is just the order in which they appear in the table. Now create an index on the column `category` (the chapter [Indexes and Performance](../../advanced/index-performance/) explains indexes), and run exactly the same query again:
 
 ```sql
 CREATE INDEX idx_products_category ON products (category);
@@ -159,15 +159,18 @@ SELECT DISTINCT category FROM products;
 +-----------+
 ```
 
-The contents are the same, but the order changed. Without `ORDER BY`, SQLite returns rows in whatever order its query plan finds easiest to produce, and that plan can change because of a new index, more data, or a different SQLite version.
+The content is the same, but the order is different. Without `ORDER BY`, SQLite gives you the rows in the order that's easiest for its plan. That plan can change with a new index, more data, or another version of SQLite.
 
 <Aside type="caution">
-If your display or application code depends on the order of rows, write `ORDER BY`, even if the result on your laptop already looks sorted. A `LIMIT` without `ORDER BY` also means "take any few rows", and the rows taken can be different next time.
+If your page or your code needs the rows in a certain order, write `ORDER BY`, even if the result already looks sorted on your laptop. A `LIMIT` without `ORDER BY` just means "give me any few rows", and next time, you may get others.
 </Aside>
 
 ## Summary
 
-- `ORDER BY` sorts ascending by default. Add `DESC` for descending order, and further columns to break ties.
-- SQLite puts NULL at the start of ascending order. Use `NULLS LAST` or `NULLS FIRST` if the position matters.
-- `LIMIT` and `OFFSET` split results into pages. End `ORDER BY` with a unique column like `id` so the pages stay stable.
-- `DISTINCT` removes duplicate rows, and without `ORDER BY` the order of the result can change at any time.
+`ORDER BY` normally sorts up. Add `DESC` to sort down, and add more columns for rows with the same value. SQLite puts NULL first when it sorts up. If the place matters, use `NULLS LAST` or `NULLS FIRST`.
+
+With `LIMIT` and `OFFSET`, you split a result into pages. Put a unique column like `id` at the end of `ORDER BY`, so the pages don't change. `DISTINCT` removes duplicate rows. And without `ORDER BY`, the order can change at any time.
+
+---
+
+**Reviewer's Note:** `OFFSET` gets slow on late pages. For `OFFSET 100000`, the database still reads those 100,000 rows and throws them away. The pages also move when someone adds or deletes a row while a user clicks through them. For long lists, remember the last row and ask for what comes after it: `WHERE (price, id) > (42000, 10) ORDER BY price, id LIMIT 4`. This is called keyset pagination.

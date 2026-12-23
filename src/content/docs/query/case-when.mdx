@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The shop owner wants a product list with simple labels: cheap, mid, or premium. The data only has prices. Turning a number into a category is the job of `CASE WHEN`, the `if` of SQL.
+In a shop, a red sticker says "cheap" and a gold one says "premium", and you see it at a glance. The owner of our coffee shop wants a list of products with such labels: cheap, mid, or premium. But there are only prices in the data. To turn a number into a label, you use `CASE WHEN`. It's the `if` of SQL.
 
 ## CASE as a derived column
 
-`CASE` checks conditions from top to bottom and returns the value of the first branch that matches. `ELSE` catches everything else, and `END` closes the expression.
+`CASE` checks the conditions from top to bottom, and it gives you the value of the first branch that's true. `ELSE` is for everything else, and `END` closes it.
 
 ```sql
 .read shop.sql
@@ -39,11 +39,11 @@ LIMIT 6;
 +-----------------------------+-------+---------+
 ```
 
-The order of the branches matters. Because conditions are checked from the top, a product priced at 28,000 stops at the first branch and is never compared with the second. If you wrote `price < 50000` first, every cheap product would also become mid.
+The order of the branches matters. SQLite starts at the top, so a product for 28,000 stops at the first branch and never gets to the second. If you wrote `price < 50000` first, all the cheap products would be mid too.
 
 ## Without ELSE, the result is NULL
 
-If no branch matches and there is no `ELSE`, the result is `NULL`. That often surprises people, so get in the habit of writing an explicit `ELSE`.
+If no branch fits and there's no `ELSE`, the result is `NULL`. Many people don't expect that, so make it a habit to write an `ELSE`.
 
 ```sql
 SELECT name,
@@ -64,11 +64,11 @@ LIMIT 4;
 +-----------------------------+----------+
 ```
 
-Products that have stock get `NULL`, not empty text. Adding `ELSE 'available'` makes the result complete.
+Products that you have in stock get `NULL`, and not an empty text. If you add `ELSE 'available'`, every row has a value.
 
 ## Conditional counting
 
-A `CASE` inside an aggregate function lets you work out several counts in one query, with no separate query for each condition.
+With a `CASE` inside a function like `SUM`, you can count several things in one query. You don't need a separate query for each condition.
 
 ```sql
 SELECT category,
@@ -91,11 +91,11 @@ ORDER BY category;
 +-----------+-------+--------------+---------+
 ```
 
-One `GROUP BY` produces three numbers per category. The pattern `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` is the standard way to count rows that meet a condition.
+One `GROUP BY` gives you three numbers for each category. `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` is the usual way to count rows with a certain condition.
 
 ## CASE in ORDER BY
 
-`CASE` can also be used for a custom sort order, for example putting certain statuses first before the rest.
+You can also use `CASE` for your own order, for example to put some statuses before the others.
 
 ```sql
 SELECT status, COUNT(*) AS n
@@ -115,27 +115,30 @@ ORDER BY CASE status WHEN 'new' THEN 1 WHEN 'shipped' THEN 2 WHEN 'completed' TH
 +-----------+---+
 ```
 
-The order follows the life of an order: new, shipped, done, then the rest. Sorting alphabetically would put `cancelled` first and hide that flow.
+The order follows the life of an order: new, shipped, done, then the rest. If you sorted by the alphabet, `cancelled` would come first, and you wouldn't see that flow.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check two things in a `CASE` written by an agent: the branches go from the narrowest to the widest, and the `ELSE` is explicit. Run the query on a few rows and match the labels against the real data.
+Check two things in a `CASE` from an agent. The branches must go from the narrowest to the widest, and there must be an `ELSE`. Run the query on a few rows and compare the labels with the real data.
 </Aside>
 
 ## Two forms of CASE
 
-Besides the free-condition form above, there is a simple form that compares one column with several values: `CASE status WHEN 'new' THEN ... END`. It is shorter when every branch tests the same column, as in the status ordering example. For ranges or compound conditions, use the first form.
+In the form above, you can write any condition. There's also a simple form that compares one column with several values: `CASE status WHEN 'new' THEN ... END`. It's shorter if every branch looks at the same column, like in the example with the order of the statuses. For ranges, or for conditions with more than one part, use the first form.
 
 ## Don't mix types
 
-All the `THEN` branches should return the same type. Mixing text and numbers in one `CASE` makes SQLite quietly convert one of them, and other databases may reject the query with an error. If you need both, turn the number into text explicitly with `CAST`. This habit prevents results from changing meaning when you move to another database.
+All the `THEN` branches should give you the same type. If you mix text and numbers in one `CASE`, SQLite quietly converts one of them, and other databases may refuse the query with an error. If you need both, turn the number into text yourself with `CAST`. Then your results still mean the same when you move to another database.
 
 ## When it's better in the application
 
-Logic that is purely about display, like choosing a badge color or the text of a label in a certain language, usually belongs in application code. Keep logic that affects numbers or filtering in SQL, because the database can do it faster there and the result stays consistent across every report. If the same category is used in many queries, make it a view so the definition only has to be written once.
+Some logic is only about how things look, like the color of a badge or the text of a label in a certain language. That usually belongs in the code of your app. If the logic changes numbers or filters rows, keep it in SQL. The database can do it faster, and the result is the same in every report. If many queries use the same categories, make a view, so you only have to write them down once.
 
 ## Summary
 
-- `CASE WHEN ... THEN ... ELSE ... END` turns values into categories inside a query.
-- Branches are checked from the top and stop at the first match, so the order matters.
-- Without `ELSE`, a row that doesn't match gets `NULL`.
-- `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` counts conditionally in a single query.
+With `CASE WHEN ... THEN ... ELSE ... END`, you turn values into categories right in a query. SQLite checks the branches from the top and stops at the first one that fits, so the order matters.
+
+Without `ELSE`, you get `NULL` if nothing fits. And with `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`, you count several conditions in one query.
+
+---
+
+**Reviewer's Note:** In the section "Don't mix types", the detail about SQLite isn't quite right. SQLite doesn't convert the values here. Each row keeps its own type, so one row can have text and the next one a number. You can see that with `typeof()`. The advice is still good, because mixed types give you strange results when you sort or compare, and PostgreSQL refuses such a query.

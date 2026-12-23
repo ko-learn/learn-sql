@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-In a real application, queries are sent by code, not typed at the `sqlite>` prompt, and the values often come from users: a search keyword, a product number in a cart, an email address on a sign-up form.
+On an official form, you only fill in the empty boxes. You can't change the text that's already printed there. In a real app, nobody types queries after `sqlite>`. Your code sends them, and the values often come from users: a word that they search for, the number of a product in the cart, or the email from a sign-up form.
 
 ## Opening a database from Node.js
 
-Node.js 22.13 and later ships the `node:sqlite` module, so you don't need to install any package. The program below creates a database in memory, loads `shop.sql`, then runs two queries:
+Node.js has the module `node:sqlite` since version 22.13, so you don't have to install a package. The program below makes a database in memory, loads `shop.sql`, and runs two queries:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -35,11 +35,11 @@ Tea Kayu Aro Black 100g: 32000
 Dewi Anggraini lives in Bandung
 ```
 
-`exec` runs many commands at once without returning results, which suits a file like `shop.sql`. `prepare` turns one SQL command into a statement ready for use. From that statement, `all()` returns every row as an array of objects, while `get()` returns only the first row, or `undefined` if nothing matches. To save to a file, replace `':memory:'` with a file name like `'shop.db'`. In some Node.js versions this module is still labeled experimental and may print an `ExperimentalWarning` when used.
+`exec` runs many commands at once and gives you no results, so it's good for a file like `shop.sql`. `prepare` turns one SQL command into a statement that you can run. `all()` gives you every row, as an array of objects. `get()` gives you only the first row, or `undefined` if there is none. If you want to save the data in a file, write a file name like `'shop.db'` in the place of `':memory:'`. In some versions of Node.js, this module is still experimental, and you may see an `ExperimentalWarning`.
 
 ## Parameters
 
-Don't write changing values straight into the SQL text. Write `?` as a placeholder, then pass the values when the statement runs:
+Don't write values that change right into the SQL text. Write a `?` in their place, and give the values when you run the statement:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -63,11 +63,11 @@ Fitri Handayani
 Sari Wulandari
 ```
 
-The `cheap` statement is used twice with different values. Named parameters like `:city` are filled through an object, and are easier to read when there are many values. Other languages have drivers with the same pattern, for example Python's built-in `sqlite3` module, which also uses `?`.
+You use the statement `cheap` twice, with other values each time. For parameters with a name, like `:city`, you pass an object. They're easier to read if you have many values. Other languages work in the same way. For example, the module `sqlite3` that comes with Python also uses `?`.
 
 ## The danger of joining strings
 
-Say there is a feature to search customers by city, and the city name comes from user input. Code that joins that input into the SQL text will run whatever the user types:
+Say users can search for customers by city, and they type in the name of the city. If your code puts that text right into the SQL, the database runs whatever they type:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -92,11 +92,11 @@ concatenated: 8 rows
 parameter: 0 rows
 ```
 
-The quote in the input closes the string early, and the rest, `OR '1'='1'`, becomes a condition that is always true. The names and emails of every customer leak out. This attack is called SQL injection. With a parameter, the input is sent separately from the SQL text and compared as a plain string, so no city matches.
+The quote in the input ends the text early. The rest, `OR '1'='1'`, is now a condition that's always true. So the names and emails of all the customers leak out. This attack is called SQL injection. With a parameter, the input travels separately from the SQL text. The database only compares it as plain text, and no city has that name.
 
 ## Transactions in code
 
-The pattern is the same as in the chapter [Transactions](../../advanced/transactions/): `BEGIN`, run every step, then `COMMIT` if all goes well. The difference is that `ROLLBACK` goes in the `catch` block, so any error along the way cancels everything:
+In code, a transaction works as in the chapter [Transactions](../../advanced/transactions/): `BEGIN`, then all the steps, and `COMMIT` if everything went well. The `ROLLBACK` goes into the `catch` block. So any error on the way takes everything back:
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
@@ -145,15 +145,18 @@ order 14 cancelled: not enough stock for product 3
 grinder stock: 3, order count: 13
 ```
 
-Order 14 reduced the Manual Grinder stock for a moment before failing at Coffee Toraja, whose stock is 0. `ROLLBACK` brings that stock back, so the Grinder stays at 3 and the number of orders stops at 13. A command that returns no rows is run with `run()`, and its result holds `changes`, the number of rows that changed. The `stock >= ?` condition in the `UPDATE` also prevents negative stock: if the stock is too low, no row changes, and `changes` is 0.
+For a moment, order 14 lowered the stock of the Manual Grinder. Then it failed at Coffee Toraja, because its stock is 0. `ROLLBACK` takes that back, so there are still 3 grinders and 13 orders. If a command gives you no rows, you run it with `run()`. In its result, `changes` tells you how many rows changed. The condition `stock >= ?` in the `UPDATE` also makes sure that the stock can't go below zero. If there isn't enough, no row changes, and `changes` is 0.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for SQL assembled from template strings in the code an agent wrote, for example with `grep -rn '${' src/ | grep -iE 'select|insert|update|delete'`, then also look for SQL pieces joined with `+`. At every hit, values from the user must go in through `?` or a named parameter, and the number of `?` must equal the number of values passed. A parameter can only replace a value, not a table or column name. If there is an `ORDER BY ${column}`, `column` must be chosen from a fixed list of names in the code, not passed straight from the request.
+Look in the agent's code for SQL that's built with template strings, for example with `grep -rn '${' src/ | grep -iE 'select|insert|update|delete'`. Also look for pieces of SQL that are put together with `+`. Wherever you find some, the values from users must go in through `?` or a parameter with a name, and there must be as many values as `?`. A parameter can only stand for a value, and not for the name of a table or column. If you see `ORDER BY ${column}`, the code must choose `column` from a fixed list of names. It must never come straight from the request.
 </Aside>
 
 ## Summary
 
-- `node:sqlite` (Node.js 22.13 and later) provides `DatabaseSync`, `exec` for scripts, and `prepare` with `all`, `get`, or `run` for a single command.
-- Values from outside go in through `?` or named parameters, and are never joined into the SQL text.
-- Joining input into SQL opens the door to SQL injection, like `x' OR '1'='1` leaking every row.
-- In code, `ROLLBACK` goes in the `catch`, so a failure at any step cancels the whole transaction.
+With `node:sqlite` (Node.js 22.13 and later), you get `DatabaseSync`. It has `exec` for scripts, and `prepare` with `all`, `get`, or `run` for one command. Values from outside go in through `?` or parameters with a name. Never put them right into the SQL text.
+
+If you do, an attacker can use SQL injection. Something like `x' OR '1'='1` is enough to leak every row. And in code, put the `ROLLBACK` into the `catch`, so an error in any step takes back the whole transaction.
+
+---
+
+**Reviewer's Note:** The `grep` in the tip only finds SQL and `${` in the same line. Longer queries often go over several lines, and then it finds nothing. So also search for calls like `prepare(` and `exec(`, and read what's inside of them.
